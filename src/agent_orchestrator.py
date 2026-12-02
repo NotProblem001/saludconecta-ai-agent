@@ -33,7 +33,6 @@ from src.config import (
     get_llm,
     get_llm_credentials,
     format_api_error,
-    RAG_SIMILARITY_THRESHOLD,
     DB_PATH,
 )
 from src.security_guardrails import EmergencyBypassGuardrail, PIIAnonymizer
@@ -77,9 +76,9 @@ class SaludConectaAgent:
         init_database()
         self.memoria = MemoriaLargoPlazo()
 
-        # 3. Motor RAG con umbral >= 0.75
-        self.similarity_threshold = similarity_threshold or RAG_SIMILARITY_THRESHOLD
+        # 3. Motor RAG; el umbral por defecto depende de los embeddings que logró cargar
         self.rag_engine = RAGEngine(persist_directory=persist_directory, use_mock_embeddings=use_mock_embeddings)
+        self.similarity_threshold = similarity_threshold or self.rag_engine.threshold
         configurar_rag(self.rag_engine, self.similarity_threshold)
 
         # 4. Memoria de corto plazo: ventana conversacional y tarea en curso

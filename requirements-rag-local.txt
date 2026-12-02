@@ -1,2 +1,0 @@
-# Opcional: embeddings semánticos locales para el RAG (LOCAL_EMBEDDING_MODEL) y scripts/evaluar_rag.py
-sentence-transformers==6.3.0

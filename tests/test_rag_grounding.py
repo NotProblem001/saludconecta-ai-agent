@@ -111,3 +111,36 @@ def test_evaluar_rag_calibracion_y_conjunto(temp_rag_engine):
     assert es_correcta("LAB-001", filas[0][2], 0.75) and not es_correcta("LAB-001", filas[0][2], 0.85)
     umbral, aciertos = elegir_umbral(filas)
     assert aciertos == 2 and umbral == 0.80
+
+
+def test_particion_estratificada_y_disjunta():
+    """Calibración y prueba no comparten preguntas y conservan la proporción responder/abstenerse."""
+    from scripts.evaluar_rag import CONJUNTO, particionar
+
+    calibracion, prueba = particionar()
+    assert not {q for q, _ in calibracion} & {q for q, _ in prueba}
+    assert len(calibracion) + len(prueba) == len(CONJUNTO)
+    assert sum(e is None for _, e in calibracion) == 6 and sum(e is None for _, e in prueba) == 4
+
+
+def test_subfragmentos_llevan_el_titulo_de_su_seccion(temp_rag_engine):
+    for doc in temp_rag_engine._load_and_chunk_corpus():
+        if doc.metadata.get("Seccion"):
+            assert doc.page_content.lstrip().startswith("#")
+
+
+def test_sin_modelo_semantico_cae_al_lexico_con_aviso(monkeypatch, tmp_path):
+    """Si el modelo local no carga, el RAG sigue operativo en modo léxico, con su umbral y un aviso para la UI."""
+    import src.rag_engine as rag
+
+    class SinModelo(rag.LocalSemanticEmbeddings):
+        def __init__(self, _):
+            raise ImportError("No module named 'sentence_transformers'")
+
+    monkeypatch.setattr(rag, "LOCAL_EMBEDDING_MODEL", "intfloat/multilingual-e5-small")
+    monkeypatch.setattr(rag, "LocalSemanticEmbeddings", SinModelo)
+    monkeypatch.setattr(rag, "RAG_SIMILARITY_THRESHOLD", None)
+    engine = RAGEngine(persist_directory=str(tmp_path), force_reindex=True)
+    assert isinstance(engine.embeddings, rag.DeterministicFallbackEmbeddings)
+    assert engine.threshold == rag.UMBRAL_LEXICO
+    assert "modo léxico de respaldo" in engine.aviso_embeddings

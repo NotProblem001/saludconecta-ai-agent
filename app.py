@@ -167,6 +167,9 @@ with st.sidebar:
 
     st.markdown("---")
 
+    if st.session_state.agent.rag_engine.aviso_embeddings:
+        st.warning(st.session_state.agent.rag_engine.aviso_embeddings)
+
     # Identificación simulada y memoria de largo plazo
     st.markdown("### 👤 Paciente de la sesión")
     pacientes = st.session_state.pacientes

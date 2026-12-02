@@ -1,15 +1,16 @@
 """
-Evalúa recuperación y abstención del RAG con un conjunto etiquetado y calibra el umbral.
+Evalúa recuperación y abstención del RAG con un conjunto etiquetado.
 
-Compara los embeddings léxicos de respaldo con un modelo semántico local (sentence-transformers).
+Divide el conjunto en calibración y prueba (60/40, estratificado responder/abstenerse), calibra el umbral
+solo con calibración y reporta las métricas solo con prueba. Compara embeddings y dos esquemas de chunking.
 Escribe la tabla en tests/RAG_EVAL.md.
 
 Uso:
-    pip install -r requirements-rag-local.txt
-    python scripts/evaluar_rag.py [--modelo paraphrase-multilingual-MiniLM-L12-v2]
+    python scripts/evaluar_rag.py [--modelos m1,m2,...] [--salida ruta.md]
 """
 
 import argparse
+import random
 import shutil
 import sys
 import tempfile
@@ -17,6 +18,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
+from src.config import LOCAL_EMBEDDING_MODEL, UMBRAL_SEMANTICO
 from src.rag_engine import DeterministicFallbackEmbeddings, LocalSemanticEmbeddings, RAGEngine
 
 # (consulta, código de la sección esperada o None si el corpus no la cubre y debe abstenerse).
@@ -50,6 +52,28 @@ CONJUNTO = [
     ("¿qué preparación requiere un test de esfuerzo en cinta?", None),
 ]
 
+MODELOS = [
+    "paraphrase-multilingual-MiniLM-L12-v2",
+    "paraphrase-multilingual-mpnet-base-v2",
+    "intfloat/multilingual-e5-small",
+]
+# (nombre, chunk_size, encabezar_subfragmentos): el esquema original y el ajustado
+CHUNKING = [("original 1200", 1200, False), ("400 + título", 400, True)]
+SEMILLA = 2026
+
+
+def particionar(conjunto=CONJUNTO, fraccion=0.6, semilla=SEMILLA):
+    """Divide en (calibración, prueba) manteniendo la proporción responder/abstenerse."""
+    rng = random.Random(semilla)
+    calibracion, prueba = [], []
+    for clase in (lambda e: e is not None, lambda e: e is None):
+        filas = [f for f in conjunto if clase(f[1])]
+        rng.shuffle(filas)
+        corte = round(len(filas) * fraccion)
+        calibracion += filas[:corte]
+        prueba += filas[corte:]
+    return calibracion, prueba
+
 
 def puntuar(engine: RAGEngine, consulta: str, k: int = 3):
     """Devuelve [(seccion, similitud)] de los k fragmentos más cercanos."""
@@ -64,7 +88,7 @@ def es_correcta(esperada, top, umbral: float) -> bool:
     return top[0][1] >= umbral and esperada in top[0][0]
 
 
-def elegir_umbral(filas, desde=30, hasta=95):
+def elegir_umbral(filas, desde=10, hasta=95):
     """Umbral (en centésimas) con más aciertos; ante empate gana el más alto (abstenerse es lo seguro)."""
     mejor, mejor_aciertos = desde / 100, -1
     for c in range(desde, hasta + 1):  # enteros: sumar 0.01 acumula error de punto flotante
@@ -74,73 +98,99 @@ def elegir_umbral(filas, desde=30, hasta=95):
     return mejor, mejor_aciertos
 
 
-def evaluar(nombre: str, embeddings):
+def matriz(filas, umbral: float) -> dict:
+    """Cuenta aciertos y errores. FP = responde cuando no debía o con la sección equivocada; FN = se abstiene debiendo responder."""
+    c = {"responde_bien": 0, "abstiene_bien": 0, "fp_fuera_corpus": 0, "fp_seccion_erronea": 0, "fn": 0}
+    for _, esp, top in filas:
+        seccion, sim = top[0]
+        if esp is None:
+            c["abstiene_bien" if sim < umbral else "fp_fuera_corpus"] += 1
+        elif sim < umbral:
+            c["fn"] += 1
+        else:
+            c["responde_bien" if esp in seccion else "fp_seccion_erronea"] += 1
+    c["n_responder"] = sum(e is not None for _, e, _ in filas)
+    c["n_abstenerse"] = sum(e is None for _, e, _ in filas)
+    c["exactitud"] = (c["responde_bien"] + c["abstiene_bien"]) / len(filas)
+    return c
+
+
+def puntuar_conjunto(embeddings, chunk_size: int, encabezar: bool):
     tmp = tempfile.mkdtemp()
     try:
-        engine = RAGEngine(persist_directory=tmp, force_reindex=True, embeddings=embeddings)
-        filas = [(q, esp, puntuar(engine, q)) for q, esp in CONJUNTO]
+        engine = RAGEngine(persist_directory=tmp, force_reindex=True, embeddings=embeddings,
+                           chunk_size=chunk_size, encabezar_subfragmentos=encabezar)
+        return {q: puntuar(engine, q) for q, _ in CONJUNTO}
     finally:
         engine = None
         shutil.rmtree(tmp, ignore_errors=True)
-    return nombre, filas
-
-
-def resumen(filas, umbral: float):
-    pos = [f for f in filas if f[1] is not None]
-    neg = [f for f in filas if f[1] is None]
-    hit1 = sum(esp in top[0][0] for _, esp, top in pos)
-    hit3 = sum(any(esp in s for s, _ in top) for _, esp, top in pos)
-    resp = sum(es_correcta(esp, top, umbral) for _, esp, top in pos)
-    abst = sum(es_correcta(esp, top, umbral) for _, esp, top in neg)
-    return {
-        "hit@1": f"{hit1}/{len(pos)}", "hit@3": f"{hit3}/{len(pos)}",
-        "responde bien": f"{resp}/{len(pos)}", "se abstiene bien": f"{abst}/{len(neg)}",
-        "exactitud": f"{(resp + abst) / len(filas):.0%}",
-    }
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[1])
-    parser.add_argument("--modelo", default="paraphrase-multilingual-MiniLM-L12-v2")
+    parser.add_argument("--modelos", default=",".join(MODELOS))
     parser.add_argument("--salida", default=str(Path(__file__).resolve().parent.parent / "tests" / "RAG_EVAL.md"))
     args = parser.parse_args()
 
-    corridas = [
-        evaluar("Léxico de respaldo (hash)", DeterministicFallbackEmbeddings()),
-        evaluar(f"Semántico local ({args.modelo})", LocalSemanticEmbeddings(args.modelo)),
-    ]
+    calibracion, prueba = particionar()
+    familias = [("Léxico de respaldo (hash)", DeterministicFallbackEmbeddings())]
+    familias += [(m, LocalSemanticEmbeddings(m)) for m in args.modelos.split(",") if m]
 
+    corridas = []  # (embeddings, chunking, umbral, métricas calibración, métricas prueba, puntajes)
+    for nombre, emb in familias:
+        for etiqueta, size, encabezar in CHUNKING:
+            puntajes = puntuar_conjunto(emb, size, encabezar)
+            filas_cal = [(q, e, puntajes[q]) for q, e in calibracion]
+            filas_pru = [(q, e, puntajes[q]) for q, e in prueba]
+            umbral, _ = elegir_umbral(filas_cal)
+            corridas.append((nombre, etiqueta, umbral, matriz(filas_cal, umbral), matriz(filas_pru, umbral), puntajes))
+
+    n_cal_r = sum(e is not None for _, e in calibracion)
+    n_pru_r = sum(e is not None for _, e in prueba)
     out = [
         "# Evaluación del RAG: recuperación y abstención",
         "",
-        f"Generado por `python scripts/evaluar_rag.py`. Conjunto: {sum(e is not None for _, e in CONJUNTO)} preguntas "
-        f"cubiertas por el corpus y {sum(e is None for _, e in CONJUNTO)} fuera del corpus (debe abstenerse).",
-        "Responde bien = el fragmento top-1 supera el umbral y es la sección esperada. "
-        "Se abstiene bien = ningún fragmento supera el umbral.",
+        f"Generado por `python scripts/evaluar_rag.py`. Conjunto: {len(CONJUNTO)} preguntas "
+        f"({sum(e is not None for _, e in CONJUNTO)} cubiertas por el corpus, {sum(e is None for _, e in CONJUNTO)} fuera del corpus).",
+        f"Partición estratificada con semilla {SEMILLA}: calibración {len(calibracion)} ({n_cal_r} responder, "
+        f"{len(calibracion) - n_cal_r} abstenerse), prueba {len(prueba)} ({n_pru_r} responder, {len(prueba) - n_pru_r} abstenerse).",
+        "El umbral se elige solo con calibración (más aciertos; ante empate, el más alto). Las métricas de prueba usan ese umbral.",
         "",
-        "| Embeddings | Umbral | hit@1 | hit@3 | Responde bien | Se abstiene bien | Exactitud |",
-        "|---|---:|---:|---:|---:|---:|---:|",
+        "Definiciones: responde bien = top-1 supera el umbral y es la sección esperada; abstiene bien = ningún fragmento supera el umbral;",
+        "FP fuera del corpus = responde una pregunta que debía abstenerse; FP sección errónea = responde con otra sección;",
+        "FN = se abstiene ante una pregunta cubierta por el corpus.",
+        f"Configuración por defecto en src/config.py: {LOCAL_EMBEDDING_MODEL}, chunking 400 + título, umbral {UMBRAL_SEMANTICO}.",
+        "",
+        "## Resultados en el conjunto de prueba",
+        "",
+        "| Embeddings | Chunking | Umbral (calibrado) | Exactitud calibración | Responde bien | Abstiene bien | FP fuera del corpus | FP sección errónea | FN | Exactitud prueba |",
+        "|---|---|---:|---:|---:|---:|---:|---:|---:|---:|",
     ]
-    detalle = []
-    for nombre, filas in corridas:
-        umbrales = [("0.75 (actual)", 0.75)]
-        u, _ = elegir_umbral(filas)
-        umbrales.append((f"{u:.2f} (calibrado)", u))
-        for etiqueta, valor in umbrales:
-            r = resumen(filas, valor)
-            out.append(f"| {nombre} | {etiqueta} | {r['hit@1']} | {r['hit@3']} | {r['responde bien']} "
-                       f"| {r['se abstiene bien']} | {r['exactitud']} |")
-        detalle += ["", f"## Detalle: {nombre}, umbral {u:.2f}", "",
-                    "| Consulta | Esperado | Top-1 | Similitud | Correcto |", "|---|---|---|---:|:---:|"]
-        for q, esp, top in filas:
-            detalle.append(f"| {q} | {esp or 'abstenerse'} | {top[0][0][:45]} | {top[0][1]:.3f} "
-                           f"| {'sí' if es_correcta(esp, top, u) else '**no**'} |")
+    for nombre, etiqueta, umbral, cal, pru, _ in corridas:
+        out.append(
+            f"| {nombre} | {etiqueta} | {umbral:.2f} | {cal['exactitud']:.0%} | {pru['responde_bien']}/{pru['n_responder']} "
+            f"| {pru['abstiene_bien']}/{pru['n_abstenerse']} | {pru['fp_fuera_corpus']} | {pru['fp_seccion_erronea']} "
+            f"| {pru['fn']} | {pru['exactitud']:.0%} |"
+        )
 
-    out += ["", "El umbral calibrado se elige sobre este mismo conjunto: es una cota optimista, "
-            "no una medición sobre datos nuevos."] + detalle
+    out += ["", "## Partición", "", "| Consulta | Esperado | Partición |", "|---|---|---|"]
+    out += [f"| {q} | {e or 'abstenerse'} | calibración |" for q, e in calibracion]
+    out += [f"| {q} | {e or 'abstenerse'} | prueba |" for q, e in prueba]
+
+    for nombre, etiqueta, umbral, _, _, puntajes in corridas:
+        if nombre.startswith("Léxico"):
+            continue
+        out += ["", f"## Detalle: {nombre}, chunking {etiqueta}, umbral {umbral:.2f}", "",
+                "| Consulta | Esperado | Partición | Top-1 | Similitud | Correcto |", "|---|---|---|---|---:|:---:|"]
+        en_prueba = {q for q, _ in prueba}
+        for q, esp in CONJUNTO:
+            top = puntajes[q]
+            out.append(f"| {q} | {esp or 'abstenerse'} | {'prueba' if q in en_prueba else 'calibración'} "
+                       f"| {top[0][0][:45]} | {top[0][1]:.3f} | {'sí' if es_correcta(esp, top, umbral) else '**no**'} |")
+
     Path(args.salida).parent.mkdir(parents=True, exist_ok=True)
     Path(args.salida).write_text("\n".join(out) + "\n", encoding="utf-8")
-    print("\n".join(out[:12]))
+    print("\n".join(out[:15 + len(corridas)]))
     print(f"\nEscrito en {args.salida}")
 
 

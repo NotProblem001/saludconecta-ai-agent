@@ -12,3 +12,4 @@ python-dotenv==1.2.3
 tabulate==0.10.0
 streamlit==1.64.0
 truststore==0.10.4
+sentence-transformers==6.3.0

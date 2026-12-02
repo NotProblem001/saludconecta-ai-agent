@@ -37,6 +37,8 @@ from src.config import (
     CHROMA_PERSIST_DIR,
     RAG_SIMILARITY_THRESHOLD,
     LOCAL_EMBEDDING_MODEL,
+    UMBRAL_SEMANTICO,
+    UMBRAL_LEXICO,
     get_embeddings,
     get_llm_credentials,
 )
@@ -114,15 +116,17 @@ class LocalSemanticEmbeddings:
     Sin red ni API key tras la primera descarga del modelo; vectores normalizados para coseno.
     """
     def __init__(self, model_name: str):
-        from sentence_transformers import SentenceTransformer  # dependencia opcional: requirements-rag-local.txt
+        from sentence_transformers import SentenceTransformer
         self.model_name = model_name
         self.model = SentenceTransformer(model_name)
+        # La familia E5 se entrenó con prefijos y pierde precisión sin ellos
+        self.prefijos = ("query: ", "passage: ") if "e5" in model_name.lower() else ("", "")
 
     def embed_documents(self, texts: List[str]) -> List[List[float]]:
-        return self.model.encode(texts, normalize_embeddings=True).tolist()
+        return self.model.encode([self.prefijos[1] + t for t in texts], normalize_embeddings=True).tolist()
 
     def embed_query(self, text: str) -> List[float]:
-        return self.model.encode([text], normalize_embeddings=True)[0].tolist()
+        return self.model.encode([self.prefijos[0] + text], normalize_embeddings=True)[0].tolist()
 
 
 class ResilientEmbeddings:
@@ -227,16 +231,31 @@ class RAGEngine:
         force_reindex: bool = False,
         use_mock_embeddings: bool = False,
         embeddings: Optional[Any] = None,
+        chunk_size: int = 400,
+        encabezar_subfragmentos: bool = True,
     ):
         self.persist_directory = persist_directory or str(CHROMA_PERSIST_DIR)
         self.use_mock_embeddings = use_mock_embeddings
+        self.chunk_size = chunk_size
+        self.encabezar_subfragmentos = encabezar_subfragmentos
+        # Mensaje para la UI cuando el modo semántico por defecto no está disponible
+        self.aviso_embeddings: Optional[str] = None
 
         # Selección de cliente de embeddings con resiliencia
         api_key, _ = get_llm_credentials()
         if embeddings is not None:
             self.embeddings = embeddings
         elif LOCAL_EMBEDDING_MODEL and not use_mock_embeddings:
-            self.embeddings = LocalSemanticEmbeddings(LOCAL_EMBEDDING_MODEL)
+            try:
+                self.embeddings = LocalSemanticEmbeddings(LOCAL_EMBEDDING_MODEL)
+            except Exception as e:
+                self.aviso_embeddings = (
+                    f"RAG en modo léxico de respaldo: no se pudo cargar el modelo semántico "
+                    f"'{LOCAL_EMBEDDING_MODEL}' ({type(e).__name__}: {e}). "
+                    "Instale requirements.txt o revise la conexión para la primera descarga."
+                )
+                logger.warning(self.aviso_embeddings)
+                self.embeddings = DeterministicFallbackEmbeddings()
         elif (
             use_mock_embeddings
             or not api_key
@@ -253,9 +272,14 @@ class RAGEngine:
                 self.embeddings = DeterministicFallbackEmbeddings()
 
         # Cada familia de embeddings tiene otra dimensión: no pueden compartir colección
+        semantico = isinstance(self.embeddings, LocalSemanticEmbeddings)
         self.collection_name = self.COLLECTION_NAME + (
-            "_local" if isinstance(self.embeddings, LocalSemanticEmbeddings) else ""
+            f"_local_{re.sub(r'[^a-z0-9]+', '_', self.embeddings.model_name.lower())}_{chunk_size}" if semantico else ""
         )
+        if RAG_SIMILARITY_THRESHOLD is not None:
+            self.threshold = RAG_SIMILARITY_THRESHOLD
+        else:
+            self.threshold = UMBRAL_SEMANTICO if semantico else UMBRAL_LEXICO
         self.vector_store: Optional[Chroma] = None
         self._initialize_vector_store(force_reindex=force_reindex)
 
@@ -292,13 +316,19 @@ class RAGEngine:
                 chunk.metadata["categoria"] = "especialidades_y_prerrequisitos"
                 all_docs.append(chunk)
 
-        # Si los fragmentos son muy extensos, aplicar sub-división controlada
+        # Fragmentos cortos: los modelos multilingües truncan en 128 tokens (~450 caracteres)
         text_splitter = RecursiveCharacterTextSplitter(
-            chunk_size=1200,
-            chunk_overlap=150,
+            chunk_size=self.chunk_size,
+            chunk_overlap=min(150, self.chunk_size // 4),
             separators=["\n\n", "\n- ", "\n", ". ", " "]
         )
         final_docs = text_splitter.split_documents(all_docs)
+        if self.encabezar_subfragmentos:
+            # Un subfragmento sin el título de su sección pierde de qué examen habla
+            for doc in final_docs:
+                seccion = doc.metadata.get("Seccion")
+                if seccion and not doc.page_content.lstrip().startswith("#"):
+                    doc.page_content = f"## {seccion}\n{doc.page_content}"
         return final_docs
 
     def _initialize_vector_store(self, force_reindex: bool = False):
@@ -352,7 +382,7 @@ class RAGEngine:
         Retorna los documentos válidos y un indicador de si hubo anclaje fáctico exitoso.
         Maneja con resiliencia cualquier fallo de conectividad de embeddings sin propagar excepciones.
         """
-        min_threshold = threshold if threshold is not None else RAG_SIMILARITY_THRESHOLD
+        min_threshold = threshold if threshold is not None else self.threshold
 
         if not self.vector_store:
             return {
