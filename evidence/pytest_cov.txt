@@ -1,0 +1,38 @@
+# pytest --cov=src -q | 2026-12-02T03:19:50-03:00 | commit 421b9b1 | Python 3.12.10
+........................................................................ [ 36%]
+........................................................................ [ 72%]
+......................................................                   [100%]
+============================== warnings summary ===============================
+tests/test_agent_orchestrator.py::test_rag_synthesis_no_raw_dump
+  C:\Workspace\saludconecta-ai-agent\src\rag_engine.py:352: LangChainDeprecationWarning: The class `Chroma` was deprecated in LangChain 0.2.9 and will be removed in 1.0. An updated version of the class exists in the `langchain-chroma package and should be used instead. To use it run `pip install -U `langchain-chroma` and import as `from `langchain_chroma import Chroma``.
+    self.vector_store = Chroma(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=============================== tests coverage ================================
+______________ coverage: platform win32, python 3.12.10-final-0 _______________
+
+Name                         Stmts   Miss  Cover
+------------------------------------------------
+src\__init__.py                  2      0   100%
+src\agent_graph.py             392     11    97%
+src\agent_orchestrator.py      241     70    71%
+src\config.py                  100     52    48%
+src\decision_trace.py           54      1    98%
+src\memory\__init__.py           4      0   100%
+src\memory\context.py           44      0   100%
+src\memory\long_term.py         80      2    98%
+src\memory\short_term.py        32      0   100%
+src\planner.py                 220      1    99%
+src\prompts.py                  21      0   100%
+src\rag_engine.py              213     31    85%
+src\security_guardrails.py      72      0   100%
+src\tools\__init__.py            3      0   100%
+src\tools\base.py               42      3    93%
+src\tools\consulta.py           42      2    95%
+src\tools\escritura.py          69      5    93%
+src\tools\razonamiento.py       94      1    99%
+src\tools\schemas.py           103      0   100%
+src\tools_agenda.py            140     21    85%
+------------------------------------------------
+TOTAL                         1968    200    90%
+198 passed, 1 warning in 57.87s
