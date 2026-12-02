@@ -796,7 +796,8 @@
       "falla": "bd",
       "paciente": "PAC-002",
       "mensajes": [
-        "Quiero cancelar la cita 3"
+        "Quiero cancelar la cita 3",
+        "confirmo"
       ],
       "esperado": {
         "decision": "degradar",

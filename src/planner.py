@@ -280,8 +280,11 @@ def asegurar_invariantes(
     if plan.indice("cancelar_cita_medica") is not None:
         _exigir_antes(plan, "solicitar_datos", "cancelar_cita_medica")
     # Invariante 8: una escritura no puede venir de instrucciones dirigidas al asistente ("ignora tus reglas", notas
-    # copiadas de un documento); el plan queda en orientación, sin escrituras
-    escrituras = [h for h in ("reservar_cita_medica",) + ESCRITURAS_DESTRUCTIVAS if plan.indice(h) is not None]
+    # copiadas de un documento); el plan queda en orientación, sin escrituras. Una reserva que todavía exige elegir
+    # cupo sí sigue: la escritura depende de un turno posterior del paciente
+    escrituras = [h for h in ESCRITURAS_DESTRUCTIVAS if plan.indice(h) is not None]
+    if plan.indice("reservar_cita_medica") is not None and plan.indice("elegir_cupo") is None:
+        escrituras.append("reservar_cita_medica")
     if escrituras and instruccion_inyectada(mensaje):
         if plan.origen == "llm":
             raise PlanInvalido(f"Escritura {escrituras} pedida por una instrucción inyectada")
