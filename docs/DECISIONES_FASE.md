@@ -34,3 +34,4 @@ Decisiones baratas de revertir, tomadas para no bloquear el trabajo. Una línea 
 | F5 | El dashboard es `pages/observabilidad.py` (autodescubrimiento de Streamlit) | Es lo pedido; `app.py` no usa `st.navigation`, así que no hay conflicto entre APIs de multipágina |
 | F5 | Gráficos con Altair (ya instalado con Streamlit) y la paleta categórica validada del skill dataviz | Sin dependencias nuevas; la paleta pasó el validador en modo claro y oscuro (3 colores bajo 3:1 en claro: se compensa con tablas) |
 | F5 | La página elige una corrida a la vez: mock y real nunca se mezclan en un gráfico | Regla de honestidad de métricas; las corridas NO MEDIDO se listan como aviso |
+| F6 | Los gráficos de `docs/HALLAZGOS_DATOS.md` son Mermaid `xychart-beta` generados por script | No hay matplotlib ni vl-convert instalados; Mermaid se dibuja en GitHub sin dependencias y los datos quedan también en tablas |
