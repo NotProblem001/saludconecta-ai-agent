@@ -5,7 +5,7 @@ a partir de los spans de observabilidad. Cada consulta corre en un agente nuevo 
 Modos de LLM:
   mock  modelo simulado determinista (plan inválido -> reglas; respuesta fija con etiquetas). Sus cifras de
         consistencia, latencia y costo se etiquetan "NO COMPARABLE: mock determinista".
-  real  el proveedor de OPENAI_API_KEY en .env (OPENROUTER se ignora). Sin clave: todo queda "NO MEDIDO".
+  real  el proveedor de OPENAI_API_KEY en .env (otras claves se ignoran: config.llm_real_autorizado). Sin clave: todo queda "NO MEDIDO".
 
 Uso:
     python scripts/correr_bateria.py --llm mock --repeticiones 10
@@ -29,7 +29,6 @@ from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(RAIZ))
-os.environ["OPENROUTER_API_KEY"] = ""  # la clave de OpenRouter no se usa en EP3 (decisión del usuario)
 os.environ.setdefault("OBS_DIR", tempfile.mkdtemp(prefix="saludconecta_obs_bateria_"))
 
 import logging
@@ -190,7 +189,7 @@ def main() -> int:
 
     llm_real, modelo = None, "mock"
     if args.llm == "real":
-        if not os.getenv("OPENAI_API_KEY"):
+        if not config.llm_real_autorizado():
             doc = {"llm": "NO MEDIDO", "fecha": fecha, "commit": commit,
                    "motivo": "Sin OPENAI_API_KEY en .env: no hay LLM real autorizado para EP3"}
             (salida / f"bateria_{etiqueta}.json").write_text(json.dumps(doc, ensure_ascii=False, indent=2), encoding="utf-8")

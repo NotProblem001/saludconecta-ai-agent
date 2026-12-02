@@ -67,7 +67,13 @@ RETENCION_LOGS_DIAS = int(os.getenv("RETENCION_LOGS_DIAS", "30"))
 
 # Precios en USD por millón de tokens [entrada, salida]. PRECIOS_LLM (JSON) agrega o reemplaza modelos.
 # Un modelo sin precio deja el costo en None ("NO MEDIDO"): nunca se estima con el precio de otro modelo.
-PRECIOS_LLM = {"gpt-4o-mini": [0.15, 0.60], "openai/gpt-4o-mini": [0.15, 0.60]}
+PRECIOS_LLM = {
+    "gpt-4o-mini": [0.15, 0.60], "openai/gpt-4o-mini": [0.15, 0.60],
+    # Precio de lista del Paid Tier, USD por 1M de tokens (salida incluye razonamiento), según
+    # ai.google.dev/gemini-api/docs/pricing consultada el 2026-12-02. Con el Free Tier el gasto real es 0:
+    # el costo calculado es "equivalente a precio de lista", no un gasto.
+    "gemini-3.5-flash-lite": [0.30, 2.50],
+}
 PRECIOS_LLM.update(json.loads(os.getenv("PRECIOS_LLM", "{}") or "{}"))
 
 
@@ -77,6 +83,20 @@ def costo_estimado_usd(modelo: str, tokens_in: Optional[int], tokens_out: Option
         return None
     return round((tokens_in * precio[0] + tokens_out * precio[1]) / 1_000_000, 8)
 
+
+# Variables de entorno que el código puede leer (tests/test_variables_entorno.py lo verifica).
+# La única clave permitida es OPENAI_API_KEY; el resto es configuración no secreta.
+VARIABLES_PERMITIDAS = frozenset({
+    "OPENAI_API_KEY", "OPENAI_BASE_URL", "MODEL_NAME",
+    "COMPROBANTES_DIR", "DB_PATH", "CHROMA_PERSIST_DIRECTORY", "EMBEDDING_MODEL_NAME", "LOCAL_EMBEDDING_MODEL",
+    "RAG_SIMILARITY_THRESHOLD", "MAX_PASOS_POR_TURNO", "MAX_TOKENS_SESION", "MAX_TOKENS_MINUTO",
+    "CACHE_SEMANTICA", "CACHE_SEMANTICA_UMBRAL", "MEMORIA_BACKEND", "RETENCION_LOGS_DIAS", "PRECIOS_LLM",
+    "OBS_DIR", "OBS_OTEL", "OBS_SAL", "OBS_ACTIVO", "HF_HUB_OFFLINE", "TRANSFORMERS_OFFLINE", "PYTHONIOENCODING",
+})
+# Proveedores que el informe de EP2 declara soportados: solo este módulo los lee (pendiente en docs/TE_TOCA_A_TI.md)
+VARIABLES_HEREDADAS = frozenset({
+    "OPENROUTER_API_KEY", "OPENROUTER_BASE_URL", "GITHUB_TOKEN", "GITHUB_BASE_URL", "GROQ_API_KEY", "GROQ_BASE_URL",
+})
 
 # Tokens y URLs (Prioridad: OpenRouter -> OpenAI directo -> GitHub Models -> Groq)
 OPENROUTER_API_KEY = os.getenv("OPENROUTER_API_KEY")
@@ -117,6 +137,12 @@ def get_llm_credentials() -> Tuple[str, str]:
         return GROQ_API_KEY.strip(), GROQ_BASE_URL.strip()
 
     return "mock-token", GITHUB_BASE_URL
+
+
+def llm_real_autorizado() -> bool:
+    """Para los scripts de medición: solo cuenta como LLM real el de OPENAI_API_KEY/OPENAI_BASE_URL."""
+    clave, base = get_llm_credentials()
+    return clave != "mock-token" and clave == (OPENAI_API_KEY or "").strip() and base == OPENAI_BASE_URL.strip()
 
 
 def get_llm(

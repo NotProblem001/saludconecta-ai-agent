@@ -73,7 +73,7 @@ python scripts/init_data.py --reset
 |---|---|---|
 | `LOCAL_EMBEDDING_MODEL` | `intfloat/multilingual-e5-small` | Modelo semántico local del RAG. Vacía (`LOCAL_EMBEDDING_MODEL=`) desactiva el modelo local: se usan embeddings de OpenAI si hay `OPENAI_API_KEY`, o los léxicos de respaldo |
 | `RAG_SIMILARITY_THRESHOLD` | Sin definir: 0.89 con el modelo semántico, 0.75 con los léxicos | Fuerza un umbral único para cualquier familia de embeddings |
-| `OPENROUTER_API_KEY`, `OPENAI_API_KEY`, `GITHUB_TOKEN`, `GROQ_API_KEY` | Vacías | Credencial del LLM. El sistema las evalúa en ese orden; con todas vacías opera por reglas |
+| `OPENROUTER_API_KEY`, `OPENAI_API_KEY`, `GITHUB_TOKEN`, `GROQ_API_KEY` | Vacías | Credencial del LLM. El sistema las evalúa en ese orden; con todas vacías opera por reglas. Los scripts de medición solo aceptan `OPENAI_API_KEY` (`config.llm_real_autorizado`); la lista de variables permitidas está en `src/config.py` (`VARIABLES_PERMITIDAS`) |
 | `OPENAI_BASE_URL`, `MODEL_NAME` | `https://api.openai.com/v1`, `gpt-4o-mini` | Endpoint y modelo compatibles con la API de OpenAI (por ejemplo, Gemini en `https://generativelanguage.googleapis.com/v1beta/openai/`) |
 | `OBS_DIR` | `logs/trazas` | Carpeta de las trazas JSONL diarias |
 | `OBS_ACTIVO` | `1` | `0` apaga la instrumentación (spans) |

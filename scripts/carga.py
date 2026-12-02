@@ -23,7 +23,6 @@ from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(RAIZ))
-os.environ["OPENROUTER_API_KEY"] = ""
 os.environ.setdefault("OBS_DIR", tempfile.mkdtemp(prefix="saludconecta_obs_carga_"))
 
 import logging
@@ -90,7 +89,7 @@ def main() -> int:
     parser.add_argument("--salida", default=str(RAIZ / "evidence" / "metricas" / "carga_mock.json"))
     args = parser.parse_args()
 
-    if args.llm == "real" and not os.getenv("OPENAI_API_KEY"):
+    if args.llm == "real" and not config.llm_real_autorizado():
         print("NO MEDIDO: sin OPENAI_API_KEY en .env")
         return 0
     llm = LLMSimulado() if args.llm == "mock" else config.get_llm(timeout=20.0)

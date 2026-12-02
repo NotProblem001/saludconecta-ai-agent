@@ -121,3 +121,4 @@ python scripts/generar_hallazgos.py
 - [ ] Verificar el estado vigente de la Ley 21.719 (proyecto de postergación en revisión).
 - [ ] El historial de `fix/feedback-ep2` (commit `74f7326`) contiene `evidence/adversos.json` con RUT, nombre y correo **simulados** sin enmascarar. Reescribir el historial es irreversible: decide antes del push.
 - [ ] Merge de `fix/feedback-ep2` y `feat/ep3-observabilidad` a `main`, y push.
+- [ ] El informe de EP2 y el README dicen que el agente acepta OpenRouter, GitHub Models y Groq. Esas ramas siguen en `src/config.py`, fuera de la lista permitida (`VARIABLES_HEREDADAS`): decide si las mantienes (y el informe sigue siendo cierto) o si las quitas y corriges el informe.

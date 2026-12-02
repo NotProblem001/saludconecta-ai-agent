@@ -21,7 +21,6 @@ from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(RAIZ))
-os.environ["OPENROUTER_API_KEY"] = ""
 os.environ.setdefault("OBS_DIR", tempfile.mkdtemp(prefix="saludconecta_obs_mejoras_"))
 
 import logging
