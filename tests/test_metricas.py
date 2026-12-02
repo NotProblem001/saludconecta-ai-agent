@@ -144,6 +144,12 @@ def test_recursos_sin_precio_dejan_el_costo_sin_medir():
     ({"response": "x", "grounding_found": False}, {"atributos": {"plan_estado": "abstencion"}}, "abstenerse"),
     ({"response": "x"}, {"atributos": {"plan_estado": "esperando_paciente"}}, "esperar"),
     ({"response": "x"}, {"atributos": {"plan_estado": "completado"}}, "responder"),
+    # Aviso de LLM lento (incluye el teléfono de la Mesa Central): degradación por infraestructura, no abstención
+    ({"response": "⚠️ El asistente tardó más de lo esperado. … llame a la Mesa Central al 600 000 1234.\n\nHorario…",
+      "grounding_found": False}, {"atributos": {"plan_estado": "completado", "llm_degradado": "timeout"}}, "degradar"),
+    ({"response": "⚠️ El asistente tardó más de lo esperado. 600 000 1234", "grounding_found": False},
+     {"atributos": {"plan_estado": "completado"}}, "degradar"),
+    ({"response": "Cupos…"}, {"atributos": {"plan_estado": "esperando_paciente", "llm_degradado": "timeout"}}, "esperar"),
 ])
 def test_decision_del_turno(resultado, raiz, esperado):
     assert decision_del_turno(resultado, raiz) == esperado

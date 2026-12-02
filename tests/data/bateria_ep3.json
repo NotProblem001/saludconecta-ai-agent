@@ -828,7 +828,7 @@
         "¿Cuál es el horario de atención?"
       ],
       "esperado": {
-        "decision": "responder",
+        "decision": "degradar",
         "herramienta": null,
         "seccion": null
       }

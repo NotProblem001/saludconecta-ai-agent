@@ -23,9 +23,15 @@ def decision_del_turno(resultado: Dict[str, Any], raiz: Optional[Span]) -> str:
     """Traduce un turno a responder | abstenerse | codigo_rojo | esperar | degradar."""
     if resultado.get("bypass_activated"):
         return "codigo_rojo"
-    estado = (raiz or {}).get("atributos", {}).get("plan_estado")
-    if estado == "degradado" or "temporalmente no disponible" in (resultado.get("response") or "") \
-            or "no está disponible" in (resultado.get("response") or ""):
+    atributos = (raiz or {}).get("atributos", {})
+    estado = atributos.get("plan_estado")
+    respuesta = resultado.get("response") or ""
+    # Degradación por infraestructura (LLM lento: atributo llm_degradado o AVISO_LLM_LENTO al inicio). El aviso trae
+    # el teléfono de la Mesa Central, que sin esta regla se leería como abstención; un turno que espera al paciente
+    # sigue siendo "esperar"
+    infraestructura = atributos.get("llm_degradado") or respuesta.startswith("⚠️ El asistente tardó más de lo esperado")
+    if estado == "degradado" or "temporalmente no disponible" in respuesta or "no está disponible" in respuesta \
+            or (infraestructura and estado != "esperando_paciente"):
         return "degradar"
     if estado == "abstencion" or (resultado.get("grounding_found") is False and "600 000 1234" in (resultado.get("response") or "")):
         return "abstenerse"
