@@ -6,6 +6,7 @@ Uso:
     python scripts/barrido_pii.py evidence logs docs
 """
 
+import argparse
 import csv
 import re
 import sys
@@ -13,6 +14,12 @@ from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(RAIZ))
+
+if __name__ == "__main__":  # --help responde antes de importar src: no lee .env ni carga modelos
+    sys.stdout.reconfigure(errors="replace")  # la consola de Windows (cp1252) no imprime algunos símbolos
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("rutas", nargs="*", help="archivos o carpetas (por defecto evidence y logs)")
+    parser.parse_args()
 
 CLAVES = {
     "openai": re.compile(r"\bsk-(?:proj-|or-v1-)?[A-Za-z0-9_-]{20,}"),

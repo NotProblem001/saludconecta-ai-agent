@@ -7,6 +7,7 @@ Uso:
     python scripts/preparar_demo.py
 """
 
+import argparse
 import os
 import subprocess
 import sys
@@ -14,6 +15,11 @@ from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(RAIZ))
+
+if __name__ == "__main__":  # --help responde antes de importar src: no lee .env ni carga modelos
+    sys.stdout.reconfigure(errors="replace")  # la consola de Windows (cp1252) no imprime algunos símbolos
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.parse_args()
 
 from src.config import LOCAL_EMBEDDING_MODEL
 

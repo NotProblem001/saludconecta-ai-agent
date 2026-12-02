@@ -13,6 +13,7 @@ Uso:
     python scripts/evaluar_rag_fresca.py   → evidence/metricas/rag_prueba_fresca.json
 """
 
+import argparse
 import importlib.util
 import json
 import os
@@ -24,6 +25,11 @@ from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(RAIZ))
+
+if __name__ == "__main__":  # --help responde antes de importar src: no lee .env ni carga modelos
+    sys.stdout.reconfigure(errors="replace")  # la consola de Windows (cp1252) no imprime algunos símbolos
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.parse_args()
 os.environ.setdefault("OBS_DIR", tempfile.mkdtemp(prefix="saludconecta_rag_fresca_"))
 
 from scripts.retriever_aislado import MINILM, puntuar_consultas
