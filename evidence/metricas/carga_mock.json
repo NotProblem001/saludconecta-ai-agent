@@ -1,7 +1,7 @@
 {
   "llm": "mock",
-  "fecha": "2026-12-02T05:06:19",
-  "commit": "755ee6d",
+  "fecha": "2026-12-02T05:17:10",
+  "commit": "bbf6750",
   "embeddings": "intfloat/multilingual-e5-small",
   "etiqueta": "NO COMPARABLE: mock determinista",
   "rss_mb_reposo": 1352.6,
@@ -11,47 +11,47 @@
     {
       "usuarios": 1,
       "turnos": 30,
-      "duracion_s": 0.45,
-      "turnos_por_s": 66.78,
+      "duracion_s": 0.44,
+      "turnos_por_s": 68.37,
       "latencia_ms": {
-        "p50": 14.4,
-        "p95": 23.8,
-        "max": 28.4
+        "p50": 14.0,
+        "p95": 24.1,
+        "max": 27.4
       },
       "tasa_error": 0.0,
       "errores": {},
-      "rss_mb_max": 1327.1,
-      "cpu_pct_media": 957.1
+      "rss_mb_max": 1327.7,
+      "cpu_pct_media": 983.2
     },
     {
       "usuarios": 5,
       "turnos": 150,
-      "duracion_s": 2.06,
-      "turnos_por_s": 72.95,
+      "duracion_s": 2.02,
+      "turnos_por_s": 74.43,
       "latencia_ms": {
-        "p50": 60.3,
-        "p95": 132.7,
-        "max": 248.7
+        "p50": 58.6,
+        "p95": 151.7,
+        "max": 241.0
       },
       "tasa_error": 0.0,
       "errores": {},
-      "rss_mb_max": 1342.5,
-      "cpu_pct_media": 1196.5
+      "rss_mb_max": 1342.1,
+      "cpu_pct_media": 1205.2
     },
     {
       "usuarios": 20,
       "turnos": 600,
-      "duracion_s": 9.14,
-      "turnos_por_s": 65.65,
+      "duracion_s": 8.74,
+      "turnos_por_s": 68.65,
       "latencia_ms": {
-        "p50": 93.5,
-        "p95": 683.9,
-        "max": 6516.3
+        "p50": 82.8,
+        "p95": 622.1,
+        "max": 6086.1
       },
       "tasa_error": 0.0,
       "errores": {},
-      "rss_mb_max": 1403.7,
-      "cpu_pct_media": 1220.7
+      "rss_mb_max": 1402.6,
+      "cpu_pct_media": 1247.0
     }
   ]
 }

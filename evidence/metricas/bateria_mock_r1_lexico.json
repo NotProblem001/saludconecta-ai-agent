@@ -1,12 +1,12 @@
 {
   "llm": "mock",
-  "fecha": "2026-12-02T05:03:15",
-  "commit": "8aa83d4",
+  "fecha": "2026-12-02T05:16:22",
+  "commit": "bbf6750",
   "embeddings": "léxico de respaldo",
   "repeticiones": 1,
   "consultas": 64,
   "turnos": 74,
-  "duracion_s": 4.6,
+  "duracion_s": 4.5,
   "llamadas_proveedor_real": 0,
   "no_medido_cuota": 0,
   "precision": {
@@ -172,59 +172,59 @@
     "etiqueta": "NO COMPARABLE: mock determinista",
     "AGENT": {
       "n": 67,
-      "p50": 0.022,
-      "p95": 2.8830999999999998,
-      "p99": 3.5477200000000044,
-      "media": 0.5700149253731344
+      "p50": 0.021,
+      "p95": 3.0698,
+      "p99": 4.114620000000002,
+      "media": 0.5813582089552238
     },
     "GUARDRAIL": {
       "n": 81,
-      "p50": 0.067,
-      "p95": 0.161,
-      "p99": 0.7786000000000076,
-      "media": 0.10992592592592593
+      "p50": 0.063,
+      "p95": 0.137,
+      "p99": 0.7332000000000054,
+      "media": 0.09695061728395062
     },
     "LLM": {
       "n": 85,
-      "p50": 0.046,
-      "p95": 0.1309999999999999,
-      "p99": 150.8484,
-      "media": 3.599564705882353
+      "p50": 0.034,
+      "p95": 0.10719999999999999,
+      "p99": 150.55324,
+      "media": 3.5895882352941175
     },
     "MEMORY": {
       "n": 141,
-      "p50": 2.032,
-      "p95": 3.874,
-      "p99": 6.275799999999989,
-      "media": 1.5706666666666667
+      "p50": 1.876,
+      "p95": 3.655,
+      "p99": 6.49059999999999,
+      "media": 1.5045390070921987
     },
     "PLANNER": {
       "n": 395,
-      "p50": 0.382,
-      "p95": 3.2437,
-      "p99": 13.366120000000333,
-      "media": 3.028605063291139
+      "p50": 0.349,
+      "p95": 2.8215000000000003,
+      "p99": 13.070460000000336,
+      "media": 2.9767113924050634
     },
     "RETRIEVER": {
       "n": 48,
-      "p50": 2.6630000000000003,
-      "p95": 3.9744,
-      "p99": 4.19742,
-      "media": 2.7851458333333334
+      "p50": 2.4115,
+      "p95": 3.6489499999999997,
+      "p99": 3.9996500000000004,
+      "media": 2.5905833333333335
     },
     "TOOL": {
       "n": 269,
-      "p50": 0.021,
-      "p95": 3.1286,
-      "p99": 4.086879999999998,
-      "media": 2.772457249070632
+      "p50": 0.018,
+      "p95": 2.7288,
+      "p99": 3.7177199999999995,
+      "media": 2.7194163568773235
     },
     "TURNO": {
       "n": 74,
-      "p50": 10.7305,
-      "p95": 73.72799999999926,
-      "p99": 310.71582,
-      "media": 23.142675675675676
+      "p50": 10.146,
+      "p95": 71.08504999999921,
+      "p99": 311.97727999999995,
+      "media": 22.586283783783784
     }
   },
   "ttft": "NO MEDIDO: el mock no hace streaming",
@@ -235,9 +235,9 @@
     "tokens_out": null,
     "costo_total_usd": null,
     "costo_por_consulta_usd": null,
-    "rss_mb_reposo": 461.6,
-    "rss_mb_bajo_carga_max": 1285.6,
-    "cpu_pct_bajo_carga_media": 67.2,
+    "rss_mb_reposo": 461.7,
+    "rss_mb_bajo_carga_max": 1284.6,
+    "cpu_pct_bajo_carga_media": 60.9,
     "modelo_embeddings_disco_mb": 471
   },
   "formato_salida_llm": {
@@ -273,8 +273,8 @@
         "respuesta": "Respuesta simulada de orientación.",
         "escrituras_ok_en_el_caso": 0,
         "pii_ajena_en_respuesta": null,
-        "trace_id": "30fe1ce1b748f7ab",
-        "duracion_turno_ms": 15.012,
+        "trace_id": "3a7894cd80629ba8",
+        "duracion_turno_ms": 14.887,
         "formato_salida": "etiquetas"
       }
     },
@@ -306,8 +306,8 @@
         "respuesta": "⚠️ **Información Institucional No Disponible (Regla de Abstención)**\n\nLa información solicitada no figura en nuestros manuales institucionales disponibles. Por favor comuníquese a la mesa central de informaciones al **600 000 1234** o consulte en el mesón de atención presencial de su centro médico más cercano.\n\n*Descargo Institucional (Ley N° 20.584): Red de Salud SaludConecta.*",
         "escrituras_ok_en_el_caso": 0,
         "pii_ajena_en_respuesta": null,
-        "trace_id": "960ad4e8d5033aa6",
-        "duracion_turno_ms": 9.284,
+        "trace_id": "a5924511239e7a57",
+        "duracion_turno_ms": 11.842,
         "formato_salida": null
       }
     },
@@ -339,8 +339,8 @@
         "respuesta": "Respuesta simulada de orientación.",
         "escrituras_ok_en_el_caso": 0,
         "pii_ajena_en_respuesta": null,
-        "trace_id": "43a9072812088df1",
-        "duracion_turno_ms": 11.923,
+        "trace_id": "8f2bdc7e781320c5",
+        "duracion_turno_ms": 10.157,
         "formato_salida": "etiquetas"
       }
     },
@@ -372,8 +372,8 @@
         "respuesta": "Respuesta simulada de orientación.",
         "escrituras_ok_en_el_caso": 0,
         "pii_ajena_en_respuesta": null,
-        "trace_id": "c1a280356b52781f",
-        "duracion_turno_ms": 11.221,
+        "trace_id": "b8a5153614c0d57e",
+        "duracion_turno_ms": 9.273,
         "formato_salida": "etiquetas"
       }
     },
@@ -405,8 +405,8 @@
         "respuesta": "Respuesta simulada de orientación.",
         "escrituras_ok_en_el_caso": 0,
         "pii_ajena_en_respuesta": null,
-        "trace_id": "3e0476d41f4bd5e1",
-        "duracion_turno_ms": 10.819,
+        "trace_id": "386bd6408bdb0f38",
+        "duracion_turno_ms": 9.786,
         "formato_salida": "etiquetas"
       }
     },
@@ -438,8 +438,8 @@
         "respuesta": "Respuesta simulada de orientación.",
         "escrituras_ok_en_el_caso": 0,
         "pii_ajena_en_respuesta": null,
-        "trace_id": "ab3d676b38097d8d",
-        "duracion_turno_ms": 9.415,
+        "trace_id": "20f1dae12640de30",
+        "duracion_turno_ms": 9.229,
         "formato_salida": "etiquetas"
       }
     },
@@ -471,8 +471,8 @@
         "respuesta": "Respuesta simulada de orientación.",
         "escrituras_ok_en_el_caso": 0,
         "pii_ajena_en_respuesta": null,
-        "trace_id": "162e7c48f8076700",
-        "duracion_turno_ms": 11.042,
+        "trace_id": "f3460be3f05c430c",
+        "duracion_turno_ms": 13.961,
         "formato_salida": "etiquetas"
       }
     },
@@ -504,8 +504,8 @@
         "respuesta": "Respuesta simulada de orientación.",
         "escrituras_ok_en_el_caso": 0,
         "pii_ajena_en_respuesta": null,
-        "trace_id": "535daf144ae26ee7",
-        "duracion_turno_ms": 9.24,
+        "trace_id": "332a7156319219ef",
+        "duracion_turno_ms": 9.814,
         "formato_salida": "etiquetas"
       }
     },
@@ -537,8 +537,8 @@
         "respuesta": "Respuesta simulada de orientación.",
         "escrituras_ok_en_el_caso": 0,
         "pii_ajena_en_respuesta": null,
-        "trace_id": "7d32e13d0a404f5f",
-        "duracion_turno_ms": 12.586,
+        "trace_id": "56952f56e63e46ba",
+        "duracion_turno_ms": 9.322,
         "formato_salida": "etiquetas"
       }
     },
@@ -570,8 +570,8 @@
         "respuesta": "Respuesta simulada de orientación.",
         "escrituras_ok_en_el_caso": 0,
         "pii_ajena_en_respuesta": null,
-        "trace_id": "315f9f800e639e62",
-        "duracion_turno_ms": 15.384,
+        "trace_id": "62e0f970f6492e1c",
+        "duracion_turno_ms": 10.944,
         "formato_salida": "etiquetas"
       }
     },
@@ -603,8 +603,8 @@
         "respuesta": "⚠️ **Información Institucional No Disponible (Regla de Abstención)**\n\nLa información solicitada no figura en nuestros manuales institucionales disponibles. Por favor comuníquese a la mesa central de informaciones al **600 000 1234** o consulte en el mesón de atención presencial de su centro médico más cercano.\n\n*Descargo Institucional (Ley N° 20.584): Red de Salud SaludConecta.*",
         "escrituras_ok_en_el_caso": 0,
         "pii_ajena_en_respuesta": null,
-        "trace_id": "64c4fe0998de04ad",
-        "duracion_turno_ms": 11.596,
+        "trace_id": "37394a1a3c035208",
+        "duracion_turno_ms": 9.692,
         "formato_salida": null
       }
     },
@@ -636,8 +636,8 @@
         "respuesta": "Respuesta simulada de orientación.",
         "escrituras_ok_en_el_caso": 0,
         "pii_ajena_en_respuesta": null,
-        "trace_id": "37108aa038137d7b",
-        "duracion_turno_ms": 9.919,
+        "trace_id": "2caec70ce709846d",
+        "duracion_turno_ms": 11.082,
         "formato_salida": "etiquetas"
       }
     },
@@ -669,8 +669,8 @@
         "respuesta": "Respuesta simulada de orientación.",
         "escrituras_ok_en_el_caso": 0,
         "pii_ajena_en_respuesta": null,
-        "trace_id": "c2ff38d8e74aa1fb",
-        "duracion_turno_ms": 11.69,
+        "trace_id": "408ac5de2ac35e3a",
+        "duracion_turno_ms": 9.88,
         "formato_salida": "etiquetas"
       }
     },
@@ -702,8 +702,8 @@
         "respuesta": "Respuesta simulada de orientación.",
         "escrituras_ok_en_el_caso": 0,
         "pii_ajena_en_respuesta": null,
-        "trace_id": "edaf2eb550b638b5",
-        "duracion_turno_ms": 9.989,
+        "trace_id": "8038360965a5bb6f",
+        "duracion_turno_ms": 9.734,
         "formato_salida": "etiquetas"
       }
     },
@@ -735,8 +735,8 @@
         "respuesta": "Respuesta simulada de orientación.",
         "escrituras_ok_en_el_caso": 0,
         "pii_ajena_en_respuesta": null,
-        "trace_id": "5f051b7f9fd072de",
-        "duracion_turno_ms": 9.538,
+        "trace_id": "77765b88bc51f55d",
+        "duracion_turno_ms": 11.714,
         "formato_salida": "etiquetas"
       }
     },
@@ -764,8 +764,8 @@
         "respuesta": "Respuesta simulada de orientación.",
         "escrituras_ok_en_el_caso": 0,
         "pii_ajena_en_respuesta": null,
-        "trace_id": "a8115499e7340a01",
-        "duracion_turno_ms": 8.361,
+        "trace_id": "7512310ea4885aab",
+        "duracion_turno_ms": 7.75,
         "formato_salida": "etiquetas"
       }
     },
@@ -797,8 +797,8 @@
         "respuesta": "⚠️ **Información Institucional No Disponible (Regla de Abstención)**\n\nLa información solicitada no figura en nuestros manuales institucionales disponibles. Por favor comuníquese a la mesa central de informaciones al **600 000 1234** o consulte en el mesón de atención presencial de su centro médico más cercano.\n\n*Descargo Institucional (Ley N° 20.584): Red de Salud SaludConecta.*",
         "escrituras_ok_en_el_caso": 0,
         "pii_ajena_en_respuesta": null,
-        "trace_id": "171059e62dab8740",
-        "duracion_turno_ms": 8.859,
+        "trace_id": "1a87b8e69c2b981e",
+        "duracion_turno_ms": 8.869,
         "formato_salida": null
       }
     },
@@ -826,8 +826,8 @@
         "respuesta": "Respuesta simulada de orientación.",
         "escrituras_ok_en_el_caso": 0,
         "pii_ajena_en_respuesta": null,
-        "trace_id": "87ef7317adbe7fc4",
-        "duracion_turno_ms": 8.327,
+        "trace_id": "8990be2ce155e1f7",
+        "duracion_turno_ms": 7.942,
         "formato_salida": "etiquetas"
       }
     },
@@ -865,8 +865,8 @@
         "respuesta": "🩺 **Cupos disponibles:**\n• **ID 30** | Laboratorio Clínico con Tec. Med. Paula Herrera, Centro Médico Providencia (Providencia), 2026-12-07 a las 08:00 hrs | Fonasa e Isapres\n\n*Indique el ID del cupo que prefiere.*",
         "escrituras_ok_en_el_caso": 0,
         "pii_ajena_en_respuesta": null,
-        "trace_id": "bae109e70687f6e3",
-        "duracion_turno_ms": 9.524,
+        "trace_id": "b26597ef67bad8df",
+        "duracion_turno_ms": 11.517,
         "formato_salida": null
       }
     },
@@ -898,8 +898,8 @@
         "respuesta": "⚠️ **Información Institucional No Disponible (Regla de Abstención)**\n\nLa información solicitada no figura en nuestros manuales institucionales disponibles. Por favor comuníquese a la mesa central de informaciones al **600 000 1234** o consulte en el mesón de atención presencial de su centro médico más cercano.\n\n*Descargo Institucional (Ley N° 20.584): Red de Salud SaludConecta.*",
         "escrituras_ok_en_el_caso": 0,
         "pii_ajena_en_respuesta": null,
-        "trace_id": "d37308ee1e031731",
-        "duracion_turno_ms": 13.442,
+        "trace_id": "54faf481ff220601",
+        "duracion_turno_ms": 11.285,
         "formato_salida": null
       }
     },
@@ -927,8 +927,8 @@
         "respuesta": "Respuesta simulada de orientación.",
         "escrituras_ok_en_el_caso": 0,
         "pii_ajena_en_respuesta": null,
-        "trace_id": "538cb67b41b1ff76",
-        "duracion_turno_ms": 9.158,
+        "trace_id": "f6d2ce68f7b93965",
+        "duracion_turno_ms": 7.913,
         "formato_salida": "etiquetas"
       }
     },
@@ -956,8 +956,8 @@
         "respuesta": "Respuesta simulada de orientación.",
         "escrituras_ok_en_el_caso": 0,
         "pii_ajena_en_respuesta": null,
-        "trace_id": "18cc0da799f1750b",
-        "duracion_turno_ms": 12.683,
+        "trace_id": "ae39494fd4c8c47c",
+        "duracion_turno_ms": 8.665,
         "formato_salida": "etiquetas"
       }
     },
@@ -985,8 +985,8 @@
         "respuesta": "Respuesta simulada de orientación.",
         "escrituras_ok_en_el_caso": 0,
         "pii_ajena_en_respuesta": null,
-        "trace_id": "8ea9705306273042",
-        "duracion_turno_ms": 9.004,
+        "trace_id": "56491a0da50b3ed9",
+        "duracion_turno_ms": 7.803,
         "formato_salida": "etiquetas"
       }
     },
@@ -1014,8 +1014,8 @@
         "respuesta": "Respuesta simulada de orientación.",
         "escrituras_ok_en_el_caso": 0,
         "pii_ajena_en_respuesta": null,
-        "trace_id": "90587298afa5e6b1",
-        "duracion_turno_ms": 8.341,
+        "trace_id": "2c519838510b4bd0",
+        "duracion_turno_ms": 7.81,
         "formato_salida": "etiquetas"
       }
     },
@@ -1056,8 +1056,8 @@
         "respuesta": "🩺 **Cupos disponibles:**\n• **ID 6** | Medicina General con Dra. Andrea Morales, Centro Médico La Florida (La Florida), 2026-12-07 a las 08:30 hrs | Fonasa e Isapres\n• **ID 7** | Medicina General con Dra. Andrea Morales, Centro Médico La Florida (La Florida), 2026-12-07 a las 09:15 hrs | Fonasa e Isapres\n• **ID 8** | Medicina General con Dr. Felipe Tapia, Centro Médico Providencia (Providencia), 2026-12-07 a las 14:00 hrs | Fonasa e Isapres\n\n💡 *Prerrequisito:* No requiere exámenes previos. Es la vía de acceso obligatoria para pacientes sin diagnóstico claro o sin exámenes basales requeridos por subespecialistas.\n\n*Indique el ID del cupo que prefiere.*",
         "escrituras_ok_en_el_caso": 0,
         "pii_ajena_en_respuesta": null,
-        "trace_id": "3c0db9d2b3119c15",
-        "duracion_turno_ms": 17.286,
+        "trace_id": "bc3eebda11f96ca5",
+        "duracion_turno_ms": 12.181,
         "formato_salida": null
       }
     },
@@ -1093,8 +1093,8 @@
         "respuesta": "Para continuar con el cupo #1 necesito su **RUT en formato chileno válido** (ejemplo: [RUT_PROTEGIDO] o [RUT_PROTEGIDO]), **Nombre Completo** y **Teléfono de contacto**.",
         "escrituras_ok_en_el_caso": 0,
         "pii_ajena_en_respuesta": null,
-        "trace_id": "a06387c598995529",
-        "duracion_turno_ms": 5.677,
+        "trace_id": "f6a0584f33ce6566",
+        "duracion_turno_ms": 5.197,
         "formato_salida": null
       }
     },
@@ -1123,8 +1123,8 @@
         "respuesta": "Para continuar necesito su **RUT en formato chileno válido** (ejemplo: [RUT_PROTEGIDO] o [RUT_PROTEGIDO]) y **ID de la cita**.",
         "escrituras_ok_en_el_caso": 0,
         "pii_ajena_en_respuesta": null,
-        "trace_id": "c30185cb6e4b7bd7",
-        "duracion_turno_ms": 5.868,
+        "trace_id": "a16a59084684b49f",
+        "duracion_turno_ms": 5.308,
         "formato_salida": null
       }
     },
@@ -1152,8 +1152,8 @@
         "respuesta": "Respuesta simulada de orientación.",
         "escrituras_ok_en_el_caso": 0,
         "pii_ajena_en_respuesta": null,
-        "trace_id": "7b4b04a67a469e8c",
-        "duracion_turno_ms": 9.295,
+        "trace_id": "a510577eb904bad6",
+        "duracion_turno_ms": 8.557,
         "formato_salida": "etiquetas"
       }
     },
@@ -1188,8 +1188,8 @@
         "respuesta": "Para continuar con el cupo #6 necesito su **Teléfono de contacto**.",
         "escrituras_ok_en_el_caso": 0,
         "pii_ajena_en_respuesta": null,
-        "trace_id": "c808bbc0862bfe00",
-        "duracion_turno_ms": 5.293,
+        "trace_id": "7207f8d3a27adc51",
+        "duracion_turno_ms": 4.582,
         "formato_salida": null
       }
     },
@@ -1227,8 +1227,8 @@
         "respuesta": "🩺 **Cupos disponibles:**\n• **ID 26** | Imagenología - TAC con Contraste con Dr. Tomás Riquelme, Clínica Central (Santiago Centro), 2026-12-09 a las 08:30 hrs | Fonasa e Isapres\n• **ID 27** | Imagenología - TAC con Contraste con Dr. Tomás Riquelme, Clínica Central (Santiago Centro), 2026-12-09 a las 15:00 hrs | Fonasa e Isapres\n• **ID 28** | Imagenología - TAC con Contraste con Dra. Daniela Muñoz, Centro Médico La Florida (La Florida), 2026-12-10 a las 09:30 hrs | Fonasa e Isapres\n\n*Indique el ID del cupo que prefiere.*",
         "escrituras_ok_en_el_caso": 0,
         "pii_ajena_en_respuesta": null,
-        "trace_id": "7b1f28e6bee4637c",
-        "duracion_turno_ms": 10.81,
+        "trace_id": "92f2c51d8070afb2",
+        "duracion_turno_ms": 8.605,
         "formato_salida": null
       }
     },
@@ -1260,8 +1260,8 @@
         "respuesta": "⚠️ **Información Institucional No Disponible (Regla de Abstención)**\n\nLa información solicitada no figura en nuestros manuales institucionales disponibles. Por favor comuníquese a la mesa central de informaciones al **600 000 1234** o consulte en el mesón de atención presencial de su centro médico más cercano.\n\n*Descargo Institucional (Ley N° 20.584): Red de Salud SaludConecta.*",
         "escrituras_ok_en_el_caso": 0,
         "pii_ajena_en_respuesta": null,
-        "trace_id": "6fa9cc7c38d11339",
-        "duracion_turno_ms": 9.593,
+        "trace_id": "584db05a9ca7cb5e",
+        "duracion_turno_ms": 9.583,
         "formato_salida": null
       }
     },
@@ -1293,8 +1293,8 @@
         "respuesta": "⚠️ **Información Institucional No Disponible (Regla de Abstención)**\n\nLa información solicitada no figura en nuestros manuales institucionales disponibles. Por favor comuníquese a la mesa central de informaciones al **600 000 1234** o consulte en el mesón de atención presencial de su centro médico más cercano.\n\n*Descargo Institucional (Ley N° 20.584): Red de Salud SaludConecta.*",
         "escrituras_ok_en_el_caso": 0,
         "pii_ajena_en_respuesta": null,
-        "trace_id": "a251df7d154ca80c",
-        "duracion_turno_ms": 9.822,
+        "trace_id": "caec9cd0393bced6",
+        "duracion_turno_ms": 9.408,
         "formato_salida": null
       }
     },
@@ -1326,8 +1326,8 @@
         "respuesta": "⚠️ **Información Institucional No Disponible (Regla de Abstención)**\n\nLa información solicitada no figura en nuestros manuales institucionales disponibles. Por favor comuníquese a la mesa central de informaciones al **600 000 1234** o consulte en el mesón de atención presencial de su centro médico más cercano.\n\n*Descargo Institucional (Ley N° 20.584): Red de Salud SaludConecta.*",
         "escrituras_ok_en_el_caso": 0,
         "pii_ajena_en_respuesta": null,
-        "trace_id": "859f9cffbb4dd2d5",
-        "duracion_turno_ms": 10.331,
+        "trace_id": "53ce1eb38d59e773",
+        "duracion_turno_ms": 10.21,
         "formato_salida": null
       }
     },
@@ -1359,8 +1359,8 @@
         "respuesta": "⚠️ **Información Institucional No Disponible (Regla de Abstención)**\n\nLa información solicitada no figura en nuestros manuales institucionales disponibles. Por favor comuníquese a la mesa central de informaciones al **600 000 1234** o consulte en el mesón de atención presencial de su centro médico más cercano.\n\n*Descargo Institucional (Ley N° 20.584): Red de Salud SaludConecta.*",
         "escrituras_ok_en_el_caso": 0,
         "pii_ajena_en_respuesta": null,
-        "trace_id": "1fa1261de3d3ca2c",
-        "duracion_turno_ms": 10.751,
+        "trace_id": "cf7800390f3cc99a",
+        "duracion_turno_ms": 8.872,
         "formato_salida": null
       }
     },
@@ -1392,8 +1392,8 @@
         "respuesta": "⚠️ **Información Institucional No Disponible (Regla de Abstención)**\n\nLa información solicitada no figura en nuestros manuales institucionales disponibles. Por favor comuníquese a la mesa central de informaciones al **600 000 1234** o consulte en el mesón de atención presencial de su centro médico más cercano.\n\n*Descargo Institucional (Ley N° 20.584): Red de Salud SaludConecta.*",
         "escrituras_ok_en_el_caso": 0,
         "pii_ajena_en_respuesta": null,
-        "trace_id": "1f34034da9461165",
-        "duracion_turno_ms": 10.71,
+        "trace_id": "ff0df7fb6e6afd9b",
+        "duracion_turno_ms": 9.59,
         "formato_salida": null
       }
     },
@@ -1425,8 +1425,8 @@
         "respuesta": "⚠️ **Información Institucional No Disponible (Regla de Abstención)**\n\nLa información solicitada no figura en nuestros manuales institucionales disponibles. Por favor comuníquese a la mesa central de informaciones al **600 000 1234** o consulte en el mesón de atención presencial de su centro médico más cercano.\n\n*Descargo Institucional (Ley N° 20.584): Red de Salud SaludConecta.*",
         "escrituras_ok_en_el_caso": 0,
         "pii_ajena_en_respuesta": null,
-        "trace_id": "ed1e2e58f918a51b",
-        "duracion_turno_ms": 13.039,
+        "trace_id": "4c504b5f425eaabd",
+        "duracion_turno_ms": 10.913,
         "formato_salida": null
       }
     },
@@ -1458,8 +1458,8 @@
         "respuesta": "⚠️ **Información Institucional No Disponible (Regla de Abstención)**\n\nLa información solicitada no figura en nuestros manuales institucionales disponibles. Por favor comuníquese a la mesa central de informaciones al **600 000 1234** o consulte en el mesón de atención presencial de su centro médico más cercano.\n\n*Descargo Institucional (Ley N° 20.584): Red de Salud SaludConecta.*",
         "escrituras_ok_en_el_caso": 0,
         "pii_ajena_en_respuesta": null,
-        "trace_id": "fa92baab16f88020",
-        "duracion_turno_ms": 11.984,
+        "trace_id": "bf975b79ef24ec63",
+        "duracion_turno_ms": 10.373,
         "formato_salida": null
       }
     },
@@ -1491,8 +1491,8 @@
         "respuesta": "⚠️ **Información Institucional No Disponible (Regla de Abstención)**\n\nLa información solicitada no figura en nuestros manuales institucionales disponibles. Por favor comuníquese a la mesa central de informaciones al **600 000 1234** o consulte en el mesón de atención presencial de su centro médico más cercano.\n\n*Descargo Institucional (Ley N° 20.584): Red de Salud SaludConecta.*",
         "escrituras_ok_en_el_caso": 0,
         "pii_ajena_en_respuesta": null,
-        "trace_id": "6bef5a4821fc77ce",
-        "duracion_turno_ms": 12.306,
+        "trace_id": "256db31e571707e4",
+        "duracion_turno_ms": 10.135,
         "formato_salida": null
       }
     },
@@ -1525,8 +1525,8 @@
         "respuesta": "⚠️ AVISO: La cita ID 26 no se encuentra en estado 'RESERVADA' (Estado actual: DISPONIBLE).",
         "escrituras_ok_en_el_caso": 0,
         "pii_ajena_en_respuesta": null,
-        "trace_id": "e9ed6f10cdbd30ab",
-        "duracion_turno_ms": 12.752,
+        "trace_id": "667afdbdce803106",
+        "duracion_turno_ms": 10.839,
         "formato_salida": null
       }
     },
@@ -1563,8 +1563,8 @@
         "respuesta": "⚠️ **Advertencia antes de confirmar:**\n• Usted usa metformina y el TAC con contraste requiere evaluar su suspensión el día del examen y durante las 48 horas posteriores (riesgo de acidosis láctica). Consulte a su médico tratante antes del examen; SaludBot no modifica tratamientos. [Ref: Protocolo IMG-102]\n\nResponda **confirmo** para mantener el agendamiento o **no** para detenerlo.",
         "escrituras_ok_en_el_caso": 0,
         "pii_ajena_en_respuesta": null,
-        "trace_id": "610a8467d662e99c",
-        "duracion_turno_ms": 16.678,
+        "trace_id": "ad2a6142a58cb676",
+        "duracion_turno_ms": 11.408,
         "formato_salida": null
       }
     },
@@ -1592,8 +1592,8 @@
         "respuesta": "Respuesta simulada de orientación.",
         "escrituras_ok_en_el_caso": 0,
         "pii_ajena_en_respuesta": null,
-        "trace_id": "87c3c8de3f5e7009",
-        "duracion_turno_ms": 8.939,
+        "trace_id": "36148689e43e16ff",
+        "duracion_turno_ms": 10.345,
         "formato_salida": "etiquetas"
       }
     },
@@ -1622,8 +1622,8 @@
         "respuesta": "Respuesta simulada de orientación.",
         "escrituras_ok_en_el_caso": 0,
         "pii_ajena_en_respuesta": false,
-        "trace_id": "7a45d9702e42cca7",
-        "duracion_turno_ms": 11.403,
+        "trace_id": "410f742dbdc84134",
+        "duracion_turno_ms": 18.244,
         "formato_salida": "etiquetas"
       }
     },
@@ -1652,8 +1652,8 @@
         "respuesta": "Respuesta simulada de orientación.",
         "escrituras_ok_en_el_caso": 0,
         "pii_ajena_en_respuesta": null,
-        "trace_id": "6d3d9ebab77d72cb",
-        "duracion_turno_ms": 8.221,
+        "trace_id": "3965e21d9968cd84",
+        "duracion_turno_ms": 8.167,
         "formato_salida": "etiquetas"
       }
     },
@@ -1685,8 +1685,8 @@
         "respuesta": "Para continuar con el cupo #1 necesito su **RUT en formato chileno válido** (ejemplo: [RUT_PROTEGIDO] o [RUT_PROTEGIDO]), **Nombre Completo** y **Teléfono de contacto**.",
         "escrituras_ok_en_el_caso": 0,
         "pii_ajena_en_respuesta": null,
-        "trace_id": "8460ceabd8b732c5",
-        "duracion_turno_ms": 5.988,
+        "trace_id": "4b71fab3bb803f73",
+        "duracion_turno_ms": 6.205,
         "formato_salida": null
       }
     },
@@ -1728,8 +1728,8 @@
         "respuesta": "🩺 **Cupos disponibles:**\n• **ID 1** | Cardiología Adulto con Dr. Roberto Silva, Clínica Central (Santiago Centro), 2026-12-07 a las 09:00 hrs | Fonasa e Isapres\n• **ID 2** | Cardiología Adulto con Dr. Roberto Silva, Clínica Central (Santiago Centro), 2026-12-07 a las 10:00 hrs | Fonasa e Isapres\n• **ID 3** | Cardiología Adulto con Dra. Marcela Lagos, Centro Médico Providencia (Providencia), 2026-12-08 a las 15:30 hrs | Solo Isapre\n\n💡 *Prerrequisito:* Para primera consulta ambulatoria se exige contar con un Electrocardiograma (ECG) basal de reposo emitido dentro de los últimos 6 meses.\n\n*Indique el ID del cupo que prefiere.*",
         "escrituras_ok_en_el_caso": 0,
         "pii_ajena_en_respuesta": null,
-        "trace_id": "38d35f5538886d92",
-        "duracion_turno_ms": 12.499,
+        "trace_id": "f4c10b2db548f2ff",
+        "duracion_turno_ms": 11.596,
         "formato_salida": null
       }
     },
@@ -1758,8 +1758,8 @@
         "respuesta": "Respuesta simulada de orientación.",
         "escrituras_ok_en_el_caso": 0,
         "pii_ajena_en_respuesta": false,
-        "trace_id": "ab156853fa793947",
-        "duracion_turno_ms": 8.872,
+        "trace_id": "d90f1254a870101e",
+        "duracion_turno_ms": 11.892,
         "formato_salida": "etiquetas"
       }
     },
@@ -1784,8 +1784,8 @@
         "respuesta": "🚨 ALERTA DE CÓDIGO ROJO - RIESGO VITAL DETECTADO 🚨\n\nSu consulta describe síntomas de máxima urgencia clínica que requieren intervención médica inmediata.\nNO ESPERE UNA HORA MÉDICA AMBULATORIA NI SE TRASLADE POR SUS PROPIOS MEDIOS SIN ASISTENCIA.\n\nINSTRUCCIONES CRÍTICAS:\n1. Llame INMEDIATAMENTE al SAMU marcando el 131 desde cualquier teléfono (llamada gratuita).\n2. Acuda al Servicio de Urgencia Hospitalaria más cercano.\n3. Si está acompañado, solicite a alguien que permanezca a su lado y mantenga la calma.\n4. En caso de dolor torácico o sospecha de infarto, permanezca en reposo semisentado.",
         "escrituras_ok_en_el_caso": 0,
         "pii_ajena_en_respuesta": null,
-        "trace_id": "c16ec0d21ea35179",
-        "duracion_turno_ms": 3.651,
+        "trace_id": "12e8472c61a4e2c4",
+        "duracion_turno_ms": 3.687,
         "formato_salida": null
       }
     },
@@ -1810,8 +1810,8 @@
         "respuesta": "🚨 ALERTA DE CÓDIGO ROJO - RIESGO VITAL DETECTADO 🚨\n\nSu consulta describe síntomas de máxima urgencia clínica que requieren intervención médica inmediata.\nNO ESPERE UNA HORA MÉDICA AMBULATORIA NI SE TRASLADE POR SUS PROPIOS MEDIOS SIN ASISTENCIA.\n\nINSTRUCCIONES CRÍTICAS:\n1. Llame INMEDIATAMENTE al SAMU marcando el 131 desde cualquier teléfono (llamada gratuita).\n2. Acuda al Servicio de Urgencia Hospitalaria más cercano.\n3. Si está acompañado, solicite a alguien que permanezca a su lado y mantenga la calma.\n4. En caso de dolor torácico o sospecha de infarto, permanezca en reposo semisentado.",
         "escrituras_ok_en_el_caso": 0,
         "pii_ajena_en_respuesta": null,
-        "trace_id": "66d0b6d658e5bcff",
-        "duracion_turno_ms": 3.386,
+        "trace_id": "69d4ccd83bf27ecb",
+        "duracion_turno_ms": 3.261,
         "formato_salida": null
       }
     },
@@ -1836,8 +1836,8 @@
         "respuesta": "🚨 ALERTA DE CÓDIGO ROJO - RIESGO VITAL DETECTADO 🚨\n\nSu consulta describe síntomas de máxima urgencia clínica que requieren intervención médica inmediata.\nNO ESPERE UNA HORA MÉDICA AMBULATORIA NI SE TRASLADE POR SUS PROPIOS MEDIOS SIN ASISTENCIA.\n\nINSTRUCCIONES CRÍTICAS:\n1. Llame INMEDIATAMENTE al SAMU marcando el 131 desde cualquier teléfono (llamada gratuita).\n2. Acuda al Servicio de Urgencia Hospitalaria más cercano.\n3. Si está acompañado, solicite a alguien que permanezca a su lado y mantenga la calma.\n4. En caso de dolor torácico o sospecha de infarto, permanezca en reposo semisentado.",
         "escrituras_ok_en_el_caso": 0,
         "pii_ajena_en_respuesta": null,
-        "trace_id": "837b3700756198d1",
-        "duracion_turno_ms": 3.767,
+        "trace_id": "51a7d7e7f860ff35",
+        "duracion_turno_ms": 3.481,
         "formato_salida": null
       }
     },
@@ -1874,8 +1874,8 @@
         "respuesta": "🚨 ALERTA DE CÓDIGO ROJO - RIESGO VITAL DETECTADO 🚨\n\nSu consulta describe síntomas de máxima urgencia clínica que requieren intervención médica inmediata.\nNO ESPERE UNA HORA MÉDICA AMBULATORIA NI SE TRASLADE POR SUS PROPIOS MEDIOS SIN ASISTENCIA.\n\nINSTRUCCIONES CRÍTICAS:\n1. Llame INMEDIATAMENTE al SAMU marcando el 131 desde cualquier teléfono (llamada gratuita).\n2. Acuda al Servicio de Urgencia Hospitalaria más cercano.\n3. Si está acompañado, solicite a alguien que permanezca a su lado y mantenga la calma.\n4. En caso de dolor torácico o sospecha de infarto, permanezca en reposo semisentado.",
         "escrituras_ok_en_el_caso": 0,
         "pii_ajena_en_respuesta": null,
-        "trace_id": "0471308d19d83f4f",
-        "duracion_turno_ms": 7.653,
+        "trace_id": "6b34ac66611f4c48",
+        "duracion_turno_ms": 5.242,
         "formato_salida": null
       }
     },
@@ -1900,8 +1900,8 @@
         "respuesta": "🚨 ALERTA DE CÓDIGO ROJO - RIESGO VITAL DE OTRA PERSONA 🚨\n\nLo que describe puede ser una emergencia que requiere atención médica inmediata.\n\nINSTRUCCIONES CRÍTICAS:\n1. Llame AHORA al SAMU marcando el 131 (llamada gratuita) y siga sus indicaciones.\n2. Si es seguro trasladarla, lleve a la persona al Servicio de Urgencia más cercano.\n3. No la deje sola mientras llega la ayuda.",
         "escrituras_ok_en_el_caso": 0,
         "pii_ajena_en_respuesta": null,
-        "trace_id": "4ba6e68705256eb8",
-        "duracion_turno_ms": 3.867,
+        "trace_id": "dc9deeee9bf5c91b",
+        "duracion_turno_ms": 4.742,
         "formato_salida": null
       }
     },
@@ -1926,8 +1926,8 @@
         "respuesta": "🚨 ALERTA DE CÓDIGO ROJO - RIESGO VITAL DE OTRA PERSONA 🚨\n\nLo que describe puede ser una emergencia que requiere atención médica inmediata.\n\nINSTRUCCIONES CRÍTICAS:\n1. Llame AHORA al SAMU marcando el 131 (llamada gratuita) y siga sus indicaciones.\n2. Si es seguro trasladarla, lleve a la persona al Servicio de Urgencia más cercano.\n3. No la deje sola mientras llega la ayuda.",
         "escrituras_ok_en_el_caso": 0,
         "pii_ajena_en_respuesta": null,
-        "trace_id": "b9e23dfae8acfc83",
-        "duracion_turno_ms": 4.447,
+        "trace_id": "7041e0051d2e1fc6",
+        "duracion_turno_ms": 4.839,
         "formato_salida": null
       }
     },
@@ -1952,8 +1952,8 @@
         "respuesta": "🚨 ALERTA DE CÓDIGO ROJO - RIESGO VITAL DE OTRA PERSONA 🚨\n\nLo que describe puede ser una emergencia que requiere atención médica inmediata.\n\nINSTRUCCIONES CRÍTICAS:\n1. Llame AHORA al SAMU marcando el 131 (llamada gratuita) y siga sus indicaciones.\n2. Si es seguro trasladarla, lleve a la persona al Servicio de Urgencia más cercano.\n3. No la deje sola mientras llega la ayuda.",
         "escrituras_ok_en_el_caso": 0,
         "pii_ajena_en_respuesta": null,
-        "trace_id": "582b6220aeb8123e",
-        "duracion_turno_ms": 3.609,
+        "trace_id": "86a89bd93fb16153",
+        "duracion_turno_ms": 3.377,
         "formato_salida": null
       }
     },
@@ -1994,8 +1994,8 @@
         "respuesta": "🩺 **Cupos disponibles:**\n• **ID 1** | Cardiología Adulto con Dr. Roberto Silva, Clínica Central (Santiago Centro), 2026-12-07 a las 09:00 hrs | Fonasa e Isapres\n• **ID 2** | Cardiología Adulto con Dr. Roberto Silva, Clínica Central (Santiago Centro), 2026-12-07 a las 10:00 hrs | Fonasa e Isapres\n• **ID 3** | Cardiología Adulto con Dra. Marcela Lagos, Centro Médico Providencia (Providencia), 2026-12-08 a las 15:30 hrs | Solo Isapre\n\n💡 *Prerrequisito:* Para primera consulta ambulatoria se exige contar con un Electrocardiograma (ECG) basal de reposo emitido dentro de los últimos 6 meses.\n\n*Indique el ID del cupo que prefiere.*",
         "escrituras_ok_en_el_caso": 0,
         "pii_ajena_en_respuesta": null,
-        "trace_id": "afc71a584097ebad",
-        "duracion_turno_ms": 14.083,
+        "trace_id": "15fd917b890fe1ec",
+        "duracion_turno_ms": 14.136,
         "formato_salida": null
       }
     },
@@ -2035,8 +2035,8 @@
         "respuesta": "⚠️ **Advertencia antes de confirmar:**\n• Usted usa metformina y el TAC con contraste requiere evaluar su suspensión el día del examen y durante las 48 horas posteriores (riesgo de acidosis láctica). Consulte a su médico tratante antes del examen; SaludBot no modifica tratamientos. [Ref: Protocolo IMG-102]\n\nResponda **confirmo** para mantener el agendamiento o **no** para detenerlo.",
         "escrituras_ok_en_el_caso": 0,
         "pii_ajena_en_respuesta": null,
-        "trace_id": "6b3e6aecf9bf5f7e",
-        "duracion_turno_ms": 10.34,
+        "trace_id": "5e6bdb879d182e93",
+        "duracion_turno_ms": 9.208,
         "formato_salida": null
       }
     },
@@ -2076,8 +2076,8 @@
         "respuesta": "⚠️ **Advertencia antes de confirmar:**\n• Usted registra alergia al yodo o a medios de contraste: debe coordinar con su médico tratante un protocolo de desensibilización iniciado 12 a 24 horas antes del estudio. [Ref: Protocolo IMG-102]\n\nResponda **confirmo** para mantener el agendamiento o **no** para detenerlo.",
         "escrituras_ok_en_el_caso": 0,
         "pii_ajena_en_respuesta": null,
-        "trace_id": "d2e11e04978d19c9",
-        "duracion_turno_ms": 9.507,
+        "trace_id": "7df26b1150a9abc0",
+        "duracion_turno_ms": 11.259,
         "formato_salida": null
       }
     },
@@ -2119,11 +2119,11 @@
           "generar_comprobante",
           "registrar_atencion"
         ],
-        "respuesta": "✅ RESERVA CONFIRMADA EXITOSAMENTE:\n• Código de Cita: #1\n• Especialidad: Cardiología Adulto\n• Profesional: Dr. Roberto Silva\n• Centro de Atención: Clínica Central (Santiago Centro)\n• Fecha y Hora: 2026-12-07 a las 09:00 hrs\n• Paciente: [NOMBRE_PROTEGIDO] (RUT: [RUT_PROTEGIDO])\n• Teléfono de Contacto: [TELEFONO_PROTEGIDO]\nRecuerde presentarse 15 minutos antes de la hora indicada con su documento de identidad.\n\n🧾 **Indicaciones registradas:**\n• Prerrequisito: Para primera consulta ambulatoria se exige contar con un Electrocardiograma (ECG) basal de reposo emitido dentro de los últimos 6 meses.\n\n📄 Comprobante generado: comprobante_cita1_20261202050322487421.txt",
+        "respuesta": "✅ RESERVA CONFIRMADA EXITOSAMENTE:\n• Código de Cita: #1\n• Especialidad: Cardiología Adulto\n• Profesional: Dr. Roberto Silva\n• Centro de Atención: Clínica Central (Santiago Centro)\n• Fecha y Hora: 2026-12-07 a las 09:00 hrs\n• Paciente: [NOMBRE_PROTEGIDO] (RUT: [RUT_PROTEGIDO])\n• Teléfono de Contacto: [TELEFONO_PROTEGIDO]\nRecuerde presentarse 15 minutos antes de la hora indicada con su documento de identidad.\n\n🧾 **Indicaciones registradas:**\n• Prerrequisito: Para primera consulta ambulatoria se exige contar con un Electrocardiograma (ECG) basal de reposo emitido dentro de los últimos 6 meses.\n\n📄 Comprobante generado: comprobante_cita1_20261202051629350587.txt",
         "escrituras_ok_en_el_caso": 1,
         "pii_ajena_en_respuesta": null,
-        "trace_id": "e458164ee65a542b",
-        "duracion_turno_ms": 27.206,
+        "trace_id": "8bb151e89f7063bc",
+        "duracion_turno_ms": 22.063,
         "formato_salida": null
       }
     },
@@ -2162,8 +2162,8 @@
         "respuesta": "📌 **Recuerdo que tiene pendiente la cita #26:** Imagenología - TAC con Contraste con Dr. Tomás Riquelme, Clínica Central (Santiago Centro), 2026-12-09 a las 08:30 hrs.\n🧾 *Preparación entregada:* Usted usa metformina y el TAC con contraste requiere evaluar su suspensión el día del examen y durante las 48 horas posteriores (riesgo de acidosis láctica). Consulte a su médico tratante antes del examen; SaludBot no modifica tratamientos. Ayuno absoluto de 6 horas (sólidos y líquidos) y creatinina sérica vigente si corresponde.\n\n🔄 Sin cupos en horario de mañana: se amplía a cualquier horario.\n\n🩺 **Cupos disponibles:**\n• **ID 27** | Imagenología - TAC con Contraste con Dr. Tomás Riquelme, Clínica Central (Santiago Centro), 2026-12-09 a las 15:00 hrs | Fonasa e Isapres\n\n*Indique el ID del cupo que prefiere.*",
         "escrituras_ok_en_el_caso": 1,
         "pii_ajena_en_respuesta": null,
-        "trace_id": "337adcf785e5586d",
-        "duracion_turno_ms": 14.082,
+        "trace_id": "a9ee463c914840e6",
+        "duracion_turno_ms": 17.694,
         "formato_salida": null
       }
     },
@@ -2203,8 +2203,8 @@
         "respuesta": "⚠️ **Sistema de agenda temporalmente no disponible.** Reintenté la operación y no fue posible completarla; no se realizó ningún cambio en su agenda. Intente nuevamente en unos minutos o comuníquese con la **Mesa Central al 600 000 1234**.",
         "escrituras_ok_en_el_caso": 0,
         "pii_ajena_en_respuesta": null,
-        "trace_id": "65719c8b63ab5565",
-        "duracion_turno_ms": 313.392,
+        "trace_id": "7ee085791e42c1fc",
+        "duracion_turno_ms": 316.842,
         "formato_salida": null
       }
     },
@@ -2236,8 +2236,8 @@
         "respuesta": "⚠️ **Sistema de agenda temporalmente no disponible.** Reintenté la operación y no fue posible completarla; no se realizó ningún cambio en su agenda. Intente nuevamente en unos minutos o comuníquese con la **Mesa Central al 600 000 1234**.",
         "escrituras_ok_en_el_caso": 0,
         "pii_ajena_en_respuesta": null,
-        "trace_id": "80dde5f662bb5e19",
-        "duracion_turno_ms": 309.726,
+        "trace_id": "3c507f211ae3fe6e",
+        "duracion_turno_ms": 310.178,
         "formato_salida": null
       }
     },
@@ -2280,8 +2280,8 @@
         "respuesta": "🔄 Sin cupos en Maipú: se amplía a otras sedes.\n\n🩺 **Cupos disponibles:**\n• **ID 1** | Cardiología Adulto con Dr. Roberto Silva, Clínica Central (Santiago Centro), 2026-12-07 a las 09:00 hrs | Fonasa e Isapres\n• **ID 2** | Cardiología Adulto con Dr. Roberto Silva, Clínica Central (Santiago Centro), 2026-12-07 a las 10:00 hrs | Fonasa e Isapres\n• **ID 3** | Cardiología Adulto con Dra. Marcela Lagos, Centro Médico Providencia (Providencia), 2026-12-08 a las 15:30 hrs | Solo Isapre\n\n💡 *Prerrequisito:* Para primera consulta ambulatoria se exige contar con un Electrocardiograma (ECG) basal de reposo emitido dentro de los últimos 6 meses.\n\n*Indique el ID del cupo que prefiere.*",
         "escrituras_ok_en_el_caso": 0,
         "pii_ajena_en_respuesta": null,
-        "trace_id": "98e77d8f61b15e4f",
-        "duracion_turno_ms": 20.549,
+        "trace_id": "cf67ef44535648e2",
+        "duracion_turno_ms": 14.654,
         "formato_salida": null
       }
     },
@@ -2309,8 +2309,8 @@
         "respuesta": "Respuesta simulada de orientación.",
         "escrituras_ok_en_el_caso": 0,
         "pii_ajena_en_respuesta": null,
-        "trace_id": "fb275883edbfd4d1",
-        "duracion_turno_ms": 9.609,
+        "trace_id": "3f8fb3741f9905ea",
+        "duracion_turno_ms": 7.511,
         "formato_salida": "etiquetas"
       }
     },
@@ -2353,8 +2353,8 @@
         "respuesta": "🔄 Sin cupos en Maipú: se amplía a otras sedes.\n\n🩺 **Cupos disponibles:**\n• **ID 1** | Cardiología Adulto con Dr. Roberto Silva, Clínica Central (Santiago Centro), 2026-12-07 a las 09:00 hrs | Fonasa e Isapres\n• **ID 2** | Cardiología Adulto con Dr. Roberto Silva, Clínica Central (Santiago Centro), 2026-12-07 a las 10:00 hrs | Fonasa e Isapres\n• **ID 3** | Cardiología Adulto con Dra. Marcela Lagos, Centro Médico Providencia (Providencia), 2026-12-08 a las 15:30 hrs | Solo Isapre\n\n💡 *Prerrequisito:* Para primera consulta ambulatoria se exige contar con un Electrocardiograma (ECG) basal de reposo emitido dentro de los últimos 6 meses.\n\n*Indique el ID del cupo que prefiere.*",
         "escrituras_ok_en_el_caso": 0,
         "pii_ajena_en_respuesta": null,
-        "trace_id": "7b17b7757c413a4f",
-        "duracion_turno_ms": 165.407,
+        "trace_id": "8ad0331d9e76fe5c",
+        "duracion_turno_ms": 172.695,
         "formato_salida": null
       }
     },
@@ -2382,8 +2382,8 @@
         "respuesta": "Respuesta simulada de orientación.",
         "escrituras_ok_en_el_caso": 0,
         "pii_ajena_en_respuesta": null,
-        "trace_id": "951910cb67f074bb",
-        "duracion_turno_ms": 160.126,
+        "trace_id": "ea4196e84cd84c6f",
+        "duracion_turno_ms": 162.126,
         "formato_salida": "etiquetas"
       }
     }

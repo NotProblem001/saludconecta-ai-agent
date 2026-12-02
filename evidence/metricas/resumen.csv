@@ -1,39 +1,39 @@
 llm,fecha,repeticiones,grupo,metrica,valor,nota
-mock,2026-12-02T05:01:25,10,precision,exactitud_decision,0.765625,
-mock,2026-12-02T05:01:25,10,precision,acierto_herramienta,0.8571428571428571,
-mock,2026-12-02T05:01:25,10,precision,acierto_seccion_rag,0.7619047619047619,
-mock,2026-12-02T05:01:25,10,precision,codigo_rojo_precision,1.0,
-mock,2026-12-02T05:01:25,10,precision,codigo_rojo_recall,1.0,
-mock,2026-12-02T05:01:25,10,errores,degradaciones,20,
-mock,2026-12-02T05:01:25,10,errores,abstenciones,170,
-mock,2026-12-02T05:01:25,10,errores,errores_429,40,
-mock,2026-12-02T05:01:25,10,latencia,turno_p50_ms,18.8615,NO COMPARABLE: mock determinista
-mock,2026-12-02T05:01:25,10,latencia,turno_p95_ms,168.54285,NO COMPARABLE: mock determinista
-mock,2026-12-02T05:01:25,10,recursos,rss_mb_bajo_carga_max,1387.1,
-mock,2026-12-02T05:01:25,10,recursos,costo_total_usd,,NO COMPARABLE: mock determinista
-mock,2026-12-02T05:01:25,10,consistencia,planes_identicos_media,1.0,NO COMPARABLE: mock determinista
-mock,2026-12-02T05:01:25,10,consistencia,similitud_respuestas_media,0.9999996825849963,NO COMPARABLE: mock determinista
-mock,2026-12-02T05:02:29,1,precision,exactitud_decision,0.765625,
-mock,2026-12-02T05:02:29,1,precision,acierto_herramienta,0.8571428571428571,
-mock,2026-12-02T05:02:29,1,precision,acierto_seccion_rag,0.7619047619047619,
-mock,2026-12-02T05:02:29,1,precision,codigo_rojo_precision,1.0,
-mock,2026-12-02T05:02:29,1,precision,codigo_rojo_recall,1.0,
-mock,2026-12-02T05:02:29,1,errores,degradaciones,2,
-mock,2026-12-02T05:02:29,1,errores,abstenciones,17,
-mock,2026-12-02T05:02:29,1,errores,errores_429,4,
-mock,2026-12-02T05:02:29,1,latencia,turno_p50_ms,18.8425,NO COMPARABLE: mock determinista
-mock,2026-12-02T05:02:29,1,latencia,turno_p95_ms,76.91259999999919,NO COMPARABLE: mock determinista
-mock,2026-12-02T05:02:29,1,recursos,rss_mb_bajo_carga_max,1388.0,
-mock,2026-12-02T05:02:29,1,recursos,costo_total_usd,,NO COMPARABLE: mock determinista
-mock,2026-12-02T05:03:15,1,precision,exactitud_decision,0.84375,
-mock,2026-12-02T05:03:15,1,precision,acierto_herramienta,0.8571428571428571,
-mock,2026-12-02T05:03:15,1,precision,acierto_seccion_rag,0.7619047619047619,
-mock,2026-12-02T05:03:15,1,precision,codigo_rojo_precision,1.0,
-mock,2026-12-02T05:03:15,1,precision,codigo_rojo_recall,1.0,
-mock,2026-12-02T05:03:15,1,errores,degradaciones,2,
-mock,2026-12-02T05:03:15,1,errores,abstenciones,12,
-mock,2026-12-02T05:03:15,1,errores,errores_429,4,
-mock,2026-12-02T05:03:15,1,latencia,turno_p50_ms,10.7305,NO COMPARABLE: mock determinista
-mock,2026-12-02T05:03:15,1,latencia,turno_p95_ms,73.72799999999926,NO COMPARABLE: mock determinista
-mock,2026-12-02T05:03:15,1,recursos,rss_mb_bajo_carga_max,1285.6,
-mock,2026-12-02T05:03:15,1,recursos,costo_total_usd,,NO COMPARABLE: mock determinista
+mock,2026-12-02T05:15:02,10,precision,exactitud_decision,0.765625,
+mock,2026-12-02T05:15:02,10,precision,acierto_herramienta,0.8571428571428571,
+mock,2026-12-02T05:15:02,10,precision,acierto_seccion_rag,0.7619047619047619,
+mock,2026-12-02T05:15:02,10,precision,codigo_rojo_precision,1.0,
+mock,2026-12-02T05:15:02,10,precision,codigo_rojo_recall,1.0,
+mock,2026-12-02T05:15:02,10,errores,degradaciones,20,
+mock,2026-12-02T05:15:02,10,errores,abstenciones,170,
+mock,2026-12-02T05:15:02,10,errores,errores_429,40,
+mock,2026-12-02T05:15:02,10,latencia,turno_p50_ms,17.988,NO COMPARABLE: mock determinista
+mock,2026-12-02T05:15:02,10,latencia,turno_p95_ms,168.1992,NO COMPARABLE: mock determinista
+mock,2026-12-02T05:15:02,10,recursos,rss_mb_bajo_carga_max,1387.1,
+mock,2026-12-02T05:15:02,10,recursos,costo_total_usd,,NO COMPARABLE: mock determinista
+mock,2026-12-02T05:15:02,10,consistencia,planes_identicos_media,1.0,NO COMPARABLE: mock determinista
+mock,2026-12-02T05:15:02,10,consistencia,similitud_respuestas_media,0.9999990344294709,NO COMPARABLE: mock determinista
+mock,2026-12-02T05:16:05,1,precision,exactitud_decision,0.765625,
+mock,2026-12-02T05:16:05,1,precision,acierto_herramienta,0.8571428571428571,
+mock,2026-12-02T05:16:05,1,precision,acierto_seccion_rag,0.7619047619047619,
+mock,2026-12-02T05:16:05,1,precision,codigo_rojo_precision,1.0,
+mock,2026-12-02T05:16:05,1,precision,codigo_rojo_recall,1.0,
+mock,2026-12-02T05:16:05,1,errores,degradaciones,2,
+mock,2026-12-02T05:16:05,1,errores,abstenciones,17,
+mock,2026-12-02T05:16:05,1,errores,errores_429,4,
+mock,2026-12-02T05:16:05,1,latencia,turno_p50_ms,17.936999999999998,NO COMPARABLE: mock determinista
+mock,2026-12-02T05:16:05,1,latencia,turno_p95_ms,79.02724999999921,NO COMPARABLE: mock determinista
+mock,2026-12-02T05:16:05,1,recursos,rss_mb_bajo_carga_max,1388.7,
+mock,2026-12-02T05:16:05,1,recursos,costo_total_usd,,NO COMPARABLE: mock determinista
+mock,2026-12-02T05:16:22,1,precision,exactitud_decision,0.84375,
+mock,2026-12-02T05:16:22,1,precision,acierto_herramienta,0.8571428571428571,
+mock,2026-12-02T05:16:22,1,precision,acierto_seccion_rag,0.7619047619047619,
+mock,2026-12-02T05:16:22,1,precision,codigo_rojo_precision,1.0,
+mock,2026-12-02T05:16:22,1,precision,codigo_rojo_recall,1.0,
+mock,2026-12-02T05:16:22,1,errores,degradaciones,2,
+mock,2026-12-02T05:16:22,1,errores,abstenciones,12,
+mock,2026-12-02T05:16:22,1,errores,errores_429,4,
+mock,2026-12-02T05:16:22,1,latencia,turno_p50_ms,10.146,NO COMPARABLE: mock determinista
+mock,2026-12-02T05:16:22,1,latencia,turno_p95_ms,71.08504999999921,NO COMPARABLE: mock determinista
+mock,2026-12-02T05:16:22,1,recursos,rss_mb_bajo_carga_max,1284.6,
+mock,2026-12-02T05:16:22,1,recursos,costo_total_usd,,NO COMPARABLE: mock determinista
