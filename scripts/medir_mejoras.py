@@ -84,7 +84,7 @@ def medir_cache(directorio: Path, activa: bool, crear_llm=LLMSimulado, tope=None
         "falsos_aciertos": len(falsos), "falsos_aciertos_detalle": falsos,
         "llamadas_llm": llamadas_llm,
         "latencia_turno_ms": {"p50": round(percentil(turnos, 50), 2), "p95": round(percentil(turnos, 95), 2),
-                              "media": round(statistics.mean(turnos), 2)},
+                              "media": round(statistics.mean(turnos), 2)} if turnos else "NO MEDIDO (sin turnos)",
     }
 
 

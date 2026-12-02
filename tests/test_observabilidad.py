@@ -135,6 +135,15 @@ def test_cuota_diaria_no_se_reintenta_y_corta_las_llamadas_siguientes(monkeypatc
     assert ultimo_span()["atributos"]["cuota_diaria"] is True
 
 
+def test_un_429_por_minuto_que_menciona_per_day_no_corta_como_cuota_diaria():
+    from src.observabilidad import llm as mod
+
+    minuto = RuntimeError("Error code: 429 - limits per day and per minute apply; "
+                          "'quotaId': 'GenerateRequestsPerMinutePerProjectPerModel-FreeTier'")
+    diaria = RuntimeError("Error code: 429 - 'quotaId': 'GenerateRequestsPerDayPerProjectPerModel-FreeTier'")
+    assert not mod._cuota_diaria(minuto) and mod._cuota_diaria(diaria)
+
+
 def test_429_por_minuto_baja_el_ritmo_y_respeta_la_espera_pedida(monkeypatch):
     from src.observabilidad import llm as mod
 

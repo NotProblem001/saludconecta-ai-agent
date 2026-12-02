@@ -1,0 +1,79 @@
+{
+  "llm": "gemini-3.5-flash-lite",
+  "temperatura": 0.1,
+  "semilla": "no garantizada: no se envía semilla al endpoint compatible",
+  "nota_consistencia": "medida a temperatura 0,1",
+  "tier_usado": "free",
+  "costo_real_usd": 0,
+  "fecha": "2026-12-02T11:56:30",
+  "commit": "1238244",
+  "embeddings": "intfloat/multilingual-e5-small",
+  "consultas": "5 preguntas públicas × 3 redacciones × 3 rondas, cada una en una sesión nueva",
+  "umbral_similitud": 0.95,
+  "antes": {
+    "cache_semantica": false,
+    "turnos": 45,
+    "turnos_no_medidos_cuota": 0,
+    "proveedor": {
+      "llamadas_logicas": 89,
+      "intentos_http": 96,
+      "errores_429": 3,
+      "errores_503": 4,
+      "tasa_429": 0.0312,
+      "cuota_diaria_agotada": false
+    },
+    "tokens_y_costo_equivalente_lista": {
+      "llamadas_llm": 89,
+      "llamadas_sin_tokens": 2,
+      "tokens_in": 218869,
+      "tokens_out": 19224,
+      "costo_total_usd": 0.1137207,
+      "costo_por_consulta_usd": 0.0025271266666666665
+    },
+    "turnos_que_pasaron_por_la_cache": 0,
+    "aciertos": null,
+    "fallos": null,
+    "tasa_aciertos": null,
+    "falsos_aciertos": 0,
+    "falsos_aciertos_detalle": [],
+    "llamadas_llm": 89,
+    "latencia_turno_ms": {
+      "p50": 3602.47,
+      "p95": 22488.6,
+      "media": 8893.58
+    }
+  },
+  "despues": {
+    "cache_semantica": true,
+    "turnos": 43,
+    "turnos_no_medidos_cuota": 2,
+    "proveedor": {
+      "llamadas_logicas": 50,
+      "intentos_http": 53,
+      "errores_429": 4,
+      "errores_503": 0,
+      "tasa_429": 0.0755,
+      "cuota_diaria_agotada": true
+    },
+    "tokens_y_costo_equivalente_lista": {
+      "llamadas_llm": 50,
+      "llamadas_sin_tokens": 1,
+      "tokens_in": 77993,
+      "tokens_out": 5874,
+      "costo_total_usd": 0.0380829,
+      "costo_por_consulta_usd": 0.0008856488372093024
+    },
+    "turnos_que_pasaron_por_la_cache": 43,
+    "aciertos": 36,
+    "fallos": 7,
+    "tasa_aciertos": 0.8372093023255814,
+    "falsos_aciertos": 0,
+    "falsos_aciertos_detalle": [],
+    "llamadas_llm": 50,
+    "latencia_turno_ms": {
+      "p50": 1563.05,
+      "p95": 32309.39,
+      "media": 4186.32
+    }
+  }
+}

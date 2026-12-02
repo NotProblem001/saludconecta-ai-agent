@@ -54,8 +54,10 @@ def _recuperar_ritmo() -> None:
 
 
 def _cuota_diaria(e: Exception) -> bool:
-    texto = str(e)
-    return "PerDay" in texto or re.search(r"per[ _-]?day|daily", texto, re.IGNORECASE) is not None
+    """Solo si el proveedor identifica una cuota diaria (quotaId ...PerDay...). Un texto genérico que menciona
+    "per day" no basta: en una corrida real eso cortó por error un 429 que era por minuto."""
+    ids = re.findall(r"quotaId\W+([A-Za-z0-9_-]+)", str(e))
+    return any("PerDay" in i for i in ids)
 
 
 def _espera_sugerida(e: Exception) -> float:

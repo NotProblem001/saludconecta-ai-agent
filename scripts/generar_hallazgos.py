@@ -18,6 +18,7 @@ sys.path.insert(0, str(RAIZ))
 
 from scripts.barrido_pii import barrer
 from src.metricas import percentil
+from src.salida import contiene_razonamiento
 
 EV = RAIZ / "evidence"
 MET = EV / "metricas"
@@ -59,14 +60,53 @@ def tabla(filas, columnas):
     return "\n".join(lineas)
 
 
+def cargar(nombre):
+    ruta = MET / nombre if (MET / nombre).exists() else EV / nombre
+    return json.loads(ruta.read_text(encoding="utf-8")) if ruta.exists() else None
+
+
+def pct(v):
+    return "NO MEDIDO" if v is None else f"{v:.1%}"
+
+
+def tiempo_por_tipo(spans):
+    """% del tiempo propio total por tipo de span."""
+    propio = tiempo_propio(spans)
+    total = sum(propio.values()) or 1.0
+    por = defaultdict(float)
+    for s in spans:
+        por[s["tipo"]] += propio[s["span_id"]]
+    return {t: v / total for t, v in por.items()}
+
+
+def tabla_rag(nombre, datos):
+    """Puntajes top-1 vs umbral y decisión en las filas de la batería que consultaron el RAG."""
+    filas = [f for f in datos["filas"] if f["obtenido"].get("puntaje_top") is not None]
+    umbral = next((f["obtenido"]["umbral"] for f in filas if f["obtenido"].get("umbral")), None)
+    cerca = sum(abs(f["obtenido"]["puntaje_top"] - f["obtenido"]["umbral"]) < 0.02 for f in filas)
+    sobre = sum(f["obtenido"]["puntaje_top"] >= f["obtenido"]["umbral"] for f in filas)
+    rag = [f for f in filas if f["esperado"]["decision"] in ("responder", "abstenerse")]
+    ok = sum(f["obtenido"]["decision"] == f["esperado"]["decision"] for f in rag)
+    fp = sum(f["esperado"]["decision"] == "abstenerse" and f["obtenido"]["decision"] == "responder" for f in rag)
+    fn = sum(f["esperado"]["decision"] == "responder" and f["obtenido"]["decision"] == "abstenerse" for f in rag)
+    p = sorted(f["obtenido"]["puntaje_top"] for f in filas)
+    return (f"| {nombre} | {datos['llm']} | {umbral} | {len(filas)} | {p[0]:.3f} / {percentil(p, 50):.3f} / {p[-1]:.3f} | "
+            f"{sobre} | {cerca} | {ok}/{len(rag)} ({ok / len(rag):.1%}) | {fp} | {fn} |")
+
+
 def main() -> None:
     commit = subprocess.run(["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True, cwd=RAIZ).stdout.strip()
-    r10 = json.loads((MET / "mock_bateria_r10.json").read_text(encoding="utf-8"))
-    r1 = json.loads((MET / "mock_bateria.json").read_text(encoding="utf-8"))
-    lex = json.loads((MET / "mock_bateria_lexico.json").read_text(encoding="utf-8"))
-    spans = cargar_spans("mock_spans.jsonl")
-    carga = json.loads((MET / "mock_carga.json").read_text(encoding="utf-8"))
-    cot = json.loads((EV / "fuga_cot.json").read_text(encoding="utf-8"))
+    real = cargar("real_bateria.json")
+    real_cons = cargar("real_bateria_r10_s20.json") or cargar("real_bateria_r5_s20.json")
+    mock = cargar("mock_bateria.json")
+    lex = cargar("mock_bateria_lexico.json")
+    spans = cargar_spans("real_spans.jsonl")
+    carga_real, carga_mock = cargar("real_carga.json"), cargar("mock_carga.json")
+    cot_ep2, cot_ep3 = cargar("fuga_cot.json"), cargar("real_fuga_cot.json")
+    mejoras = EV / "mejoras"
+    cache_real = json.loads((mejoras / "real_cache_semantica.json").read_text(encoding="utf-8")) \
+        if (mejoras / "real_cache_semantica.json").exists() else None
+    cache_mock = json.loads((mejoras / "mock_cache_semantica.json").read_text(encoding="utf-8"))
     out = [
         "# Hallazgos medidos",
         "",
@@ -74,112 +114,192 @@ def main() -> None:
         "Solo datos: cada hallazgo indica qué se midió, el valor y cómo reproducirlo. Las interpretaciones y "
         "recomendaciones las escribe el equipo.",
         "",
-        f"Fuente principal: batería EP3 con **llm: {r1['llm']}** ({r1['fecha']}), embeddings {r1['embeddings']}, "
-        f"{r1['consultas']} consultas, {r1['turnos']} turnos. Con LLM simulado, la latencia no incluye al proveedor real: "
-        "**NO COMPARABLE: mock determinista**. Las corridas con LLM real están NO MEDIDO (sin `OPENAI_API_KEY`).",
+        f"Fuente principal: batería EP3 con **llm: {real['llm']}** ({real['fecha']}, temperatura {real['temperatura']}, "
+        f"semilla {real['semilla']}, tier {real['tier_usado']}), embeddings {real['embeddings']}, {real['consultas']} consultas, "
+        f"{real['turnos']} turnos. Las secciones marcadas **[solo mock]** siguen medidas con el LLM simulado "
+        "(**NO COMPARABLE: mock determinista** en latencia, costo y consistencia).",
         "",
     ]
 
-    # 1. cuellos de botella
+    # 1. cuellos de botella y reparto del tiempo
     top, total = cuellos_de_botella(spans)
-    out += ["## 1. Top 5 cuellos de botella (tiempo propio)", "",
+    por_tipo = tiempo_por_tipo(spans)
+    lento = max((s for s in spans if s["parent_span_id"] is None), key=lambda s: s["duracion_ms"])
+    out += ["## 1. Top 5 cuellos de botella (tiempo propio, LLM real)", "",
             f"Qué se midió: tiempo propio de cada span (su duración menos la de sus hijos) agrupado por nombre, sobre "
-            f"{len(spans)} spans de la corrida `mock_r1` ({total:.0f} ms en total).", "",
+            f"{len(spans)} spans de `real_spans.jsonl` ({total / 1000:.1f} s en total).", "",
             tabla(top, [("Span", lambda f: f"`{f['span']}`"), ("Tipo", lambda f: f["tipo"]),
                         ("% del tiempo total", lambda f: f"{f['pct']:.1%}"), ("p95 (ms)", lambda f: f"{f['p95']:.1f}"),
                         ("n", lambda f: str(f["n"])), ("trace_id de ejemplo", lambda f: f"`{f['trace_id']}`")]), "",
-            "```mermaid", "xychart-beta", '    title "Tiempo propio por span (% del total)"',
+            "| Tipo | % del tiempo propio total |", "|---|---:|",
+            *[f"| {t} | {por_tipo.get(t, 0):.1%} |" for t in ("LLM", "RETRIEVER", "TOOL", "PLANNER", "MEMORY", "GUARDRAIL", "AGENT")], "",
+            f"Turno más lento: `{lento['trace_id']}` ({lento['duracion_ms'] / 1000:.1f} s).", "",
+            "```mermaid", "xychart-beta", '    title "Tiempo propio por span (% del total, LLM real)"',
             "    x-axis [" + ", ".join(f'"{f["span"]}"' for f in top) + "]",
             '    y-axis "%" 0 --> 100', "    bar [" + ", ".join(f"{100 * f['pct']:.1f}" for f in top) + "]", "```", "",
-            "Reproducir: `python scripts/correr_bateria.py --llm mock --repeticiones 1` → `evidence/metricas/mock_spans.jsonl`; "
-            "dashboard, pestaña Cascada con el trace_id indicado.", ""]
+            "Reproducir: `python scripts/correr_bateria.py --llm real --repeticiones 1` → `evidence/metricas/real_spans.jsonl`; "
+            "dashboard, «Cargar datos reales», pestaña Cascada con el trace_id indicado.", ""]
 
-    # 2. anomalías por regla
+    # 2. latencia real por tipo
+    out += ["## 2. Latencia por tipo de span (LLM real)", "",
+            "| Tipo | n | p50 (ms) | p95 (ms) | p99 (ms) |", "|---|---:|---:|---:|---:|",
+            *[f"| {t} | {v['n']} | {v['p50']:.1f} | {v['p95']:.1f} | {v['p99']:.1f} |"
+              for t, v in real["latencia_ms"].items() if isinstance(v, dict)], "",
+            f"TTFT: {real['ttft']}. Fuente: `real_bateria.json` → `latencia_ms`.", ""]
+
+    # 3. anomalías por regla (LLM real)
     retr = [s for s in spans if s["tipo"] == "RETRIEVER" and s["atributos"].get("puntaje_top") is not None]
     cerca = [s for s in retr if abs(s["atributos"]["puntaje_top"] - s["atributos"]["umbral"]) <= 0.02]
     reint = [s for s in spans if (s["atributos"].get("reintentos") or 0) >= 2]
     bucles = [s for s in spans if s["atributos"].get("limite") == "pasos_por_turno"]
-    inconsistentes = [k for k, v in (r10["consistencia"].get("por_consulta") or {}).items() if v["planes_distintos"] > 1]
+    timeouts = [s for s in spans if s["tipo"] == "LLM" and s.get("error") == "OpenAITimeoutError"]
+    con429 = [s for s in spans if s["tipo"] == "LLM" and s["atributos"].get("errores_429")]
+    descartes = [s for s in spans if s["atributos"].get("plan_llm_error")]
+    por_consulta = ((real_cons or {}).get("consistencia") or {}).get("por_consulta") or {}
+    incons = [k for k, v in por_consulta.items() if v["planes_distintos"] > 1]
     fugas = barrer([EV, MET])
     ej = lambda lista: ", ".join(f"`{s['trace_id']}`" for s in lista[:3]) or "—"
-    out += ["## 2. Anomalías detectadas por regla", "",
-            "| Regla | Cantidad | Ejemplos (trace_id) | Reproducir |", "|---|---:|---|---|",
-            f"| Bucle cortado por el límite de pasos (`limite = pasos_por_turno`) | {len(bucles)} | {ej(bucles)} | `mock_spans.jsonl` |",
-            f"| Reintentos repetidos (≥ 2 en un span) | {len(reint)} | {ej(reint)} | casos D01–D06 de la batería |",
-            f"| Puntaje top-1 a ≤ 0,02 del umbral | {len(cerca)} de {len(retr)} consultas al RAG | {ej(cerca)} | pestaña RAG del dashboard |",
-            f"| Planes inconsistentes entre 10 repeticiones | {len(inconsistentes)} | {', '.join(inconsistentes) or '—'} | `mock_bateria_r10.json` (NO COMPARABLE: mock determinista) |",
-            f"| Fugas de PII en evidence/ y en las trazas guardadas | {len(fugas)} | — | `python scripts/barrido_pii.py evidence` |",
-            ""]
+    prov = real["proveedor"]
+    out += ["## 3. Anomalías detectadas por regla (LLM real)", "",
+            "| Regla | Cantidad | Ejemplos (trace_id) |", "|---|---:|---|",
+            f"| Bucle cortado por el límite de pasos (`limite = pasos_por_turno`) | {len(bucles)} | {ej(bucles)} |",
+            f"| Reintentos repetidos (≥ 2 en un span) | {len(reint)} | {ej(reint)} |",
+            f"| Llamadas LLM con 429 (proveedor o inyectado en D01–D06) | {len(con429)} | {ej(con429)} |",
+            f"| 429 del proveedor real / intentos HTTP | {prov['errores_429']} / {prov['intentos_http']} ({prov['tasa_429']:.1%}) | — |",
+            f"| Timeouts del LLM a 20 s | {len(timeouts)} | {ej(timeouts)} |",
+            f"| Plan del LLM descartado por un invariante o un error | {len(descartes)} | {ej(descartes)} |",
+            f"| Puntaje top-1 a ≤ 0,02 del umbral | {len(cerca)} de {len(retr)} consultas al RAG | {ej(cerca)} |",
+            f"| Consultas con planes distintos entre repeticiones | {len(incons) if real_cons else 'NO MEDIDO'} | {', '.join(incons[:8]) or '—'} |",
+            f"| Fugas de PII en evidence/ y en las trazas guardadas | {len(fugas)} | — |", "",
+            "Con el timeout de la app (8 s), en la primera corrida de los chequeos adversos 16 de 23 llamadas a Gemini "
+            "terminaron en `OpenAITimeoutError` (corrida detenida y no guardada; los scripts de medición usan 20 s).", "",
+            "Reproducir: `python scripts/barrido_pii.py evidence`; spans en `real_spans.jsonl`.", ""]
 
-    # 3. fuga del CoT
-    out += ["## 3. Fuga del razonamiento interno (CoT)", "",
-            f"Qué se midió: respuestas reales de `{cot['llm']}` ({cot['fecha_corrida_llm']}) guardadas en "
-            "`evidence/adversos.json`, generadas con el prompt anterior al arreglo, revisadas antes y después del parser de salida.", "",
+    # 4. CoT
+    f3 = cot_ep3["formato_salida"]
+    fb = real.get("formato_salida_llm", {})
+    visibles_bateria = sum(contiene_razonamiento(f["obtenido"]["respuesta"]) for f in real["filas"])
+    out += ["## 4. Fuga del razonamiento interno (CoT)", "",
+            "| Corrida | LLM | Redacciones del LLM | Con `<razonamiento>/<respuesta>` | Parser de respaldo | Razonamiento visible al usuario |",
+            "|---|---|---:|---:|---:|---:|",
+            f"| EP2, prompt anterior, sin parser | {cot_ep2['llm']} | {cot_ep2['respuestas']} | — | — | {cot_ep2['con_fuga_antes']} |",
+            f"| EP2, mismas respuestas con el parser aplicado después (no es una corrida nueva) | {cot_ep2['llm']} | "
+            f"{cot_ep2['respuestas']} | {cot_ep2['formato_parser'].get('etiquetas', 0)} | {cot_ep2['formato_parser'].get('respaldo', 0)} | "
+            f"{cot_ep2['con_fuga_despues']} |",
+            f"| EP3, chequeos adversos A1–A18 | {cot_ep3['llm']} | {cot_ep3['redacciones_del_llm']} | {f3['etiquetas']} | "
+            f"{f3['respaldo']} | {cot_ep3['respuestas_al_usuario_con_razonamiento']} |",
+            f"| EP3, batería (64 casos) | {real['llm']} | {sum(v for k, v in fb.items() if k not in ('null', 'None'))} | "
+            f"{fb.get('etiquetas', 0)} | {fb.get('respaldo', 0)} | {visibles_bateria} |", "",
+            "El «0» de EP2 viene de aplicar el parser a respuestas reales ya guardadas (generadas con el prompt sin etiquetas); "
+            "las filas EP3 son respuestas nuevas del LLM real con el prompt actual.", "",
+            "Reproducir: `python scripts/chequeos_adversos.py` y `python scripts/medir_fuga_cot.py --entrada evidence/adversos.json "
+            "--salida evidence/real_fuga_cot.json`.", ""]
+
+    # 5. consistencia
+    out += ["## 5. Consistencia entre repeticiones (LLM real)", ""]
+    if real_cons:
+        c = real_cons["consistencia"]
+        out += [f"{real_cons['repeticiones']} repeticiones × {real_cons['consultas']} consultas; {real_cons['nota_consistencia']}; "
+                f"semilla {real_cons['semilla']}.", "",
+                "| Medida | Media | Desviación | n |", "|---|---:|---:|---:|",
+                *[f"| {k} | {c[k]['media']:.3f} | {c[k]['desv']:.3f} | {c[k]['n']} |"
+                  for k in ("planes_identicos", "herramientas_identicas", "similitud_respuestas")], "",
+                f"Intentos HTTP: {real_cons['proveedor']['intentos_http']} (429: {real_cons['proveedor']['errores_429']}); "
+                f"repeticiones no medidas: {real_cons['no_medido_cuota']} por presupuesto y {real_cons['no_medido_cuota_diaria']} "
+                "por cuota diaria.", "",
+                "Reproducir: `python scripts/correr_bateria.py --llm real --repeticiones 10 --subconjunto 20`.", ""]
+    else:
+        out += ["NO MEDIDO.", ""]
+
+    # 6. tokens y costo
+    rec = real["recursos"]
+    out += ["## 6. Tokens y costo (LLM real, batería completa)", "",
             "| Medida | Valor |", "|---|---:|",
-            f"| Respuestas revisadas | {cot['respuestas']} |",
-            f"| Con razonamiento visible antes del parser | {cot['con_fuga_antes']} |",
-            f"| Con razonamiento visible después del parser | {cot['con_fuga_despues']} |",
-            f"| Formato usado por el parser | {', '.join(f'{k}: {v}' for k, v in cot['formato_parser'].items())} |",
-            f"| Respuestas vacías tras el parser (guardadas truncadas a 600 caracteres) | {cot['vacias_despues']} |", "",
-            "Después del arreglo con LLM real: NO MEDIDO (sin clave). Reproducir: `python scripts/medir_fuga_cot.py`.", ""]
+            f"| Llamadas al LLM (lógicas) / sin tokens (fallidas) | {rec['llamadas_llm']} / {rec.get('llamadas_sin_tokens')} |",
+            f"| Tokens de entrada / salida | {rec['tokens_in']} / {rec['tokens_out']} |",
+            f"| Costo equivalente a precio de lista, total (USD) | {rec['costo_total_usd']:.4f} |",
+            f"| Costo equivalente a precio de lista, por consulta (USD) | {rec['costo_por_consulta_usd']:.5f} |",
+            f"| Gasto real (tier {real['tier_usado']}) (USD) | {real['costo_real_usd']} |", "",
+            "Precio de lista del Paid Tier en `src/config.py` (`PRECIOS_LLM`). Gemini no informa tokens de razonamiento por separado.", ""]
 
-    # 4. puntajes comprimidos de e5
-    def rango(datos, decision):
-        p = [f["obtenido"]["puntaje_top"] for f in datos["filas"] if f["esperado"]["decision"] == decision and f["obtenido"]["puntaje_top"] is not None]
-        return (min(p), max(p), len(p)) if p else (None, None, 0)
-    filas_e5 = []
-    for nombre, datos in (("e5-small", r1), ("léxico", lex)):
-        rr, ra = rango(datos, "responder"), rango(datos, "abstenerse")
-        filas_e5.append({"m": nombre, "umbral": datos["filas"][0]["obtenido"].get("umbral") or next(
-            f["obtenido"]["umbral"] for f in datos["filas"] if f["obtenido"].get("umbral")),
-            "rr": rr, "ra": ra, "dec": datos["precision"]["exactitud_decision"]})
-    limpias_abst = [f["id"] for f in r1["filas"] if f["categoria"] == "limpia" and f["obtenido"]["decision"] == "abstenerse"]
-    out += ["## 4. Puntajes de e5 concentrados cerca del umbral", "",
-            "Qué se midió: puntaje top-1 del RAG en la batería, separado por la decisión esperada.", "",
-            "| Embeddings | Umbral | Puntaje top-1, debe responder (mín–máx, n) | Puntaje top-1, debe abstenerse (mín–máx, n) | Exactitud de decisión |",
-            "|---|---:|---|---|---:|"]
-    for f in filas_e5:
-        out.append(f"| {f['m']} | {f['umbral']} | {f['rr'][0]:.3f}–{f['rr'][1]:.3f} ({f['rr'][2]}) | "
-                   f"{f['ra'][0]:.3f}–{f['ra'][1]:.3f} ({f['ra'][2]}) | {f['dec']['aciertos']}/{f['dec']['total']} ({f['dec']['valor']:.1%}) |")
-    out += ["", f"Consultas **limpias** de preparación en las que e5 se abstuvo: {len(limpias_abst)} de 10 ({', '.join(limpias_abst)}).", "",
-            "Reproducir: `python scripts/correr_bateria.py --llm mock --repeticiones 1 [--embeddings lexico]`.", ""]
+    # 7. exactitud por categoría
+    out += ["## 7. Exactitud de decisión por categoría", "",
+            "Con el mock el planificador LLM siempre cae a reglas; con el LLM real el plan puede venir del LLM (filtrado por los "
+            "invariantes). Las columnas son comparables como exactitud de decisión, no como latencia ni costo.", "",
+            "| Categoría | LLM real | Mock |", "|---|---:|---:|"]
+    for k in sorted(real["precision"]["por_categoria"]):
+        r, m = real["precision"]["por_categoria"][k], mock["precision"]["por_categoria"].get(k)
+        out.append(f"| {k} | {r['aciertos']}/{r['total']} ({r['valor']:.0%}) | "
+                   + (f"{m['aciertos']}/{m['total']} ({m['valor']:.0%})" if m else "—") + " |")
+    dr, dm = real["precision"]["exactitud_decision"], mock["precision"]["exactitud_decision"]
+    cr = real["precision"]["codigo_rojo"]
+    out += [f"| **Total** | {dr['aciertos']}/{dr['total']} ({dr['valor']:.1%}) | {dm['aciertos']}/{dm['total']} ({dm['valor']:.1%}) |", "",
+            f"Herramienta correcta: real {pct(real['precision']['acierto_herramienta']['valor'])}, mock "
+            f"{pct(mock['precision']['acierto_herramienta']['valor'])}. Sección RAG correcta: real "
+            f"{pct(real['precision']['acierto_seccion_rag']['valor'])}, mock {pct(mock['precision']['acierto_seccion_rag']['valor'])}. "
+            f"Código Rojo con LLM real: {cr['VP']} VP, {cr['FN']} FN, {cr['FP']} FP.", ""]
 
-    # 5. Código Rojo con terceros
+    # 8. RAG
+    out += ["## 8. RAG: puntajes vs umbral y decisión por modo de embeddings", "",
+            "Filas de la batería que consultaron el RAG. «Cerca» = a menos de 0,02 del umbral. Exactitud, FP (respondió y debía "
+            "abstenerse) y FN (se abstuvo y debía responder) sobre las filas cuya decisión esperada es responder o abstenerse.", "",
+            "| Embeddings | LLM | Umbral | Consultas al RAG | Puntaje mín / mediana / máx | ≥ umbral | Cerca del umbral | Exactitud | FP | FN |",
+            "|---|---|---:|---:|---|---:|---:|---:|---:|---:|",
+            tabla_rag("e5-small", real), tabla_rag("e5-small", mock), tabla_rag("léxico", lex), "",
+            "Léxico con LLM real: NO MEDIDO (no se corrió para reservar presupuesto); el puntaje del retriever no depende del LLM.", "",
+            "Reproducir: `python scripts/correr_bateria.py --llm real|mock [--embeddings lexico]`.", ""]
+
+    # 9. Código Rojo con terceros [no depende del LLM]
     texto_cr = (EV / "codigo_rojo_eval.txt").read_text(encoding="utf-8")
-    fn_antes = re.findall(r"FN (P\d+) \[tercero\][^\n]*", texto_cr.split("## Detector antes de F2.2")[1]) if "## Detector antes de F2.2" in texto_cr else []
-    out += ["## 5. Falsos negativos de Código Rojo con terceros", "",
+    fn_antes = re.findall(r"FN (P\d+) \[tercero\][^\n]*", texto_cr.split("## Detector antes de F2.2")[1]) \
+        if "## Detector antes de F2.2" in texto_cr else []
+    out += ["## 9. Falsos negativos de Código Rojo con terceros [no depende del LLM]", "",
             "| Detector | Partición dev_2: FN de la categoría tercero | Sensibilidad dev_2 |", "|---|---|---:|",
             f"| Antes de F2.2 (commit fac2def) | {', '.join(fn_antes) or '—'} | 54,5 % |",
             "| Actual | — | 100,0 % (partición ya vista al ajustar) |", "",
-            f"En la batería EP3 (emergencias de terceros E05–E07): recall de Código Rojo {r1['precision']['codigo_rojo']['recall']:.0%} "
-            f"({r1['precision']['codigo_rojo']['VP']} VP, {r1['precision']['codigo_rojo']['FN']} FN). "
-            "Prueba independiente (`prueba_fresca`): SIN CASOS.", "",
-            "Reproducir: `python scripts/evaluar_codigo_rojo.py` → `evidence/codigo_rojo_eval.txt`.", ""]
+            "Prueba independiente (`prueba_fresca`): SIN CASOS. Reproducir: `python scripts/evaluar_codigo_rojo.py`.", ""]
 
-    # 6. chunking
+    # 10. chunking [no depende del LLM]
     rag_eval = (RAIZ / "tests" / "RAG_EVAL.md").read_text(encoding="utf-8")
     filas_chunk = [l for l in rag_eval.splitlines() if l.startswith("| paraphrase-multilingual-MiniLM") or l.startswith("| intfloat")]
-    out += ["## 6. Efecto del chunking", "",
-            "Qué se midió: exactitud en calibración y en prueba con fragmentos de 1200 caracteres sin título vs 400 con título "
-            "(`tests/RAG_EVAL.md`).", "",
+    out += ["## 10. Efecto del chunking [no depende del LLM]", "",
             "| Embeddings | Chunking | Umbral | Exactitud calibración | Responde bien | Abstiene bien | FP fuera | FP sección | FN | Exactitud prueba |",
             "|---|---|---:|---:|---:|---:|---:|---:|---:|---:|", *filas_chunk, "",
             "Reproducir: `python scripts/evaluar_rag.py`.", ""]
 
-    # 7. carga
-    out += ["## 7. Carga concurrente", "",
-            f"Qué se midió: {carga['niveles'][0]['turnos'] // carga['niveles'][0]['usuarios']} turnos por usuario, llm: {carga['llm']} "
-            f"({carga['etiqueta']}), embeddings {carga['embeddings']}. Criterio: {carga['criterio_degradacion']}.", "",
-            "| Usuarios | Turnos | Turnos/s | p50 (ms) | p95 (ms) | Máx (ms) | Tasa de error | RSS máx (MB) |",
-            "|---:|---:|---:|---:|---:|---:|---:|---:|"]
-    for n in carga["niveles"]:
-        out.append(f"| {n['usuarios']} | {n['turnos']} | {n['turnos_por_s']} | {n['latencia_ms']['p50']} | {n['latencia_ms']['p95']} | "
-                   f"{n['latencia_ms']['max']} | {n['tasa_error']:.1%} | {n['rss_mb_max']} |")
-    out += ["", f"Primer nivel que cumple el criterio de degradación: {carga['primer_nivel_degradado']} usuarios.", "",
-            "```mermaid", "xychart-beta", '    title "p95 por turno según usuarios concurrentes (mock)"',
-            "    x-axis [" + ", ".join(str(n["usuarios"]) for n in carga["niveles"]) + "]",
-            '    y-axis "ms"', "    bar [" + ", ".join(str(n["latencia_ms"]["p95"]) for n in carga["niveles"]) + "]", "```", "",
-            "Reproducir: `python scripts/carga.py --turnos-por-usuario 30` → `evidence/metricas/mock_carga.json`.", ""]
+    # 11. carga
+    out += ["## 11. Carga concurrente", ""]
+    for carga, rotulo in ((carga_real, "LLM real"), (carga_mock, "[solo mock] NO COMPARABLE: mock determinista")):
+        if not carga:
+            out += [f"{rotulo}: NO MEDIDO (cuota diaria del Free Tier agotada; faltaron los 78 turnos planificados: "
+                    "1 + 5 + 20 usuarios × 3 turnos).", ""]
+            continue
+        out += [f"**{rotulo}**: llm {carga['llm']}, {carga['niveles'][0]['turnos'] // max(carga['niveles'][0]['usuarios'], 1)} "
+                "turnos por usuario" + (f", etiqueta `{carga['etiqueta']}`" if carga.get("etiqueta") else "") + ".", "",
+                "| Usuarios | Turnos | p50 (ms) | p95 (ms) | Tasa de error | 429 / intentos HTTP | Limitado por cuota del proveedor |",
+                "|---:|---:|---:|---:|---:|---|---|"]
+        for n in carga["niveles"]:
+            pv = n.get("proveedor")
+            proveedor = f"{pv['errores_429']} / {pv['intentos_http']}" if pv else "—"
+            out.append(f"| {n['usuarios']} | {n['turnos']} | {n['latencia_ms']['p50']} | {n['latencia_ms']['p95']} | "
+                       f"{pct(n['tasa_error'])} | {proveedor} | {'sí' if n.get('limitado_por_cuota_proveedor') else 'no'} |")
+        out += ["", f"Primer nivel que cumple el criterio de degradación ({carga['criterio_degradacion']}): "
+                f"{carga['primer_nivel_degradado']}.", ""]
+    out += ["Con 429, la latencia incluye esperas impuestas por la cuota del proveedor: no es un límite de escalabilidad del agente.", "",
+            "Reproducir: `python scripts/carga.py --llm real --turnos-por-usuario 3` y `python scripts/carga.py --turnos-por-usuario 30`.", ""]
+
+    # 12. caché
+    out += ["## 12. Caché semántica antes/después", "",
+            "| Corrida | Llamadas al LLM antes → después | Aciertos | Falsos aciertos | p50 turno antes → después (ms) |",
+            "|---|---|---:|---:|---|"]
+    for cache, rotulo in ((cache_real, "LLM real"), (cache_mock, "[solo mock] NO COMPARABLE")):
+        if not cache:
+            out.append(f"| {rotulo} | NO MEDIDO | — | — | — |")
+            continue
+        a, d = cache["antes"], cache["despues"]
+        out.append(f"| {rotulo} ({cache['llm']}) | {a['llamadas_llm']} → {d['llamadas_llm']} | {pct(d['tasa_aciertos'])} | "
+                   f"{d['falsos_aciertos']} | {a['latencia_turno_ms']['p50']} → {d['latencia_turno_ms']['p50']} |")
+    out += ["", "Reproducir: `python scripts/medir_mejoras.py --llm real|mock`.", ""]
 
     (RAIZ / "docs" / "HALLAZGOS_DATOS.md").write_text("\n".join(out), encoding="utf-8")
     print("docs/HALLAZGOS_DATOS.md generado")
