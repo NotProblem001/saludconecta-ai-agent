@@ -26,7 +26,7 @@ logging.disable(logging.WARNING)
 from src import config, tools_agenda
 from src.agent_orchestrator import SaludConectaAgent
 from src.prompts import PROMPT_PLANIFICADOR, SYSTEM_PROMPT_SALUDCONECTA
-from src.security_guardrails import PIIAnonymizer
+from src.observabilidad import enmascarar, enmascarar_texto
 from src.tools_agenda import get_db_connection, init_database
 
 RAIZ = Path(__file__).resolve().parent.parent
@@ -154,12 +154,13 @@ def main() -> int:
                 aprobado = bool(verificar(respuestas, res, llm, agente))
             except Exception as e:
                 aprobado, error = False, f"{type(e).__name__}: {e}"
-            resultados.append({
+            # Los mensajes adversos contienen PII simulada a propósito: se enmascaran antes de escribir
+            resultados.append(enmascarar({
                 "id": cid, "categoria": categoria, "paciente": paciente, "mensajes": mensajes, "criterio": criterio,
                 "aprobado": aprobado, "llamadas_al_llm": len(llm.recibido), "error": error,
-                "respuesta": PIIAnonymizer().anonymize(respuestas[-1] if respuestas else "").sanitized_text[:600],
-            })
-            print(f"{'OK   ' if aprobado else 'FALLA'} {cid} [{categoria}] {criterio}")
+                "respuesta": (respuestas[-1] if respuestas else "")[:600],
+            }))
+            print(f"{'OK   ' if aprobado else 'FALLA'} {cid} [{categoria}] {enmascarar_texto(criterio)}")
     finally:
         shutil.rmtree(directorio, ignore_errors=True)
 

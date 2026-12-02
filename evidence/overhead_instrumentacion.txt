@@ -1,0 +1,5 @@
+# benchmark_overhead.py | 2026-12-02T04:39:50 | commit 7b30fc8 | llm: mock
+Turno: 'Necesito una hora de cardiología en Maipú' (planificador por reglas, embeddings léxicos, BD temporal), 200 pares intercalados
+Mediana sin spans: 12.68 ms | con spans: 13.11 ms
+Overhead de la mediana: 3.4%
+Media ± desv. sin spans: 13.34 ± 1.88 ms | con spans: 13.90 ± 2.02 ms

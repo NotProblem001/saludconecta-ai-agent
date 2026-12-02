@@ -13,6 +13,7 @@ from langchain_core.output_parsers import PydanticOutputParser
 from pydantic import BaseModel, Field
 
 from src.decision_trace import CAMPOS_SENSIBLES
+from src.observabilidad import anotar
 from src.prompts import PROMPT_PLANIFICADOR, format_user_prompt
 from src.security_guardrails import PIIAnonymizer
 from src.tools import CATEGORIAS, REGISTRO
@@ -319,6 +320,8 @@ def crear_plan(
             plan = asegurar_invariantes(plan_por_llm(llm, sanitizado, contexto_paciente), clasificacion, paciente_id, datos)
             return plan, None
         except Exception as e:
+            # El mensaje de PlanInvalido nombra el invariante que rechazó el plan
+            anotar(invariante=str(e) if isinstance(e, PlanInvalido) else None, plan_llm_error=type(e).__name__)
             aviso = f"Plan LLM descartado ({type(e).__name__}); se usa plan por reglas"
             logger.warning(aviso)
     plan = plan_por_reglas(clasificacion, datos, paciente_id)

@@ -3,6 +3,7 @@ Módulo de Configuración y Conectividad LLM - Red SaludConecta
 Gestiona las credenciales, rutas del sistema, clientes de OpenAI/GitHub Models y parámetros de entorno.
 """
 
+import json
 import os
 import logging
 from pathlib import Path
@@ -52,6 +53,19 @@ UMBRAL_SEMANTICO = 0.89
 UMBRAL_LEXICO = 0.75
 _umbral_env = os.getenv("RAG_SIMILARITY_THRESHOLD", "").strip()
 RAG_SIMILARITY_THRESHOLD: Optional[float] = float(_umbral_env) if _umbral_env else None
+
+# Precios en USD por millón de tokens [entrada, salida]. PRECIOS_LLM (JSON) agrega o reemplaza modelos.
+# Un modelo sin precio deja el costo en None ("NO MEDIDO"): nunca se estima con el precio de otro modelo.
+PRECIOS_LLM = {"gpt-4o-mini": [0.15, 0.60], "openai/gpt-4o-mini": [0.15, 0.60]}
+PRECIOS_LLM.update(json.loads(os.getenv("PRECIOS_LLM", "{}") or "{}"))
+
+
+def costo_estimado_usd(modelo: str, tokens_in: Optional[int], tokens_out: Optional[int]) -> Optional[float]:
+    precio = PRECIOS_LLM.get(modelo)
+    if precio is None or tokens_in is None or tokens_out is None:
+        return None
+    return round((tokens_in * precio[0] + tokens_out * precio[1]) / 1_000_000, 8)
+
 
 # Tokens y URLs (Prioridad: OpenRouter -> OpenAI directo -> GitHub Models -> Groq)
 OPENROUTER_API_KEY = os.getenv("OPENROUTER_API_KEY")

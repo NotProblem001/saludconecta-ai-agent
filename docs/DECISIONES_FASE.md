@@ -1,0 +1,14 @@
+# Decisiones tomadas durante la implementación de EP3
+
+Decisiones baratas de revertir, tomadas para no bloquear el trabajo. Una línea de motivo cada una.
+
+| Fase | Decisión | Motivo |
+|---|---|---|
+| F0 | Las mediciones con LLM real quedan "NO MEDIDO" mientras `.env` no tenga `OPENAI_API_KEY` | El usuario eligió usar una clave nueva en `.env`; la `OPENROUTER_API_KEY` existente no se usa para no generar costos no autorizados |
+| F1 | El enmascarado y la escritura de spans corren en un hilo aparte (cola en memoria) | Con enmascarado en línea el overhead fue 42,7 %; en segundo plano bajó a 3,4 % (`evidence/overhead_instrumentacion.txt`). Los datos crudos solo viven en la memoria del proceso hasta enmascararse |
+| F1 | Los timestamps del span se guardan como epoch y se pasan a ISO 8601 en el exportador | Formatear fechas dentro del turno era parte del overhead |
+| F1 | Sal del session_id por `OBS_SAL` con un valor de desarrollo por defecto | Para la demo basta; en producción debe venir de un gestor de secretos (`# shortcut:` en `src/observabilidad/ids.py`) |
+| F1 | La tabla de precios trae solo `gpt-4o-mini` (USD 0,15 / 0,60 por millón) y se amplía con `PRECIOS_LLM` | No se inventan precios: un modelo sin precio deja el costo en `None` ("NO MEDIDO") |
+| F1 | Los nodos del grafo se instrumentan al registrarlos (`TIPO_DE_NODO` en `src/agent_graph.py`) y los eventos de `TrazaDecisiones` se copian al span en curso | Un único punto por nodo, sin tocar la lógica de cada uno |
+| F1 | `evidence/adversos.json` (de EP2) se re-enmascaró en el lugar con el enmascarador central | Los mensajes adversos tenían RUT, nombre y correo simulados; los resultados medidos no cambian |
+| F1 | `docs/guion_demo.md` y `docs/bocetos_diseno.md` (de EP2) nombran pacientes y un RUT simulados; no se modifican | No son logs, trazas, dashboard ni evidence; el guion los necesita para elegir el paciente en la barra lateral |

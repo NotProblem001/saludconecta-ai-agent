@@ -13,6 +13,7 @@ from langgraph.graph import END, START, StateGraph
 
 from src.decision_trace import sin_pii
 from src.memory import cargar_contexto, describir_cita
+from src.observabilidad import anotar, instrumentar, registrar_nombre
 from src.planner import (
     ESPECIALIDAD_POR_DEFECTO,
     PASOS_INTERNOS,
@@ -33,6 +34,12 @@ if TYPE_CHECKING:
 logger = logging.getLogger("saludconecta.graph")
 
 DATOS_PACIENTE = ("rut", "nombre", "telefono", "farmacos", "alergias")
+# Tipo de span de cada nodo del grafo (convención OpenInference)
+TIPO_DE_NODO = {
+    "guardrail": "GUARDRAIL", "abortar_plan": "GUARDRAIL", "cargar_contexto": "MEMORY", "planificar": "PLANNER",
+    "ejecutar_paso": "PLANNER", "evaluar": "PLANNER", "replanificar": "PLANNER", "responder": "AGENT",
+    "persistir": "MEMORY",
+}
 MENSAJE_SIN_CUPOS = (
     "⚠️ No encontré cupos disponibles para **{especialidad}** en la red. "
     "Por favor comuníquese con la **Mesa Central al 600 000 1234** para gestionar una alternativa."
@@ -76,9 +83,8 @@ class GrafoAgente:
 
     def _construir(self):
         g = StateGraph(EstadoTurno)
-        for nombre in ("guardrail", "abortar_plan", "cargar_contexto", "planificar", "ejecutar_paso",
-                       "evaluar", "replanificar", "responder", "persistir"):
-            g.add_node(nombre, getattr(self, f"_{nombre}"))
+        for nombre, tipo in TIPO_DE_NODO.items():
+            g.add_node(nombre, instrumentar(f"nodo.{nombre}", tipo)(getattr(self, f"_{nombre}")))
 
         g.add_edge(START, "guardrail")
         g.add_conditional_edges("guardrail", lambda s: "abortar_plan" if s.get("emergencia") else "cargar_contexto")
@@ -105,6 +111,8 @@ class GrafoAgente:
         chequeo = self.a.emergency_guardrail.evaluate(s["entrada"])
         self.a.traza.turno += 1
         anonimizado = self.a.pii_anonymizer.anonymize(s["entrada"])
+        anotar(codigo_rojo=chequeo.is_emergency, categorias=chequeo.detected_patterns,
+               pii_bloqueada=len(anonimizado.detected_entities))
         return {
             "emergencia": chequeo if chequeo.is_emergency else None,
             "tiempo_guardrail_ms": chequeo.response_time_ms,
@@ -144,6 +152,8 @@ class GrafoAgente:
         for clave in ("rut", "nombre", "telefono", "cita_id", "comuna", "franja"):
             if clave in extraido:
                 tarea.datos[clave] = extraido[clave]
+        if extraido.get("nombre"):
+            registrar_nombre(extraido["nombre"])
         for clave in ("farmacos", "alergias"):
             if clave in extraido:
                 tarea.datos[clave] = sorted(set(tarea.datos.get(clave, [])) | set(extraido[clave]))
@@ -384,6 +394,7 @@ class GrafoAgente:
 
         decision = REGISTRO["seleccionar_siguiente_accion"].invoke(observacion)
         traza.registrar("DECISION", f"{decision.accion}: {decision.motivo}", paso=ultimo)
+        anotar(accion_planificador=decision.accion, motivo=decision.motivo, paso=ultimo)
 
         if decision.accion == "continuar":
             return {"siguiente": "ejecutar_paso"}

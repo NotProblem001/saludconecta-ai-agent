@@ -43,6 +43,8 @@ from src.memory import ContextoPaciente, EstadoTarea, MemoriaLargoPlazo, Memoria
 from src.decision_trace import TrazaDecisiones, formatear_traza
 from src.tools.consulta import configurar_rag
 from src.agent_graph import GrafoAgente
+from src.observabilidad import pseudonimizar, registrar_nombre, session_id_actual, span
+from src.observabilidad.llm import LLMObservado
 
 
 def _has_word(text: str, keywords: List[str]) -> bool:
@@ -58,6 +60,15 @@ class SaludConectaAgent:
     """
     Agente Orquestador Clínico y Administrativo para la Red SaludConecta.
     """
+
+    @property
+    def llm(self) -> Any:
+        return self._llm
+
+    @llm.setter
+    def llm(self, valor: Any) -> None:
+        # Todo modelo asignado, real o simulado, queda instrumentado con un span por llamada
+        self._llm = valor if valor is None or isinstance(valor, LLMObservado) else LLMObservado(valor)
 
     def __init__(
         self,
@@ -442,6 +453,7 @@ class SaludConectaAgent:
             datos = self.tarea.datos
             for clave, valor in (("rut", paciente["rut"]), ("nombre", paciente["nombre"]), ("telefono", paciente["telefono"])):
                 datos.setdefault(clave, valor)
+            registrar_nombre(paciente["nombre"])
             datos["farmacos"] = sorted(set(datos.get("farmacos", [])) | set(paciente["farmacos"]))
             datos["alergias"] = sorted(set(datos.get("alergias", [])) | set(paciente["alergias"]))
         self.traza.registrar(
@@ -462,9 +474,21 @@ class SaludConectaAgent:
         Ejecuta un turno en el grafo: bypass de emergencia, anonimización, plan y respuesta.
         Las claves de retorno de EP1 se conservan; EP2 agrega `plan` y `traza`.
         """
-        s = self.grafo.invocar(user_input)
+        token = session_id_actual.set(pseudonimizar(self.traza.session_id))
+        try:
+            with span("turno", "AGENT", paciente=pseudonimizar(self.paciente_id) if self.paciente_id else None) as raiz:
+                s = self.grafo.invocar(user_input)
+                plan = self.ultimo_plan
+                raiz.atributos.update(
+                    codigo_rojo=s.get("emergencia") is not None, grounding_found=s.get("grounding_found"),
+                    plan_estado=plan.estado if plan else None, plan_origen=plan.origen if plan else None,
+                    herramientas=s.get("tools_used", []),
+                )
+                if plan and plan.estado in ("degradado", "abstencion"):
+                    raiz.estado = plan.estado
+        finally:
+            session_id_actual.reset(token)
         chequeo = s.get("emergencia")
-        plan = self.ultimo_plan
 
         return {
             "bypass_activated": chequeo is not None,

@@ -42,6 +42,7 @@ from src.config import (
     get_embeddings,
     get_llm_credentials,
 )
+from src.observabilidad import anotar, span
 
 
 def _strip_accents(text: str) -> str:
@@ -377,6 +378,26 @@ class RAGEngine:
         threshold: Optional[float] = None,
         filtro: Optional[Dict[str, str]] = None
     ) -> Dict[str, Any]:
+        umbral = threshold if threshold is not None else self.threshold
+        modelo = getattr(self.embeddings, "model_name", type(self.embeddings).__name__)
+        with span("rag.retrieve", "RETRIEVER", k=top_k, umbral=umbral, embeddings=modelo) as s:
+            resultado = self._recuperar(query, top_k, umbral, filtro)
+            s.atributos.update(
+                n_documentos=len(resultado["documents"]),
+                grounding_found=resultado["grounding_found"],
+                secciones=[d.metadata.get("Seccion", "") for d in resultado["documents"]],
+            )
+            if not resultado["grounding_found"]:
+                s.estado = "abstencion"
+            return resultado
+
+    def _recuperar(
+        self,
+        query: str,
+        top_k: int,
+        threshold: float,
+        filtro: Optional[Dict[str, str]] = None
+    ) -> Dict[str, Any]:
         """
         Recupera los top_k fragmentos más relevantes y aplica el filtro de umbral de similitud (>= 0.75).
         Retorna los documentos válidos y un indicador de si hubo anclaje fáctico exitoso.
@@ -415,6 +436,10 @@ class RAGEngine:
             # En Chroma con espacio coseno, distance = 1 - cos_sim
             sim = max(0.0, min(1.0, 1.0 - float(dist)))
             results_with_scores.append((doc, sim))
+        if results_with_scores:
+            # Puntaje y sección del mejor fragmento, aunque quede bajo el umbral: mide el margen de la abstención
+            anotar(puntaje_top=round(results_with_scores[0][1], 4),
+                   seccion_top=results_with_scores[0][0].metadata.get("Seccion", ""))
 
         filtered_docs = []
         filtered_scores = []
