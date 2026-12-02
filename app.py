@@ -169,6 +169,9 @@ with st.sidebar:
 
     if st.session_state.agent.rag_engine.aviso_embeddings:
         st.warning(st.session_state.agent.rag_engine.aviso_embeddings)
+    if not st.session_state.agent.has_credentials:
+        st.info("Modo sin LLM: el agente planifica por reglas y responde con el motor local, sin llamadas externas.",
+                icon=":material/power_off:")
 
     # Identificación simulada y memoria de largo plazo
     st.markdown("### 👤 Paciente de la sesión")
