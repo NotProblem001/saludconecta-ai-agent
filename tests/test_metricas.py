@@ -5,7 +5,7 @@ Cálculo de las métricas de EP3 con datos sintéticos de resultado conocido.
 import pytest
 
 from src.metricas import (acierto_herramienta, acierto_seccion, codigo_rojo_precision_recall, consistencia,
-                          decision_del_turno, exactitud_decision, frecuencia_errores, latencias, percentil,
+                          decision_del_turno, exactitud_decision, frecuencia_errores, latencia_llm_sin_espera, latencias, percentil,
                           recursos_llm)
 
 
@@ -83,6 +83,21 @@ def test_percentiles_con_interpolacion_lineal():
 def test_latencia_separa_el_turno_completo_de_cada_tipo():
     m = latencias([span("AGENT", 100, parent=None), span("LLM", 40), span("LLM", 60), span("TOOL", 5)])
     assert m["TURNO"]["p50"] == 100 and m["LLM"]["p50"] == 50 and m["TOOL"]["n"] == 1
+
+
+def test_latencia_del_llm_sin_la_espera_de_backoff():
+    def en(traza, s):
+        return {**s, "trace_id": traza}
+    turnos = [en("t1", span("AGENT", 9000, parent=None)), en("t2", span("AGENT", 500, parent=None))]
+    con_espera = turnos + [en("t1", span("LLM", 9000, errores_429=1, reintentos=1, espera_backoff_ms=8000.0, espera_ritmo_ms=0.0)),
+                           en("t2", span("LLM", 400, espera_backoff_ms=0.0, espera_ritmo_ms=100.0))]
+    m = latencia_llm_sin_espera(con_espera)
+    assert m["solo_modelo"]["p50"] == pytest.approx(650) and m["espera_backoff_total_ms"] == 8000.0
+    assert m["turnos_con_429"] == {"turnos": 1, "total": 2, "valor": 0.5}
+    # Datos guardados antes del registro por intento: la latencia queda como "incluye backoff"
+    viejos = turnos + [en("t1", span("LLM", 9000, errores_429=1, reintentos=1)), en("t2", span("LLM", 400))]
+    m = latencia_llm_sin_espera(viejos)
+    assert m["solo_modelo"].startswith("NO MEDIDO") and m["sin_reintentos"]["n"] == 1 and m["sin_reintentos"]["p50"] == 400
 
 
 def test_recursos_sin_precio_dejan_el_costo_sin_medir():

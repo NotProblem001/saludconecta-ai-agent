@@ -33,13 +33,15 @@ _RITMO = {"intervalo_s": 0.0, "proximo": 0.0}
 MAX_INTERVALO_S = 20.0
 
 
-def _esperar_turno() -> None:
+def _esperar_turno() -> float:
+    """Espera el turno de envío del proceso y retorna los segundos esperados."""
     with _lock:
         ahora = time.monotonic()
         espera = max(0.0, _RITMO["proximo"] - ahora)
         _RITMO["proximo"] = max(ahora, _RITMO["proximo"]) + _RITMO["intervalo_s"]
     if espera:
         time.sleep(espera)
+    return espera
 
 
 def _bajar_ritmo(base_s: float) -> None:
@@ -123,15 +125,27 @@ class LLMObservado:
                 raise CuotaDiariaAgotada("cuota diaria del proveedor agotada")
             with _lock:
                 LLAMADAS["logicas"] += 1
+            # Un registro por intento HTTP: la latencia solo del modelo = duración del span - esperas
+            intentos = s.atributos["intentos"] = []
+            s.atributos.update(intento_n=0, espera_backoff_ms=0.0, espera_ritmo_ms=0.0)
+            backoff_s = 0.0
             for intento in range(MAX_REINTENTOS_CUOTA + 1):
-                _esperar_turno()
+                registro = {"intento_n": intento + 1, "espera_backoff_ms": round(backoff_s * 1000, 1),
+                            "espera_ritmo_ms": round(_esperar_turno() * 1000, 1)}
+                intentos.append(registro)
+                s.atributos["intento_n"] = intento + 1
+                s.atributos["espera_backoff_ms"] = round(s.atributos["espera_backoff_ms"] + registro["espera_backoff_ms"], 1)
+                s.atributos["espera_ritmo_ms"] = round(s.atributos["espera_ritmo_ms"] + registro["espera_ritmo_ms"], 1)
                 with _lock:
                     LLAMADAS["total"] += 1
+                inicio = time.perf_counter()
                 try:
                     respuesta = self.llm.invoke(messages, *args, **kwargs)
+                    registro["duracion_ms"] = round((time.perf_counter() - inicio) * 1000, 1)
                     _recuperar_ritmo()
                     break
                 except Exception as e:
+                    registro.update(duracion_ms=round((time.perf_counter() - inicio) * 1000, 1), error=type(e).__name__)
                     codigo = _codigo_cuota(e)
                     if codigo is not None:
                         with _lock:
@@ -146,7 +160,8 @@ class LLMObservado:
                         raise
                     s.atributos["reintentos"] = intento + 1
                     _bajar_ritmo(self.espera_base_s)
-                    time.sleep(max(self.espera_base_s * 2 ** intento, _espera_sugerida(e)))
+                    backoff_s = max(self.espera_base_s * 2 ** intento, _espera_sugerida(e))
+                    time.sleep(backoff_s)
             tokens_in, tokens_out, tokens_razonamiento = _tokens(respuesta)
             consumidos = (tokens_in or 0) + (tokens_out or 0)
             self.tokens_sesion += consumidos

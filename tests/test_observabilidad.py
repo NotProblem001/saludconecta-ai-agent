@@ -162,6 +162,11 @@ def test_429_por_minuto_baja_el_ritmo_y_respeta_la_espera_pedida(monkeypatch):
 
     LLMObservado(Minuto(), espera_base_s=1).invoke(["hola"])
     assert 7.0 in esperas and mod._RITMO["intervalo_s"] == pytest.approx(0.9)
+    # Cada intento queda registrado con la espera de backoff previa: la latencia del modelo se separa de la espera
+    atributos = ultimo_span()["atributos"]
+    assert [i["intento_n"] for i in atributos["intentos"]] == [1, 2] and atributos["intento_n"] == 2
+    assert atributos["intentos"][0]["error"] == "RuntimeError" and atributos["intentos"][1]["espera_backoff_ms"] == 7000.0
+    assert atributos["espera_backoff_ms"] == 7000.0
 
 
 def test_otros_errores_del_llm_no_se_reintentan():

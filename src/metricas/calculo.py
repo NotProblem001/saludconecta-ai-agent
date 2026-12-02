@@ -173,6 +173,40 @@ def latencias(spans: Iterable[Span]) -> Dict[str, Dict[str, Any]]:
                 "media": statistics.mean(v)} for t, v in sorted(grupos.items())}
 
 
+def _resumen(valores: Sequence[float]) -> Dict[str, Any]:
+    return {"n": len(valores), "p50": percentil(valores, 50), "p95": percentil(valores, 95), "p99": percentil(valores, 99)}
+
+
+def latencia_llm_sin_espera(spans: Iterable[Span]) -> Dict[str, Any]:
+    """
+    Span LLM con y sin la espera por backoff (429/503) y por ritmo de envío, % de turnos con al menos un 429 y espera
+    total. Los spans anteriores al registro por intento no traen las esperas: su latencia queda como "incluye backoff"
+    y solo se separan los que no tuvieron reintentos.
+    """
+    spans = list(spans)
+    llm = [s for s in spans if s["tipo"] == "LLM" and s["atributos"].get("limite") is None]
+    registrados = [s for s in llm if "espera_backoff_ms" in s["atributos"]]
+    turnos = {s["trace_id"] for s in spans if s["parent_span_id"] is None and s["tipo"] == "AGENT"}
+    con_429 = {s["trace_id"] for s in llm if s["atributos"].get("errores_429")}
+    salida: Dict[str, Any] = {
+        "span_llm_incluye_espera": _resumen([s["duracion_ms"] for s in llm]),
+        "turnos_con_429": {"turnos": len(con_429 & turnos), "total": len(turnos),
+                           "valor": len(con_429 & turnos) / len(turnos) if turnos else None},
+        "spans_con_reintento": sum(1 for s in llm if s["atributos"].get("reintentos")),
+    }
+    if registrados and len(registrados) == len(llm):
+        espera = [s["atributos"]["espera_backoff_ms"] + s["atributos"].get("espera_ritmo_ms", 0.0) for s in registrados]
+        salida["solo_modelo"] = _resumen([s["duracion_ms"] - e for s, e in zip(registrados, espera)])
+        salida["espera_backoff_total_ms"] = sum(s["atributos"]["espera_backoff_ms"] for s in registrados)
+        salida["espera_ritmo_total_ms"] = sum(s["atributos"].get("espera_ritmo_ms", 0.0) for s in registrados)
+    else:
+        salida["solo_modelo"] = "NO MEDIDO: los spans no registran la espera por intento (incluye backoff)"
+        salida["espera_backoff_total_ms"] = "NO MEDIDO: no se guardó"
+        salida["sin_reintentos"] = _resumen([s["duracion_ms"] for s in llm
+                                             if not s["atributos"].get("reintentos") and s["estado"] == "ok"])
+    return salida
+
+
 # ------------------------------------------------------------------ recursos
 
 def recursos_llm(spans: Iterable[Span], turnos: int) -> Dict[str, Any]:

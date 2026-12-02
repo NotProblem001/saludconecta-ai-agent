@@ -42,7 +42,7 @@ from src import config, tools_agenda
 import src.agent_orchestrator as orquestador
 from src.agent_orchestrator import SaludConectaAgent
 from src.metricas import (acierto_herramienta, acierto_seccion, codigo_rojo_precision_recall, consistencia,
-                          decision_del_turno, exactitud_decision, frecuencia_errores, latencias, por_categoria,
+                          decision_del_turno, exactitud_decision, frecuencia_errores, latencia_llm_sin_espera, latencias, por_categoria,
                           recursos_llm)
 from src.observabilidad import enmascarar, exportador
 from src.observabilidad.llm import LLAMADAS, _codigo_cuota, contabilidad_proveedor, foto_llamadas, metadatos_llm_real
@@ -289,6 +289,7 @@ def main() -> int:
         "consistencia": ({"etiqueta": NO_COMPARABLE} if es_mock else {}) | (cons or {"valor": "NO MEDIDO (1 repetición)"}),
         "errores": frecuencia_errores(spans_todos),
         "latencia_ms": ({"etiqueta": NO_COMPARABLE} if es_mock else {}) | lat,
+        "latencia_llm_sin_espera": latencia_llm_sin_espera(spans_todos),
         "ttft": "NO MEDIDO: " + ("el mock no hace streaming" if es_mock else "el agente no usa streaming"),
         "recursos": {
             **({"etiqueta_costo": NO_COMPARABLE} if es_mock else {}), **rec,
