@@ -39,3 +39,4 @@ Decisiones baratas de revertir, tomadas para no bloquear el trabajo. Una línea 
 | F7 | La caché semántica guarda la respuesta de `responder_directo` (turnos generales) y se comparte por proceso | Es donde se llama al LLM para información pública; los turnos con plan (preparación con RAG) ya son deterministas sin LLM |
 | F7 | Umbral de la caché 0,95 (`CACHE_SEMANTICA_UMBRAL`) | Con 45 consultas medidas: 0 falsos aciertos y 84,4 % de aciertos (`evidence/mejoras/cache_semantica.json`) |
 | F7 | El almacén alternativo de memoria es en proceso (`MEMORIA_BACKEND=proceso`) | No hay Redis ni Postgres instalados; la interfaz `AlmacenMemoria` es la que implementaría uno de ellos |
+| F8 | Bocetos solo en `.mmd` | No hay mmdc (mermaid-cli) instalado; GitHub dibuja Mermaid directamente |

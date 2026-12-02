@@ -75,6 +75,16 @@ python scripts/init_data.py --reset
 | `RAG_SIMILARITY_THRESHOLD` | Sin definir: 0.89 con el modelo semántico, 0.75 con los léxicos | Fuerza un umbral único para cualquier familia de embeddings |
 | `OPENROUTER_API_KEY`, `OPENAI_API_KEY`, `GITHUB_TOKEN`, `GROQ_API_KEY` | Vacías | Credencial del LLM. El sistema las evalúa en ese orden; con todas vacías opera por reglas |
 | `OPENAI_BASE_URL`, `MODEL_NAME` | `https://api.openai.com/v1`, `gpt-4o-mini` | Endpoint y modelo compatibles con la API de OpenAI (por ejemplo, Gemini en `https://generativelanguage.googleapis.com/v1beta/openai/`) |
+| `OBS_DIR` | `logs/trazas` | Carpeta de las trazas JSONL diarias |
+| `OBS_ACTIVO` | `1` | `0` apaga la instrumentación (spans) |
+| `OBS_SAL` | valor de desarrollo | Sal del hash que pseudonimiza el `session_id`; defina una propia fuera del entorno académico |
+| `OBS_OTEL` | sin definir | `1` reenvía los spans a OpenTelemetry si está instalado |
+| `PRECIOS_LLM` | `gpt-4o-mini` | JSON `{"modelo": [entrada, salida]}` en USD por millón de tokens; un modelo sin precio deja el costo en NO MEDIDO |
+| `MAX_PASOS_POR_TURNO` | `20` | Corte de planes que no convergen |
+| `MAX_TOKENS_SESION`, `MAX_TOKENS_MINUTO` | `60000`, `20000` | Límites de consumo del LLM por sesión |
+| `RETENCION_LOGS_DIAS` | `30` | Antigüedad máxima de las trazas al purgar |
+| `CACHE_SEMANTICA`, `CACHE_SEMANTICA_UMBRAL` | `0`, `0.95` | Caché de respuestas públicas (sin paciente ni PII) |
+| `MEMORIA_BACKEND` | `sqlite` | `proceso` usa el almacén alternativo de memoria |
 
 Si el modelo semántico no se puede cargar (dependencia sin instalar o sin red en la primera descarga), el RAG pasa al modo léxico de respaldo, lo registra en el log y lo avisa en la barra lateral de Streamlit.
 
@@ -97,6 +107,42 @@ Si el modelo semántico no se puede cargar (dependencia sin instalar o sin red e
 | Chequeos adversos con LLM real | `python scripts/chequeos_adversos.py` |
 
 **Orden recomendado para evaluar:** `python scripts/init_data.py --reset`, `pytest -v`, `python scripts/run_demo_scenarios.py` y `streamlit run app.py` (abre `http://localhost:8501`).
+
+### Observabilidad (EP3)
+
+| Tarea | Comando |
+|---|---|
+| Dejar el modelo de embeddings en caché y verificar que carga sin internet | `python scripts/preparar_demo.py` |
+| Abrir el dashboard | `streamlit run app.py` y, en la barra lateral, la página **observabilidad**; sin trazas propias, use **Cargar datos de demostración** |
+| Batería con LLM simulado (64 consultas, 10 repeticiones) | `python scripts/correr_bateria.py --llm mock --repeticiones 10` |
+| Batería con el LLM de `OPENAI_API_KEY` | `python scripts/correr_bateria.py --llm real --repeticiones 1` y `--repeticiones 10 --subconjunto 20 --presupuesto 1500` |
+| Carga con 1, 5 y 20 usuarios | `python scripts/carga.py --turnos-por-usuario 30` |
+| Medir las mejoras (caché y memoria) | `python scripts/medir_mejoras.py` |
+| Costo de la instrumentación | `python scripts/benchmark_overhead.py --repeticiones 200` |
+| Comparar embeddings con y sin PyTorch | `python scripts/comparar_embeddings.py --backend st --modelo intfloat/multilingual-e5-small` |
+| Regenerar `docs/HALLAZGOS_DATOS.md` | `python scripts/generar_hallazgos.py` |
+| Purgar trazas vencidas | `python scripts/purgar_logs.py [--simular]` |
+| Buscar PII o claves en archivos | `python scripts/barrido_pii.py evidence logs` |
+
+### Regenerar `evidence/`
+
+En este orden (los scripts con LLM se omiten o quedan "NO MEDIDO" sin clave; ninguno toca la BD local):
+
+```bash
+python scripts/evaluar_rag.py
+python scripts/evaluar_codigo_rojo.py --salida evidence/codigo_rojo_eval.txt
+python scripts/exportar_traza.py
+python scripts/chequeos_adversos.py
+python scripts/medir_fuga_cot.py
+python scripts/correr_bateria.py --llm mock --repeticiones 10
+python scripts/correr_bateria.py --llm mock --repeticiones 1
+python scripts/correr_bateria.py --llm mock --repeticiones 1 --embeddings lexico
+python scripts/carga.py --turnos-por-usuario 30
+python scripts/medir_mejoras.py
+python scripts/benchmark_overhead.py --repeticiones 200 --salida evidence/overhead_instrumentacion.txt
+python scripts/generar_hallazgos.py
+pytest --cov=src -q > evidence/pytest_cov.txt
+```
 
 Pacientes simulados: `PAC-001` (metformina), `PAC-002` (sin fármacos) y `PAC-003` (alergia al yodo).
 
@@ -154,7 +200,11 @@ saludconecta-ai-agent/
 │   ├── evaluar_rag.py         # Evaluación del RAG con partición calibración/prueba
 │   ├── evaluar_codigo_rojo.py # Matriz de confusión del Código Rojo
 │   ├── exportar_traza.py      # Traza del planificador en JSON
-│   └── chequeos_adversos.py   # 16 chequeos adversos con LLM real
+│   ├── chequeos_adversos.py   # 18 chequeos adversos con LLM real
+│   ├── correr_bateria.py      # Batería EP3 y métricas
+│   ├── carga.py               # Usuarios concurrentes
+│   └── ...                    # preparar_demo, medir_mejoras, generar_hallazgos, purgar_logs, barrido_pii
+├── pages/observabilidad.py    # Dashboard de observabilidad (Streamlit)
 ├── src/
 │   ├── agent_orchestrator.py  # Fachada de sesión, motor autónomo y CLI
 │   ├── agent_graph.py         # Grafo de estados
@@ -164,6 +214,10 @@ saludconecta-ai-agent/
 │   ├── rag_engine.py          # RAG con umbral
 │   ├── tools_agenda.py        # Mock HIS en SQLite
 │   ├── prompts.py, config.py
+│   ├── salida.py              # Separación del razonamiento y moderación de salida
+│   ├── cache_semantica.py     # Caché de respuestas públicas (bandera)
+│   ├── observabilidad/        # ids, spans, enmascarador, exportador JSONL, envoltorio del LLM
+│   ├── metricas/              # Cálculo de métricas y agregaciones del dashboard
 │   ├── memory/                # short_term, long_term, context
 │   └── tools/                 # consulta, escritura, razonamiento, schemas, base
 └── tests/                     # Suite PyTest y TEST_EVIDENCE.md
@@ -204,6 +258,9 @@ saludconecta-ai-agent/
 - [Referencias](docs/referencias.md)
 - [Evidencia de pruebas](tests/TEST_EVIDENCE.md)
 - [Evidencia de ejecución](evidence/README.md)
+- [Hallazgos medidos (EP3)](docs/HALLAZGOS_DATOS.md)
+- [Inventario de controles de seguridad](docs/SEGURIDAD_Y_ETICA.md)
+- [Bocetos de observabilidad](docs/bocetos/)
 
 ## Declaración de uso de IA
 

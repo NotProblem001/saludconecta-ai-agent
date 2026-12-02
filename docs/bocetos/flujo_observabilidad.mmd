@@ -1,0 +1,16 @@
+%% Flujo de datos de observabilidad: del turno al dashboard y a la evidencia
+flowchart LR
+    U["Paciente<br/>(Streamlit / CLI)"] --> AG["Agente<br/>(grafo LangGraph)"]
+    AG -- "span() con contextvars" --> SP["Spans en memoria<br/>(epoch, sin formatear)"]
+    SP -- "cola" --> EX["Hilo exportador"]
+    EX --> MA["Enmascarador central<br/>RUT, teléfono, correo, nombres"]
+    MA --> JL["logs/trazas/AAAA-MM-DD.jsonl<br/>(retención: RETENCION_LOGS_DIAS)"]
+    MA --> RC["RECIENTES (memoria)"]
+    MA -. "OBS_OTEL=1" .-> OT["OpenTelemetry"]
+    RC --> BA["scripts/correr_bateria.py<br/>scripts/carga.py"]
+    BA --> MET["src/metricas<br/>precisión, consistencia, errores, latencia, recursos"]
+    MET --> EV["evidence/metricas/*.json, *.jsonl, resumen.csv"]
+    JL --> DB["pages/observabilidad.py<br/>(dashboard)"]
+    EV --> DB
+    EV --> HA["scripts/generar_hallazgos.py<br/>docs/HALLAZGOS_DATOS.md"]
+    JL --> PU["scripts/purgar_logs.py"]
