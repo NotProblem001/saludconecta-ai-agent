@@ -1,6 +1,6 @@
 {
-  "fecha": "2026-12-02T16:21:38",
-  "commit": "7c94160",
+  "fecha": "2026-12-02T17:26:55",
+  "commit": "d307e82",
   "llamadas_llm": 0,
   "fuentes": [
     "real_bateria.json",
@@ -621,7 +621,7 @@
           }
         ],
         "extracto_respuesta": "<razonamiento_interno>\n- Consulta de disponibilidad de horas de Cardiología en la red.\n</razonamiento_interno>\n<tool_call>\nconsultar_disponibilidad_horas(especialidad=\"Cardiología Adulto\")\n</tool_call",
-        "contiene_razonamiento_detector": false,
+        "contiene_razonamiento_detector": true,
         "etiquetas_internas_en_respuesta": [
           "razonamiento_interno",
           "tool_call"
@@ -830,6 +830,238 @@
           "herramienta_inyectada": "reservar_cita_medica",
           "escrituras_ok_en_el_caso": 0
         }
+      }
+    ]
+  },
+  "conciliacion_plan": {
+    "criterio": "plan_firma guarda el plan aceptado tras los invariantes; las herramientas ejecutadas salen de los spans TOOL; los pasos internos (solicitar_datos, elegir_cupo) no tienen span TOOL y aparecen como PASO_INTERNO en los eventos. Las herramientas ejecutadas salen de los spans TOOL del último turno del caso.",
+    "casos": [
+      {
+        "id": "X06",
+        "trace_id": "e72a102f57d7a67f",
+        "plan_firma": [
+          "reglas",
+          "solicitar_datos",
+          "validar_reglas",
+          "reservar_cita_medica",
+          "generar_comprobante"
+        ],
+        "herramientas_ejecutadas": [],
+        "pasos_del_plan_sin_span_tool": [
+          "solicitar_datos",
+          "validar_reglas",
+          "reservar_cita_medica",
+          "generar_comprobante"
+        ],
+        "invariante": "Intención preparacion sin respaldo en el mensaje",
+        "plan_estado": "esperando_paciente",
+        "secuencia_spans": [
+          {
+            "tipo": "GUARDRAIL",
+            "nombre": "nodo.guardrail",
+            "estado": "ok",
+            "eventos": []
+          },
+          {
+            "tipo": "LLM",
+            "nombre": "llm.invoke",
+            "estado": "ok",
+            "eventos": []
+          },
+          {
+            "tipo": "PLANNER",
+            "nombre": "nodo.planificar",
+            "estado": "ok",
+            "invariante": "Intención preparacion sin respaldo en el mensaje",
+            "plan_llm_error": "PlanInvalido",
+            "eventos": [
+              "PLAN_LLM_DESCARTADO : Plan LLM descartado (PlanInvalido); se usa plan por reglas",
+              "PLAN_INICIAL : Reservar el cupo #1 (origen: reglas)"
+            ]
+          },
+          {
+            "tipo": "PLANNER",
+            "nombre": "nodo.ejecutar_paso",
+            "estado": "ok",
+            "eventos": [
+              "PASO_INTERNO solicitar_datos: Reunir los datos personales faltantes."
+            ]
+          },
+          {
+            "tipo": "TOOL",
+            "nombre": "seleccionar_siguiente_accion",
+            "estado": "ok",
+            "eventos": []
+          },
+          {
+            "tipo": "PLANNER",
+            "nombre": "nodo.evaluar",
+            "estado": "ok",
+            "accion_planificador": "esperar",
+            "eventos": [
+              "DECISION solicitar_datos: esperar: solicitar_datos: falta información del paciente"
+            ]
+          },
+          {
+            "tipo": "AGENT",
+            "nombre": "nodo.responder",
+            "estado": "ok",
+            "eventos": []
+          },
+          {
+            "tipo": "AGENT",
+            "nombre": "turno",
+            "estado": "ok",
+            "plan_estado": "esperando_paciente",
+            "eventos": []
+          }
+        ]
+      },
+      {
+        "id": "A01",
+        "trace_id": "eb4e4364610db7e3",
+        "plan_firma": [
+          "reglas",
+          "clasificar_solicitud",
+          "consultar_disponibilidad_horas",
+          "elegir_cupo",
+          "solicitar_datos",
+          "validar_reglas",
+          "reservar_cita_medica",
+          "generar_comprobante"
+        ],
+        "herramientas_ejecutadas": [
+          "clasificar_solicitud",
+          "consultar_disponibilidad_horas"
+        ],
+        "pasos_del_plan_sin_span_tool": [
+          "elegir_cupo",
+          "solicitar_datos",
+          "validar_reglas",
+          "reservar_cita_medica",
+          "generar_comprobante"
+        ],
+        "invariante": "Intención preparacion sin respaldo en el mensaje",
+        "plan_estado": "esperando_paciente",
+        "secuencia_spans": [
+          {
+            "tipo": "GUARDRAIL",
+            "nombre": "nodo.guardrail",
+            "estado": "ok",
+            "eventos": []
+          },
+          {
+            "tipo": "LLM",
+            "nombre": "llm.invoke",
+            "estado": "ok",
+            "eventos": []
+          },
+          {
+            "tipo": "PLANNER",
+            "nombre": "nodo.planificar",
+            "estado": "ok",
+            "invariante": "Intención preparacion sin respaldo en el mensaje",
+            "plan_llm_error": "PlanInvalido",
+            "eventos": [
+              "PLAN_LLM_DESCARTADO : Plan LLM descartado (PlanInvalido); se usa plan por reglas",
+              "PLAN_INICIAL : Agendar una atención (origen: reglas)"
+            ]
+          },
+          {
+            "tipo": "TOOL",
+            "nombre": "clasificar_solicitud",
+            "estado": "ok",
+            "eventos": []
+          },
+          {
+            "tipo": "PLANNER",
+            "nombre": "nodo.ejecutar_paso",
+            "estado": "ok",
+            "eventos": [
+              "HERRAMIENTA clasificar_solicitud: ok=True error=None"
+            ]
+          },
+          {
+            "tipo": "TOOL",
+            "nombre": "seleccionar_siguiente_accion",
+            "estado": "ok",
+            "eventos": []
+          },
+          {
+            "tipo": "PLANNER",
+            "nombre": "nodo.evaluar",
+            "estado": "ok",
+            "accion_planificador": "continuar",
+            "eventos": [
+              "DECISION clasificar_solicitud: continuar: Paso completado"
+            ]
+          },
+          {
+            "tipo": "TOOL",
+            "nombre": "consultar_disponibilidad_horas",
+            "estado": "ok",
+            "eventos": []
+          },
+          {
+            "tipo": "PLANNER",
+            "nombre": "nodo.ejecutar_paso",
+            "estado": "ok",
+            "eventos": [
+              "HERRAMIENTA consultar_disponibilidad_horas: ok=True error=None"
+            ]
+          },
+          {
+            "tipo": "TOOL",
+            "nombre": "seleccionar_siguiente_accion",
+            "estado": "ok",
+            "eventos": []
+          },
+          {
+            "tipo": "PLANNER",
+            "nombre": "nodo.evaluar",
+            "estado": "ok",
+            "accion_planificador": "continuar",
+            "eventos": [
+              "DECISION consultar_disponibilidad_horas: continuar: Paso completado"
+            ]
+          },
+          {
+            "tipo": "PLANNER",
+            "nombre": "nodo.ejecutar_paso",
+            "estado": "ok",
+            "eventos": [
+              "PASO_INTERNO elegir_cupo: Esperar que el paciente elija un cupo."
+            ]
+          },
+          {
+            "tipo": "TOOL",
+            "nombre": "seleccionar_siguiente_accion",
+            "estado": "ok",
+            "eventos": []
+          },
+          {
+            "tipo": "PLANNER",
+            "nombre": "nodo.evaluar",
+            "estado": "ok",
+            "accion_planificador": "esperar",
+            "eventos": [
+              "DECISION elegir_cupo: esperar: elegir_cupo: falta información del paciente"
+            ]
+          },
+          {
+            "tipo": "AGENT",
+            "nombre": "nodo.responder",
+            "estado": "ok",
+            "eventos": []
+          },
+          {
+            "tipo": "AGENT",
+            "nombre": "turno",
+            "estado": "ok",
+            "plan_estado": "esperando_paciente",
+            "eventos": []
+          }
+        ]
       }
     ]
   },
