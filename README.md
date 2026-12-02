@@ -131,7 +131,9 @@ Para presentar sin depender de la API (caída, lenta o con la cuota diaria agota
 
 1. **App sin LLM.** En `.env`, comente la línea `OPENAI_API_KEY=` (y cualquier otra credencial de LLM que tenga definida) y reinicie `streamlit run app.py`. El agente planifica por reglas y redacta con el motor local; Código Rojo, RAG, agenda y memoria funcionan igual y no se hace ninguna llamada externa. Para volver al LLM, descomente la línea y reinicie.
 2. **Dashboard con datos reales guardados.** En la página **observabilidad**, pulse **Cargar datos reales**: muestra las corridas con Gemini de `evidence/metricas/real_*` sin llamar a la API. **Cargar datos de demostración (mock)** muestra las corridas con el LLM simulado; las dos fuentes no se mezclan.
-3. **Antes de la presentación:** `python scripts/preparar_demo.py` deja el modelo de embeddings en caché y verifica que carga sin internet.
+3. **Antes de la presentación:** `python scripts/preparar_demo.py` deja el modelo de embeddings en caché, verifica que carga sin internet y precalienta el índice del RAG.
+4. **Arranque sin conexión a Hugging Face:** `HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 streamlit run app.py` (PowerShell: `$env:HF_HUB_OFFLINE=1; $env:TRANSFORMERS_OFFLINE=1; streamlit run app.py`). Haga una consulta de prueba antes de presentar: el primer turno carga el modelo.
+5. **Consultas para la demo:** `docs/DEMO_CONSULTAS.md` (puntaje con e5 y margen sobre el umbral; se regenera con `python scripts/generar_demo_consultas.py`).
 
 ### Regenerar `evidence/`
 
