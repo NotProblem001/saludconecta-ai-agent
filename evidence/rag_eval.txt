@@ -1,0 +1,26 @@
+# python scripts/evaluar_rag.py | 2026-12-02T03:05:36-03:00
+# Evaluación del RAG: recuperación y abstención
+
+Generado por `python scripts/evaluar_rag.py`. Conjunto: 26 preguntas (16 cubiertas por el corpus, 10 fuera del corpus).
+Partición estratificada con semilla 2026: calibración 16 (10 responder, 6 abstenerse), prueba 10 (6 responder, 4 abstenerse).
+El umbral se elige solo con calibración (más aciertos; ante empate, el más alto). Las métricas de prueba usan ese umbral.
+
+Definiciones: responde bien = top-1 supera el umbral y es la sección esperada; abstiene bien = ningún fragmento supera el umbral;
+FP fuera del corpus = responde una pregunta que debía abstenerse; FP sección errónea = responde con otra sección;
+FN = se abstiene ante una pregunta cubierta por el corpus.
+Configuración por defecto en src/config.py: intfloat/multilingual-e5-small, chunking 400 + título, umbral 0.89.
+
+## Resultados en el conjunto de prueba
+
+| Embeddings | Chunking | Umbral (calibrado) | Exactitud calibración | Responde bien | Abstiene bien | FP fuera del corpus | FP sección errónea | FN | Exactitud prueba |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Léxico de respaldo (hash) | original 1200 | 0.75 | 50% | 2/6 | 4/4 | 0 | 0 | 4 | 60% |
+| Léxico de respaldo (hash) | 400 + título | 0.75 | 50% | 2/6 | 4/4 | 0 | 0 | 4 | 60% |
+| paraphrase-multilingual-MiniLM-L12-v2 | original 1200 | 0.52 | 62% | 3/6 | 4/4 | 0 | 0 | 3 | 70% |
+| paraphrase-multilingual-MiniLM-L12-v2 | 400 + título | 0.51 | 81% | 3/6 | 4/4 | 0 | 0 | 3 | 70% |
+| paraphrase-multilingual-mpnet-base-v2 | original 1200 | 0.64 | 75% | 3/6 | 4/4 | 0 | 0 | 3 | 70% |
+| paraphrase-multilingual-mpnet-base-v2 | 400 + título | 0.65 | 75% | 3/6 | 4/4 | 0 | 0 | 3 | 70% |
+| intfloat/multilingual-e5-small | original 1200 | 0.88 | 88% | 3/6 | 4/4 | 0 | 0 | 3 | 70% |
+| intfloat/multilingual-e5-small | 400 + título | 0.89 | 88% | 2/6 | 4/4 | 0 | 0 | 4 | 60% |
+
+Escrito en C:\Workspace\saludconecta-ai-agent\tests\RAG_EVAL.md
