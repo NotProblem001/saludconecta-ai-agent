@@ -1,0 +1,41 @@
+{
+  "fecha": "2026-12-02T05:26:36",
+  "commit": "01331b6",
+  "operaciones_por_metodo": 300,
+  "sqlite": {
+    "guardar_preferencia": {
+      "p50_ms": 1.6842,
+      "p95_ms": 2.377
+    },
+    "preferencias": {
+      "p50_ms": 0.3054,
+      "p95_ms": 0.4931
+    },
+    "registrar_atencion": {
+      "p50_ms": 1.6784,
+      "p95_ms": 2.3877
+    },
+    "atenciones": {
+      "p50_ms": 0.32,
+      "p95_ms": 0.5274
+    }
+  },
+  "proceso": {
+    "guardar_preferencia": {
+      "p50_ms": 0.0004,
+      "p95_ms": 0.0006
+    },
+    "preferencias": {
+      "p50_ms": 0.0004,
+      "p95_ms": 0.0005
+    },
+    "registrar_atencion": {
+      "p50_ms": 0.0025,
+      "p95_ms": 0.0037
+    },
+    "atenciones": {
+      "p50_ms": 0.0119,
+      "p95_ms": 0.0221
+    }
+  }
+}

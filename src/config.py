@@ -58,6 +58,10 @@ RAG_SIMILARITY_THRESHOLD: Optional[float] = float(_umbral_env) if _umbral_env el
 MAX_PASOS_POR_TURNO = int(os.getenv("MAX_PASOS_POR_TURNO", "20"))
 MAX_TOKENS_SESION = int(os.getenv("MAX_TOKENS_SESION", "60000"))
 MAX_TOKENS_MINUTO = int(os.getenv("MAX_TOKENS_MINUTO", "20000"))
+# Mejoras de escalabilidad detrás de banderas (EP3, evidence/mejoras/)
+CACHE_SEMANTICA = os.getenv("CACHE_SEMANTICA", "0") == "1"
+CACHE_SEMANTICA_UMBRAL = float(os.getenv("CACHE_SEMANTICA_UMBRAL", "0.95"))
+MEMORIA_BACKEND = os.getenv("MEMORIA_BACKEND", "sqlite")  # sqlite | proceso
 # Retención de trazas JSONL (scripts/purgar_logs.py)
 RETENCION_LOGS_DIAS = int(os.getenv("RETENCION_LOGS_DIAS", "30"))
 

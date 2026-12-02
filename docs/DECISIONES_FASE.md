@@ -35,3 +35,7 @@ Decisiones baratas de revertir, tomadas para no bloquear el trabajo. Una línea 
 | F5 | Gráficos con Altair (ya instalado con Streamlit) y la paleta categórica validada del skill dataviz | Sin dependencias nuevas; la paleta pasó el validador en modo claro y oscuro (3 colores bajo 3:1 en claro: se compensa con tablas) |
 | F5 | La página elige una corrida a la vez: mock y real nunca se mezclan en un gráfico | Regla de honestidad de métricas; las corridas NO MEDIDO se listan como aviso |
 | F6 | Los gráficos de `docs/HALLAZGOS_DATOS.md` son Mermaid `xychart-beta` generados por script | No hay matplotlib ni vl-convert instalados; Mermaid se dibuja en GitHub sin dependencias y los datos quedan también en tablas |
+| F7 | 7.2 (enrutamiento de modelos) queda fuera | Medir costo, latencia y precisión antes/después exige dos modelos reales; sin `OPENAI_API_KEY` no se puede medir y con el mock no hay diferencia que medir |
+| F7 | La caché semántica guarda la respuesta de `responder_directo` (turnos generales) y se comparte por proceso | Es donde se llama al LLM para información pública; los turnos con plan (preparación con RAG) ya son deterministas sin LLM |
+| F7 | Umbral de la caché 0,95 (`CACHE_SEMANTICA_UMBRAL`) | Con 45 consultas medidas: 0 falsos aciertos y 84,4 % de aciertos (`evidence/mejoras/cache_semantica.json`) |
+| F7 | El almacén alternativo de memoria es en proceso (`MEMORIA_BACKEND=proceso`) | No hay Redis ni Postgres instalados; la interfaz `AlmacenMemoria` es la que implementaría uno de ellos |

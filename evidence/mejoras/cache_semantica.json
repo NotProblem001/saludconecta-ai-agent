@@ -1,0 +1,42 @@
+{
+  "llm": "mock",
+  "fecha": "2026-12-02T05:26:36",
+  "commit": "01331b6",
+  "embeddings": "intfloat/multilingual-e5-small",
+  "etiqueta_latencia_y_costo": "NO COMPARABLE: mock determinista",
+  "costo_real": "NO MEDIDO: sin OPENAI_API_KEY en .env",
+  "consultas": "5 preguntas públicas × 3 redacciones × 3 rondas, cada una en una sesión nueva",
+  "umbral_similitud": 0.95,
+  "antes": {
+    "cache_semantica": false,
+    "turnos": 45,
+    "turnos_que_pasaron_por_la_cache": 0,
+    "aciertos": null,
+    "fallos": null,
+    "tasa_aciertos": null,
+    "falsos_aciertos": 0,
+    "falsos_aciertos_detalle": [],
+    "llamadas_llm": 90,
+    "latencia_turno_ms": {
+      "p50": 16.71,
+      "p95": 20.39,
+      "media": 16.79
+    }
+  },
+  "despues": {
+    "cache_semantica": true,
+    "turnos": 45,
+    "turnos_que_pasaron_por_la_cache": 45,
+    "aciertos": 38,
+    "fallos": 7,
+    "tasa_aciertos": 0.8444444444444444,
+    "falsos_aciertos": 0,
+    "falsos_aciertos_detalle": [],
+    "llamadas_llm": 52,
+    "latencia_turno_ms": {
+      "p50": 14.95,
+      "p95": 24.27,
+      "media": 16.28
+    }
+  }
+}

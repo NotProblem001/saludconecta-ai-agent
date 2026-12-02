@@ -8,6 +8,7 @@ responde los turnos generales cuando el LLM remoto no está disponible.
 """
 
 import argparse
+import copy
 import sys
 import os
 import re
@@ -39,13 +40,26 @@ from src.security_guardrails import EmergencyBypassGuardrail, PIIAnonymizer
 from src.rag_engine import RAGEngine, synthesize_rag_response
 from src.tools_agenda import init_database, consultar_disponibilidad_horas
 from src.prompts import SYSTEM_PROMPT_SALUDCONECTA, FEW_SHOT_EXAMPLES, bloque_no_confiable, format_user_prompt
-from src.memory import ContextoPaciente, EstadoTarea, MemoriaLargoPlazo, MemoriaVentana, cargar_contexto
+from src.memory import ContextoPaciente, EstadoTarea, MemoriaVentana, cargar_contexto, memoria_largo_plazo
 from src.decision_trace import TrazaDecisiones, formatear_traza
 from src.tools.consulta import configurar_rag
 from src.agent_graph import GrafoAgente
 from src.observabilidad import anotar, enmascarar_texto, pseudonimizar, registrar_nombre, session_id_actual, span
 from src.salida import revisar_salida, separar_razonamiento
+from src import config
+from src.cache_semantica import CacheSemantica
 from src.observabilidad.llm import LLMObservado
+
+
+_cache: Optional[CacheSemantica] = None
+
+
+def cache_compartida(embed) -> CacheSemantica:
+    """Una caché por proceso, compartida por todas las sesiones (como lo sería un Redis externo)."""
+    global _cache
+    if _cache is None:
+        _cache = CacheSemantica(embed, umbral=config.CACHE_SEMANTICA_UMBRAL)
+    return _cache
 
 
 def _has_word(text: str, keywords: List[str]) -> bool:
@@ -86,10 +100,11 @@ class SaludConectaAgent:
 
         # 2. Base de datos SQLite de Mock HIS y memoria de largo plazo
         init_database()
-        self.memoria = MemoriaLargoPlazo()
+        self.memoria = memoria_largo_plazo()
 
         # 3. Motor RAG; el umbral por defecto depende de los embeddings que logró cargar
         self.rag_engine = RAGEngine(persist_directory=persist_directory, use_mock_embeddings=use_mock_embeddings)
+        self.cache = cache_compartida(self.rag_engine.embeddings.embed_query) if config.CACHE_SEMANTICA else None
         self.similarity_threshold = similarity_threshold or self.rag_engine.threshold
         configurar_rag(self.rag_engine, self.similarity_threshold)
 
@@ -406,6 +421,20 @@ class SaludConectaAgent:
 
     def responder_directo(self, user_input: str, sanitized_input: str, tools_used: List[str]) -> Dict[str, Any]:
         """Turnos sin plan de agenda: recupera del RAG y redacta con LLM o con el motor autónomo."""
+        # Solo información pública: sin paciente, sin PII en el mensaje y sin conversación previa que la condicione
+        publica = (self.cache is not None and not self.paciente_id and self.contexto is None
+                   and sanitized_input == user_input and not self.memory.chat_memory.messages)
+        vector = None
+        if self.cache is not None:
+            cacheado, vector = self.cache.buscar(sanitized_input, publica)
+            if cacheado is not None:
+                return copy.deepcopy(cacheado)
+        resultado = self._responder_directo_sin_cache(user_input, sanitized_input, tools_used)
+        if self.cache is not None and not resultado["estado"]["api_notice"]:
+            self.cache.guardar(sanitized_input, vector, copy.deepcopy(resultado), publica)
+        return resultado
+
+    def _responder_directo_sin_cache(self, user_input: str, sanitized_input: str, tools_used: List[str]) -> Dict[str, Any]:
         try:
             rag_data = self.rag_engine.retrieve_with_threshold(
                 query=sanitized_input,

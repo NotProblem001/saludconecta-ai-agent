@@ -8,7 +8,7 @@ import sqlite3
 from datetime import datetime
 
 from src import config
-from src.memory.long_term import MemoriaLargoPlazo, normalizar_rut
+from src.memory.long_term import memoria_largo_plazo, normalizar_rut
 from src.tools.base import herramienta
 from src.tools.schemas import (
     EntradaAtencion,
@@ -106,7 +106,7 @@ def reprogramar_cita(e: EntradaReprogramacion) -> SalidaEscritura:
 @herramienta("escritura", EntradaAtencion, SalidaAtencion)
 def registrar_atencion(e: EntradaAtencion) -> SalidaAtencion:
     """Registra en el HIS el resumen de la atención para futuras sesiones del paciente."""
-    atencion_id = MemoriaLargoPlazo().registrar_atencion(e.paciente_id, e.tipo, e.resumen, e.cita_id)
+    atencion_id = memoria_largo_plazo().registrar_atencion(e.paciente_id, e.tipo, e.resumen, e.cita_id)
     return SalidaAtencion(atencion_id=atencion_id, mensaje=f"Atención #{atencion_id} registrada.")
 
 
@@ -137,5 +137,5 @@ def generar_comprobante(e: EntradaComprobante) -> SalidaComprobante:
     archivo.write_text("\n".join(lineas), encoding="utf-8")
 
     if e.paciente_id and e.indicaciones:
-        MemoriaLargoPlazo().registrar_indicacion(e.paciente_id, e.cita_id, " ".join(e.indicaciones), str(archivo))
+        memoria_largo_plazo().registrar_indicacion(e.paciente_id, e.cita_id, " ".join(e.indicaciones), str(archivo))
     return SalidaComprobante(archivo=str(archivo), mensaje=f"Comprobante generado: {archivo.name}")

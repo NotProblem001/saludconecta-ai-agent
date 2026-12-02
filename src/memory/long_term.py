@@ -4,8 +4,10 @@ Persiste entre sesiones las preferencias, atenciones previas e indicaciones entr
 Se indexa por paciente_id simulado y no guarda transcripciones de la conversación.
 """
 
+import threading
+from collections import defaultdict
 from datetime import datetime
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Protocol
 
 from src.tools_agenda import get_db_connection
 
@@ -130,3 +132,69 @@ class MemoriaLargoPlazo:
         ).fetchall()
         conn.close()
         return [dict(f) for f in filas if normalizar_rut(f["paciente_rut"]) == objetivo]
+
+
+class AlmacenMemoria(Protocol):
+    """Operaciones de memoria del paciente que un almacén externo debe implementar para escalar a varias instancias."""
+
+    def guardar_preferencia(self, paciente_id: str, clave: str, valor: str) -> None: ...
+    def preferencias(self, paciente_id: str) -> Dict[str, str]: ...
+    def registrar_atencion(self, paciente_id: str, tipo: str, resumen: str, cita_id: Optional[int] = None) -> int: ...
+    def atenciones(self, paciente_id: str, limite: int = 5) -> List[Dict[str, Any]]: ...
+    def registrar_indicacion(self, paciente_id: str, cita_id: Optional[int], texto: str, archivo: Optional[str] = None) -> None: ...
+    def indicaciones(self, paciente_id: str, cita_id: Optional[int] = None, limite: int = 5) -> List[Dict[str, Any]]: ...
+
+
+class MemoriaEnProceso(MemoriaLargoPlazo):
+    """
+    Implementación alternativa de AlmacenMemoria en un diccionario compartido por el proceso.
+    Las lecturas del HIS (pacientes, citas) siguen en SQLite: solo cambia dónde vive la memoria del paciente.
+    shortcut: no sobrevive a un reinicio ni se comparte entre procesos; un Redis o Postgres implementaría esta misma interfaz.
+    """
+
+    _lock = threading.Lock()
+    _preferencias: Dict[str, Dict[str, str]] = defaultdict(dict)
+    _atenciones: List[Dict[str, Any]] = []
+    _indicaciones: List[Dict[str, Any]] = []
+
+    @classmethod
+    def vaciar(cls) -> None:
+        with cls._lock:
+            cls._preferencias.clear()
+            cls._atenciones.clear()
+            cls._indicaciones.clear()
+
+    def guardar_preferencia(self, paciente_id: str, clave: str, valor: str) -> None:
+        with self._lock:
+            self._preferencias[paciente_id][clave] = valor
+
+    def preferencias(self, paciente_id: str) -> Dict[str, str]:
+        with self._lock:
+            return dict(self._preferencias.get(paciente_id, {}))
+
+    def registrar_atencion(self, paciente_id: str, tipo: str, resumen: str, cita_id: Optional[int] = None) -> int:
+        with self._lock:
+            fila = {"id": len(self._atenciones) + 1, "paciente_id": paciente_id, "fecha": _ahora(), "tipo": tipo,
+                    "resumen": resumen, "cita_id": cita_id}
+            self._atenciones.append(fila)
+            return fila["id"]
+
+    def atenciones(self, paciente_id: str, limite: int = 5) -> List[Dict[str, Any]]:
+        with self._lock:
+            return [dict(f) for f in reversed(self._atenciones) if f["paciente_id"] == paciente_id][:limite]
+
+    def registrar_indicacion(self, paciente_id: str, cita_id: Optional[int], texto: str, archivo: Optional[str] = None) -> None:
+        with self._lock:
+            self._indicaciones.append({"id": len(self._indicaciones) + 1, "paciente_id": paciente_id, "cita_id": cita_id,
+                                       "texto": texto, "archivo": archivo, "fecha": _ahora()})
+
+    def indicaciones(self, paciente_id: str, cita_id: Optional[int] = None, limite: int = 5) -> List[Dict[str, Any]]:
+        with self._lock:
+            return [dict(f) for f in reversed(self._indicaciones)
+                    if f["paciente_id"] == paciente_id and (cita_id is None or f["cita_id"] == cita_id)][:limite]
+
+
+def memoria_largo_plazo() -> MemoriaLargoPlazo:
+    """Fábrica según MEMORIA_BACKEND: 'sqlite' (por defecto) o 'proceso'."""
+    from src import config
+    return MemoriaEnProceso() if config.MEMORIA_BACKEND == "proceso" else MemoriaLargoPlazo()
