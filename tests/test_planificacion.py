@@ -94,7 +94,7 @@ def test_invariante_reordena_validacion_posterior_a_la_escritura():
 
 def test_invariante_exige_datos_antes_de_cancelar():
     plan = asegurar_invariantes(plan_con("cancelar_cita_medica"), clasificacion("cancelar"), None)
-    assert nombres(plan) == ["solicitar_datos", "cancelar_cita_medica"]
+    assert nombres(plan) == ["solicitar_datos", "advertir_y_confirmar", "cancelar_cita_medica"]
 
 
 def test_invariante_elimina_pii_de_los_argumentos():

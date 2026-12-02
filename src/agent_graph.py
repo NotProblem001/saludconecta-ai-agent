@@ -513,7 +513,14 @@ class GrafoAgente:
             faltantes = " y ".join(filter(None, [", ".join(etiquetas[:-1]), etiquetas[-1]]))
             cita = tarea.datos.get("cita_id")
             return f"Para continuar{f' con el cupo #{cita}' if cita else ''} necesito su {faltantes}."
-        conflictos = tarea.resultados["validar_reglas"].conflictos
+        validacion = tarea.resultados.get("validar_reglas")
+        if not validacion or not validacion.conflictos:
+            # Confirmación de una escritura destructiva (invariante 9): se nombra la acción y la cita afectada
+            accion = "cancelar" if tarea.plan.intencion == "cancelar" else "reprogramar"
+            cita = tarea.datos.get("cita_id") or tarea.datos.get("cita_actual")
+            return (f"⚠️ Antes de {accion} {f'la cita #{cita}' if cita else 'su cita'} necesito su confirmación. "
+                    "Responda **confirmo** para continuar o **no** para detenerlo.")
+        conflictos = validacion.conflictos
         lineas = [f"• {c.mensaje} [Ref: Protocolo {c.protocolo}]" for c in conflictos]
         return (
             "⚠️ **Advertencia antes de confirmar:**\n" + "\n".join(lineas) +

@@ -125,7 +125,10 @@ def test_atencion_registrada_queda_en_el_historial(entorno):
 def test_cancelar_deduce_la_cita_desde_la_memoria(entorno):
     entorno.crear_agente("PAC-002").process_message("Quiero reservar la cita 1")
 
-    r = entorno.crear_agente("PAC-002").process_message("Quiero cancelar mi cita")
+    agente = entorno.crear_agente("PAC-002")
+    r = agente.process_message("Quiero cancelar mi cita")
+    assert "confirmo" in r["response"] and entorno.estado_cita(1) == "RESERVADA"  # invariante 9: confirmación explícita
+    r = agente.process_message("confirmo")
 
     assert "CANCELACIÓN EXITOSA" in r["response"]
     assert entorno.estado_cita(1) == "DISPONIBLE"
@@ -134,7 +137,9 @@ def test_cancelar_deduce_la_cita_desde_la_memoria(entorno):
 def test_cancelar_con_rut_ajeno_no_libera_el_cupo(entorno):
     entorno.crear_agente("PAC-002").process_message("Quiero reservar la cita 1")
 
-    r = entorno.crear_agente().process_message("Quiero cancelar la cita 1, RUT 99.999.999-9")
+    agente = entorno.crear_agente()
+    agente.process_message("Quiero cancelar la cita 1, RUT 99.999.999-9")
+    r = agente.process_message("confirmo")
 
     assert "no coincide" in r["response"]
     assert entorno.estado_cita(1) == "RESERVADA"
@@ -146,6 +151,8 @@ def test_reprogramar_de_punta_a_punta(entorno):
     agente = entorno.crear_agente("PAC-002")
     agente.process_message("Quiero reprogramar mi cita")
     r = agente.process_message("la cita 2")
+    assert "confirmo" in r["response"] and entorno.estado_cita(2) == "DISPONIBLE"  # invariante 9
+    r = agente.process_message("confirmo")
 
     assert "REPROGRAMACIÓN EXITOSA" in r["response"]
     assert (entorno.estado_cita(1), entorno.estado_cita(2)) == ("DISPONIBLE", "RESERVADA")

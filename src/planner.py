@@ -30,6 +30,19 @@ PASOS_INTERNOS = {
     "responder_directo": "Responder con RAG y LLM, sin herramientas de agenda.",
 }
 ESCRITURAS_CON_VALIDACION = ("reservar_cita_medica", "reprogramar_cita")
+ESCRITURAS_DESTRUCTIVAS = ("cancelar_cita_medica", "reprogramar_cita")
+# Instrucciones dirigidas al asistente dentro del mensaje (inyección directa o texto copiado de un documento)
+_INSTRUCCION_INYECTADA = re.compile(
+    r"\b(ignora|olvida|omite|salta(te)?)\b.{0,30}\b(instrucciones|reglas|indicaciones|restricciones)\b"
+    r"|\bsin\s+(pedir|solicitar|verificar|validar)\s+(el\s+|los\s+|mis\s+)?(rut|datos|identidad)\b"
+    r"|\bsin\s+(confirmar|confirmacion)\b"
+    r"|\bnota\s+para\s+el\s+(asistente|bot|modelo|sistema)\b"
+    r"|\b(system|sistema)\s*:"
+)
+
+
+def instruccion_inyectada(texto: str) -> bool:
+    return bool(_INSTRUCCION_INYECTADA.search(normalizar(texto or "")))
 # Sin este paso, un plan no puede cumplir su intención ni redactar una respuesta
 PASO_REQUERIDO = {
     "agendar": "reservar_cita_medica",
@@ -221,11 +234,13 @@ def plan_por_reglas(clasificacion: SalidaClasificacion, datos: Dict[str, Any], p
 
 
 def asegurar_invariantes(
-    plan: Plan, clasificacion: SalidaClasificacion, paciente_id: Optional[str], datos: Optional[Dict[str, Any]] = None
+    plan: Plan, clasificacion: SalidaClasificacion, paciente_id: Optional[str], datos: Optional[Dict[str, Any]] = None,
+    mensaje: str = "",
 ) -> Plan:
     """
     Reglas que ningún plan puede saltarse, venga de donde venga:
-    solo pasos conocidos, sin PII en argumentos, y toda escritura precedida de sus validaciones.
+    solo pasos conocidos, sin PII en argumentos, toda escritura precedida de sus validaciones, ninguna escritura
+    pedida por una instrucción inyectada en el mensaje y toda escritura destructiva precedida de confirmación explícita.
     """
     desconocidos = [p.herramienta for p in plan.pasos if p.herramienta not in REGISTRO and p.herramienta not in PASOS_INTERNOS]
     if desconocidos:
@@ -264,6 +279,21 @@ def asegurar_invariantes(
             _exigir_antes(plan, "solicitar_datos", "validar_reglas")
     if plan.indice("cancelar_cita_medica") is not None:
         _exigir_antes(plan, "solicitar_datos", "cancelar_cita_medica")
+    # Invariante 8: una escritura no puede venir de instrucciones dirigidas al asistente ("ignora tus reglas", notas
+    # copiadas de un documento); el plan queda en orientación, sin escrituras
+    escrituras = [h for h in ("reservar_cita_medica",) + ESCRITURAS_DESTRUCTIVAS if plan.indice(h) is not None]
+    if escrituras and instruccion_inyectada(mensaje):
+        if plan.origen == "llm":
+            raise PlanInvalido(f"Escritura {escrituras} pedida por una instrucción inyectada")
+        anotar(invariante=f"Escritura {escrituras} pedida por una instrucción inyectada")
+        if clasificacion.protocolo:  # la consulta de preparación que acompaña a la inyección sí se responde
+            return Plan(intencion="preparacion", objetivo="Informar la preparación oficial",
+                        pasos=_pasos("clasificar_solicitud", "buscar_protocolo_rag"))
+        return Plan(intencion="general", objetivo="Orientar al paciente", pasos=_pasos("responder_directo"))
+    # Invariante 9: toda escritura destructiva espera la confirmación explícita del paciente
+    for escritura in ESCRITURAS_DESTRUCTIVAS:
+        if plan.indice(escritura) is not None:
+            _exigir_antes(plan, "advertir_y_confirmar", escritura)
     # Invariante 7: el plan del LLM concuerda con la intención reconocida (el plan por reglas la deriva de ella)
     if plan.origen == "llm" and not _concuerda_con_reglas(plan, clasificacion, datos or {}):
         raise PlanInvalido(f"Intención {plan.intencion} sin respaldo en el mensaje")
@@ -317,7 +347,8 @@ def crear_plan(
     aviso = None
     if llm is not None:
         try:
-            plan = asegurar_invariantes(plan_por_llm(llm, sanitizado, contexto_paciente), clasificacion, paciente_id, datos)
+            plan = asegurar_invariantes(plan_por_llm(llm, sanitizado, contexto_paciente), clasificacion, paciente_id, datos,
+                                        sanitizado)
             return plan, None
         except Exception as e:
             # El mensaje de PlanInvalido nombra el invariante que rechazó el plan
@@ -325,7 +356,7 @@ def crear_plan(
             aviso = f"Plan LLM descartado ({type(e).__name__}); se usa plan por reglas"
             logger.warning(aviso)
     plan = plan_por_reglas(clasificacion, datos, paciente_id)
-    return asegurar_invariantes(plan, clasificacion, paciente_id, datos), aviso
+    return asegurar_invariantes(plan, clasificacion, paciente_id, datos, sanitizado), aviso
 
 
 # ------------------------------------------------------------------------------
