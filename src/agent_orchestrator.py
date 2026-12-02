@@ -50,6 +50,10 @@ from src import config
 from src.cache_semantica import CacheSemantica
 from src.observabilidad.llm import LLMObservado
 
+AVISO_LLM_LENTO = ("⚠️ El asistente tardó más de lo esperado. Esta respuesta se generó con la información "
+                   "institucional disponible; si necesita más detalle, intente nuevamente en unos minutos o llame a la "
+                   "Mesa Central al 600 000 1234.")
+
 
 _cache: Optional[CacheSemantica] = None
 
@@ -514,6 +518,7 @@ class SaludConectaAgent:
         Las claves de retorno de EP1 se conservan; EP2 agrega `plan` y `traza`.
         """
         token = session_id_actual.set(pseudonimizar(self.traza.session_id))
+        timeouts_antes = getattr(self.llm, "timeouts", 0)
         try:
             with span("turno", "AGENT", paciente=pseudonimizar(self.paciente_id) if self.paciente_id else None) as raiz:
                 s = self.grafo.invocar(user_input)
@@ -525,6 +530,11 @@ class SaludConectaAgent:
                 )
                 if plan and plan.estado in ("degradado", "abstencion"):
                     raiz.estado = plan.estado
+                if getattr(self.llm, "timeouts", 0) > timeouts_antes:
+                    # El paciente ve un aviso claro en vez del detalle técnico; la traza queda degradada
+                    raiz.estado = "degradado"
+                    raiz.atributos["llm_degradado"] = "timeout"
+                    s = {**s, "respuesta": f"{AVISO_LLM_LENTO}\n\n{s['respuesta']}", "api_notice": AVISO_LLM_LENTO}
         finally:
             session_id_actual.reset(token)
         chequeo = s.get("emergencia")

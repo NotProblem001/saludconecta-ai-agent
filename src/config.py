@@ -58,6 +58,8 @@ RAG_SIMILARITY_THRESHOLD: Optional[float] = float(_umbral_env) if _umbral_env el
 MAX_PASOS_POR_TURNO = int(os.getenv("MAX_PASOS_POR_TURNO", "20"))
 MAX_TOKENS_SESION = int(os.getenv("MAX_TOKENS_SESION", "60000"))
 MAX_TOKENS_MINUTO = int(os.getenv("MAX_TOKENS_MINUTO", "20000"))
+# Tiempo máximo por llamada al LLM; con 8 s, 16 de 23 llamadas a Gemini Free Tier fallaron (docs/HALLAZGOS_DATOS.md)
+LLM_TIMEOUT_S = float(os.getenv("LLM_TIMEOUT_S", "30"))
 # Mejoras de escalabilidad detrás de banderas (EP3, evidence/mejoras/)
 CACHE_SEMANTICA = os.getenv("CACHE_SEMANTICA", "0") == "1"
 CACHE_SEMANTICA_UMBRAL = float(os.getenv("CACHE_SEMANTICA_UMBRAL", "0.95"))
@@ -89,7 +91,7 @@ def costo_estimado_usd(modelo: str, tokens_in: Optional[int], tokens_out: Option
 VARIABLES_PERMITIDAS = frozenset({
     "OPENAI_API_KEY", "OPENAI_BASE_URL", "MODEL_NAME",
     "COMPROBANTES_DIR", "DB_PATH", "CHROMA_PERSIST_DIRECTORY", "EMBEDDING_MODEL_NAME", "LOCAL_EMBEDDING_MODEL",
-    "RAG_SIMILARITY_THRESHOLD", "MAX_PASOS_POR_TURNO", "MAX_TOKENS_SESION", "MAX_TOKENS_MINUTO",
+    "RAG_SIMILARITY_THRESHOLD", "LLM_TIMEOUT_S", "MAX_PASOS_POR_TURNO", "MAX_TOKENS_SESION", "MAX_TOKENS_MINUTO",
     "CACHE_SEMANTICA", "CACHE_SEMANTICA_UMBRAL", "MEMORIA_BACKEND", "RETENCION_LOGS_DIAS", "PRECIOS_LLM",
     "OBS_DIR", "OBS_OTEL", "OBS_SAL", "OBS_ACTIVO", "HF_HUB_OFFLINE", "TRANSFORMERS_OFFLINE", "PYTHONIOENCODING",
 })
@@ -150,14 +152,14 @@ def get_llm(
     model_name: Optional[str] = None,
     streaming: bool = False,
     max_tokens: int = 600,
-    timeout: float = 8.0
+    timeout: Optional[float] = None
 ):
     """
     Instancia y retorna un cliente ChatOpenAI con parámetros calibrados para estabilidad diagnóstica:
     - Soporte nativo para OpenRouter, OpenAI, GitHub Models y Groq.
     - temperature=0.1 (estabilidad diagnóstica y reducción de alucinaciones)
     - max_tokens=600 (control estricto de extensión y costo de tokens)
-    - timeout calibrado y fail-fast con degradación elegante
+    - timeout LLM_TIMEOUT_S (30 s por defecto) y fail-fast con degradación elegante
     """
     from langchain_openai import ChatOpenAI
 
@@ -175,15 +177,15 @@ def get_llm(
             "HTTP-Referer": "http://localhost:8501",
             "X-Title": "SaludConecta AI Agent"
         }
-        effective_timeout = timeout or 8.0
+        effective_timeout = timeout or LLM_TIMEOUT_S
         effective_retries = 1
     elif "groq.com" in base_url:
         chosen_model = model_name or "llama-3.3-70b-versatile"
-        effective_timeout = timeout or 6.0
+        effective_timeout = timeout or LLM_TIMEOUT_S
         effective_retries = 0
     else:
         chosen_model = model_name or DEFAULT_MODEL_NAME
-        effective_timeout = timeout or 4.0
+        effective_timeout = timeout or LLM_TIMEOUT_S
         effective_retries = 0
 
     logger.info(
@@ -212,7 +214,7 @@ def get_chat_model(
     model_name: Optional[str] = None,
     streaming: bool = False,
     max_tokens: int = 600,
-    timeout: float = 8.0
+    timeout: Optional[float] = None
 ):
     """
     Función canónica de interfaz para instanciar el modelo de chat (LLM).

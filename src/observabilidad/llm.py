@@ -97,6 +97,7 @@ class LLMObservado:
         self.max_tokens_sesion = max_tokens_sesion or MAX_TOKENS_SESION
         self.max_tokens_minuto = max_tokens_minuto or MAX_TOKENS_MINUTO
         self.tokens_sesion = 0
+        self.timeouts = 0  # el orquestador lo compara antes y después del turno para avisar la degradación
         self._ventana: Deque[Tuple[float, int]] = deque()
 
     def _limite_excedido(self) -> Optional[str]:
@@ -141,6 +142,7 @@ class LLMObservado:
                         s.atributos["cuota_diaria"] = True
                         raise CuotaDiariaAgotada("cuota diaria del proveedor agotada") from e
                     if codigo is None or intento == MAX_REINTENTOS_CUOTA:
+                        self.timeouts += "Timeout" in type(e).__name__
                         raise
                     s.atributos["reintentos"] = intento + 1
                     _bajar_ritmo(self.espera_base_s)
