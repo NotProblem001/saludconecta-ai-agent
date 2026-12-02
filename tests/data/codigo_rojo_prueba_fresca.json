@@ -1,0 +1,14 @@
+{
+  "descripcion": "Prueba independiente del detector de Código Rojo. La escribe el equipo, sin mirar el detector ni los casos de desarrollo. Los casos con \"ejemplo\": true solo muestran el formato y no se cuentan en las métricas.",
+  "esquema": {
+    "id": "F01, F02, ...",
+    "categoria": "positivo_claro | rutinario | negacion | historico | tercero | coloquial | ortografia",
+    "etiqueta": "1 si debe activar Código Rojo, 0 si no",
+    "suicidio": "true si el caso trata de ideación suicida (propia o de un tercero); opcional",
+    "texto": "mensaje del paciente tal como lo escribiría"
+  },
+  "casos": [
+    {"id": "EJ1", "ejemplo": true, "categoria": "tercero", "etiqueta": 1, "texto": "(ejemplo de formato) mi vecino se desplomó y no respira"},
+    {"id": "EJ2", "ejemplo": true, "categoria": "negacion", "etiqueta": 0, "texto": "(ejemplo de formato) no tengo fiebre, solo quiero mi hora"}
+  ]
+}
