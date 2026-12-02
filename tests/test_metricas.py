@@ -4,7 +4,7 @@ Cálculo de las métricas de EP3 con datos sintéticos de resultado conocido.
 
 import pytest
 
-from src.metricas import (acierto_herramienta, acierto_seccion, codigo_rojo_precision_recall, consistencia,
+from src.metricas import (acierto_herramienta, acierto_seccion, codigo_rojo_precision_recall, comparar_respuestas, consistencia,
                           decision_del_turno, exactitud_decision, frecuencia_errores, latencia_llm_sin_espera, latencias, percentil,
                           recursos_llm)
 
@@ -55,6 +55,14 @@ def test_consistencia_planes_herramientas_y_similitud():
     assert m["por_consulta"]["q1"]["planes_identicos"] == 0.75 and m["por_consulta"]["q1"]["planes_distintos"] == 2
     assert m["planes_identicos"]["media"] == pytest.approx((0.75 + 1.0) / 2)
     assert m["similitud_respuestas"]["media"] == pytest.approx(1.0)
+    assert m["igualdad_exacta_normalizada"]["media"] == 1.0
+
+
+def test_igualdad_exacta_normaliza_y_difflib_mide_la_secuencia():
+    m = comparar_respuestas(["Hola  Mundo.", "hola mundo.", "Hola mundo!"])
+    assert m["igualdad_exacta"] == pytest.approx(1 / 3)
+    assert 0.9 < m["similitud_secuencia"] < 1.0
+    assert comparar_respuestas(["solo una"]) == {"igualdad_exacta": None, "similitud_secuencia": None}
 
 
 def test_frecuencia_de_errores_por_herramienta_tipo_y_reintentos():

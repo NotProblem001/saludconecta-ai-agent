@@ -271,6 +271,8 @@ def main() -> int:
         "llm": modelo, "fecha": fecha, "commit": commit,
         "embeddings": "léxico de respaldo" if args.embeddings == "lexico" else config.LOCAL_EMBEDDING_MODEL,
         "repeticiones": args.repeticiones, "consultas": len(casos), "turnos": turnos, "duracion_s": round(duracion_s, 1),
+        # La caché semántica reutiliza respuestas: activa, la consistencia entre repeticiones no es válida
+        "cache_semantica_activa": config.CACHE_SEMANTICA,
         "llamadas_proveedor_real": llm_real.llamadas if llm_real else 0,
         "no_medido_cuota": no_medidos,
         **({} if es_mock else {
@@ -299,6 +301,9 @@ def main() -> int:
             "modelo_embeddings_disco_mb": 471 if config.LOCAL_EMBEDDING_MODEL == "intfloat/multilingual-e5-small" else None,
         },
         "formato_salida_llm": formatos,
+        # Respuestas crudas de cada repetición (enmascaradas abajo): permiten recalcular la consistencia offline
+        **({"respuestas_por_repeticion": {cid: [f["obtenido"]["respuesta"] for f in fs] for cid, fs in repeticiones.items()}}
+           if args.repeticiones > 1 else {}),
         "filas": filas,
     }
     resultado = enmascarar(resultado)

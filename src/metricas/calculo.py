@@ -6,8 +6,10 @@ Cada fila de resultado tiene: id, categoria, esperado{decision, herramienta, sec
 herramientas, seccion_top, plan_firma, respuesta}, y los spans de su turno.
 """
 
+import difflib
 import math
 import statistics
+import unicodedata
 from collections import Counter, defaultdict
 from typing import Any, Callable, Dict, Iterable, List, Optional, Sequence
 
@@ -91,12 +93,30 @@ def _coseno(a: Sequence[float], b: Sequence[float]) -> float:
     return sum(x * y for x, y in zip(a, b)) / (na * nb) if na and nb else 0.0
 
 
+def _normalizar_texto(texto: str) -> str:
+    """Minúsculas, sin tildes y con los espacios colapsados."""
+    sin_tildes = "".join(c for c in unicodedata.normalize("NFD", texto.lower()) if unicodedata.category(c) != "Mn")
+    return " ".join(sin_tildes.split())
+
+
+def comparar_respuestas(respuestas: Sequence[str]) -> Dict[str, Optional[float]]:
+    """Sobre todos los pares: fracción idéntica tras normalizar y ratio medio de difflib (similitud de secuencia)."""
+    normal = [_normalizar_texto(r or "") for r in respuestas]
+    pares = [(normal[i], normal[j]) for i in range(len(normal)) for j in range(i + 1, len(normal))]
+    if not pares:
+        return {"igualdad_exacta": None, "similitud_secuencia": None}
+    return {"igualdad_exacta": sum(a == b for a, b in pares) / len(pares),
+            "similitud_secuencia": statistics.mean(difflib.SequenceMatcher(None, a, b).ratio() for a, b in pares)}
+
+
 def consistencia(repeticiones: Dict[str, List[Fila]], embed: Optional[Callable[[List[str]], List[List[float]]]] = None):
     """
-    Por consulta repetida N veces: % de planes idénticos, % de herramientas idénticas (fracción de la moda) y
-    similitud coseno media entre todos los pares de respuestas. Se reporta media ± desviación entre consultas.
+    Por consulta repetida N veces: % de planes idénticos, % de herramientas idénticas (fracción de la moda),
+    similitud coseno media entre todos los pares de respuestas, fracción de pares idénticos tras normalizar y ratio de
+    difflib. Se reporta media ± desviación entre consultas.
     """
     planes, herramientas, similitudes, detalle = [], [], [], {}
+    exactas, secuencias = [], []
     for cid, filas in repeticiones.items():
         if len(filas) < 2:
             continue
@@ -108,13 +128,17 @@ def consistencia(repeticiones: Dict[str, List[Fila]], embed: Optional[Callable[[
             pares = [_coseno(vectores[i], vectores[j]) for i in range(len(vectores)) for j in range(i + 1, len(vectores))]
             s = statistics.mean(pares)
             similitudes.append(s)
+        texto = comparar_respuestas([f["obtenido"]["respuesta"] for f in filas])
+        exactas.append(texto["igualdad_exacta"])
+        secuencias.append(texto["similitud_secuencia"])
         planes.append(p)
         herramientas.append(h)
-        detalle[cid] = {"planes_identicos": p, "herramientas_identicas": h, "similitud_media": s,
+        detalle[cid] = {"planes_identicos": p, "herramientas_identicas": h, "similitud_media": s, **texto,
                         "planes_distintos": len({tuple(f["obtenido"].get("plan_firma") or ()) for f in filas}),
                         "n": len(filas)}
     return {"planes_identicos": _media_desv(planes), "herramientas_identicas": _media_desv(herramientas),
-            "similitud_respuestas": _media_desv(similitudes), "por_consulta": detalle}
+            "similitud_respuestas": _media_desv(similitudes), "igualdad_exacta_normalizada": _media_desv(exactas),
+            "similitud_secuencia_difflib": _media_desv(secuencias), "por_consulta": detalle}
 
 
 # ------------------------------------------------------------------ errores
