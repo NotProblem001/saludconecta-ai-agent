@@ -75,6 +75,7 @@ python scripts/init_data.py --reset
 | `RAG_SIMILARITY_THRESHOLD` | Sin definir: 0.89 con el modelo semántico, 0.75 con los léxicos | Fuerza un umbral único para cualquier familia de embeddings |
 | `OPENROUTER_API_KEY`, `OPENAI_API_KEY`, `GITHUB_TOKEN`, `GROQ_API_KEY` | Vacías | Credencial del LLM. El sistema las evalúa en ese orden; con todas vacías opera por reglas. Los scripts de medición solo aceptan `OPENAI_API_KEY` (`config.llm_real_autorizado`); la lista de variables permitidas está en `src/config.py` (`VARIABLES_PERMITIDAS`) |
 | `OPENAI_BASE_URL`, `MODEL_NAME` | `https://api.openai.com/v1`, `gpt-4o-mini` | Endpoint y modelo compatibles con la API de OpenAI (por ejemplo, Gemini en `https://generativelanguage.googleapis.com/v1beta/openai/`) |
+| `LLM_TIMEOUT_S` | `30` | Segundos máximos por llamada al LLM. Si se exceden, el paciente ve un aviso de demora, responde el motor local y la traza del turno queda `degradado` |
 | `OBS_DIR` | `logs/trazas` | Carpeta de las trazas JSONL diarias |
 | `OBS_ACTIVO` | `1` | `0` apaga la instrumentación (spans) |
 | `OBS_SAL` | valor de desarrollo | Sal del hash que pseudonimiza el `session_id`; defina una propia fuera del entorno académico |
@@ -123,6 +124,14 @@ Si el modelo semántico no se puede cargar (dependencia sin instalar o sin red e
 | Regenerar `docs/HALLAZGOS_DATOS.md` | `python scripts/generar_hallazgos.py` |
 | Purgar trazas vencidas | `python scripts/purgar_logs.py [--simular]` |
 | Buscar PII o claves en archivos | `python scripts/barrido_pii.py evidence logs` |
+
+### Modo demo seguro
+
+Para presentar sin depender de la API (caída, lenta o con la cuota diaria agotada):
+
+1. **App sin LLM.** En `.env`, comente la línea `OPENAI_API_KEY=` (y cualquier otra credencial de LLM que tenga definida) y reinicie `streamlit run app.py`. El agente planifica por reglas y redacta con el motor local; Código Rojo, RAG, agenda y memoria funcionan igual y no se hace ninguna llamada externa. Para volver al LLM, descomente la línea y reinicie.
+2. **Dashboard con datos reales guardados.** En la página **observabilidad**, pulse **Cargar datos reales**: muestra las corridas con Gemini de `evidence/metricas/real_*` sin llamar a la API. **Cargar datos de demostración (mock)** muestra las corridas con el LLM simulado; las dos fuentes no se mezclan.
+3. **Antes de la presentación:** `python scripts/preparar_demo.py` deja el modelo de embeddings en caché y verifica que carga sin internet.
 
 ### Regenerar `evidence/`
 

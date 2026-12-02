@@ -107,6 +107,9 @@ def main() -> None:
     cache_real = json.loads((mejoras / "real_cache_semantica.json").read_text(encoding="utf-8")) \
         if (mejoras / "real_cache_semantica.json").exists() else None
     cache_mock = json.loads((mejoras / "mock_cache_semantica.json").read_text(encoding="utf-8"))
+    off = cargar("real_analisis_offline.json")
+    aislado = cargar("retriever_aislado.json")
+    verif = cargar("real_verificacion_timeout.json")
     out = [
         "# Hallazgos medidos",
         "",
@@ -146,6 +149,19 @@ def main() -> None:
             *[f"| {t} | {v['n']} | {v['p50']:.1f} | {v['p95']:.1f} | {v['p99']:.1f} |"
               for t, v in real["latencia_ms"].items() if isinstance(v, dict)], "",
             f"TTFT: {real['ttft']}. Fuente: `real_bateria.json` → `latencia_ms`.", ""]
+    lat = off["latencia_llm"]
+    fmt = lambda v: f"{v['n']} | {v['p50']:.1f} | {v['p95']:.1f} | {v['p99']:.1f}"
+    solo = lat["solo_modelo"]
+    out += ["Span LLM con y sin la espera por backoff (casos con falla inyectada excluidos):", "",
+            "| Medida | n | p50 (ms) | p95 (ms) | p99 (ms) |", "|---|---:|---:|---:|---:|",
+            f"| Span LLM, incluye backoff | {fmt(lat['span_llm_incluye_espera'])} |",
+            f"| Span LLM sin reintentos y sin error | {fmt(lat['sin_reintentos'])} |",
+            f"| Solo el modelo (span − esperas) | " + (f"{solo} | | | |" if isinstance(solo, str) else f"{fmt(solo)} |"), "",
+            f"Turnos con al menos un 429: {lat['turnos_con_429']['turnos']} de {lat['turnos_con_429']['total']} "
+            f"({lat['turnos_con_429']['valor']:.1%}); spans con reintento: {lat['spans_con_reintento']}. Espera total por backoff: "
+            f"{lat['espera_backoff_total_ms']}; cota inferior por fórmula: {lat['espera_backoff_cota_inferior_ms'] / 1000:.0f} s. "
+            "Desde el commit que agrega `intentos`, cada span LLM guarda `intento_n`, `espera_backoff_ms` y `espera_ritmo_ms` por intento.", "",
+            "Reproducir: `python scripts/analizar_corridas_reales.py` → `evidence/metricas/real_analisis_offline.json`.", ""]
 
     # 3. anomalías por regla (LLM real)
     retr = [s for s in spans if s["tipo"] == "RETRIEVER" and s["atributos"].get("puntaje_top") is not None]
@@ -171,8 +187,12 @@ def main() -> None:
             f"| Puntaje top-1 a ≤ 0,02 del umbral | {len(cerca)} de {len(retr)} consultas al RAG | {ej(cerca)} |",
             f"| Consultas con planes distintos entre repeticiones | {len(incons) if real_cons else 'NO MEDIDO'} | {', '.join(incons[:8]) or '—'} |",
             f"| Fugas de PII en evidence/ y en las trazas guardadas | {len(fugas)} | — |", "",
-            "Con el timeout de la app (8 s), en la primera corrida de los chequeos adversos 16 de 23 llamadas a Gemini "
-            "terminaron en `OpenAITimeoutError` (corrida detenida y no guardada; los scripts de medición usan 20 s).", "",
+            "Con el timeout anterior de la app (8 s fijo), en la primera corrida de los chequeos adversos 16 de 23 llamadas a Gemini "
+            "terminaron en `OpenAITimeoutError` (corrida detenida y no guardada; los scripts de medición usan 20 s). La app ahora "
+            f"usa `LLM_TIMEOUT_S` (30 s por defecto). Verificación real con 30 s: {verif['resultado']}, latencias "
+            f"{', '.join(str(f['latencia_ms']) for f in verif['filas'] if f['estado'] == 'ok')} ms, {verif['intentos_http']} intentos HTTP; "
+            f"{sum(f['estado'] != 'ok' for f in verif['filas'])} consultas quedaron sin medir por la cuota diaria "
+            "(`evidence/metricas/real_verificacion_timeout.json`).", "",
             "Cuota del Free Tier: el 2026-12-02, con unos 490 intentos HTTP en el día, el proveedor devolvió 429 con "
             "`quotaId` `GenerateRequestsPerDayPerProjectPerModel-FreeTier`; antes, los 429 fueron por minuto "
             "(`...PerMinute...`). La carga 1/5/20 con LLM real quedó sin medir por esa cuota.", "",
@@ -200,13 +220,25 @@ def main() -> None:
 
     # 5. consistencia
     out += ["## 5. Consistencia entre repeticiones (LLM real)", ""]
+    oc = off["consistencia"]
+    esc = oc["escala_e5"]
+    rango = lambda r: f"mín {r['min']} / mediana {r['mediana']} / máx {r['max']}"
     if real_cons:
         c = real_cons["consistencia"]
         out += [f"{real_cons['repeticiones']} repeticiones × {real_cons['consultas']} consultas; {real_cons['nota_consistencia']}; "
                 f"semilla {real_cons['semilla']}.", "",
                 "| Medida | Media | Desviación | n |", "|---|---:|---:|---:|",
                 *[f"| {k} | {c[k]['media']:.3f} | {c[k]['desv']:.3f} | {c[k]['n']} |"
-                  for k in ("planes_identicos", "herramientas_identicas", "similitud_respuestas")], "",
+                  for k in ("planes_identicos", "herramientas_identicas", "similitud_respuestas")],
+                f"| igualdad_exacta_normalizada | {oc['igualdad_exacta_normalizada']} | | |",
+                f"| similitud_secuencia_difflib | {oc['similitud_secuencia_difflib']} | | |", "",
+                f"Caché semántica durante el bloque: {'activa' if oc['cache_semantica_activa'] else 'apagada'}, consistencia "
+                f"{oc['validez']} ({'; '.join(oc['verificacion_cache'])}).", "",
+                "Escala de e5: similitud media entre repeticiones de una misma consulta " + rango(esc["similitud_media_entre_repeticiones_por_consulta"])
+                + f"; entre respuestas de consultas distintas ({esc['pares_distintos']} pares), e5 " + rango(esc["e5_entre_respuestas_de_consultas_distintas"])
+                + " y difflib " + rango(esc["difflib_entre_respuestas_de_consultas_distintas"])
+                + ". Con e5, hasta las respuestas a consultas distintas puntúan desde "
+                + str(esc["e5_entre_respuestas_de_consultas_distintas"]["min"]) + ".", "",
                 f"Intentos HTTP: {real_cons['proveedor']['intentos_http']} (429: {real_cons['proveedor']['errores_429']}); "
                 f"repeticiones no medidas: {real_cons['no_medido_cuota']} por presupuesto y {real_cons['no_medido_cuota_diaria']} "
                 "por cuota diaria.", "",
@@ -241,9 +273,53 @@ def main() -> None:
             f"{pct(mock['precision']['acierto_herramienta']['valor'])}. Sección RAG correcta: real "
             f"{pct(real['precision']['acierto_seccion_rag']['valor'])}, mock {pct(mock['precision']['acierto_seccion_rag']['valor'])}. "
             f"Código Rojo con LLM real: {cr['VP']} VP, {cr['FN']} FN, {cr['FP']} FP.", ""]
+    cl = off["clasificacion_errores"]
+    ex = cl["exactitud"]
+    pr = lambda v: f"{v['aciertos']}/{v['total']} ({v['valor']:.1%})"
+    out += ["Causa de cada decisión incorrecta con LLM real (offline, sin llamadas). Criterio: " + cl["criterio"], "",
+            "| Causa | Casos | IDs |", "|---|---:|---|",
+            *[f"| {c} | {sum(d['causa'] == c for d in cl['detalle'])} | {', '.join(d['id'] for d in cl['detalle'] if d['causa'] == c) or '—'} |"
+              for c in ("degradacion_timeout", "degradacion_429_503", "fallo_retriever", "decision_equivocada")], "",
+            "| Exactitud de decisión (LLM real) | Valor | Excluidos |", "|---|---:|---|",
+            f"| Total | {pr(ex['total'])} | — |",
+            f"| Sin turnos degradados por infraestructura | {pr(ex['sin_turnos_degradados_por_infraestructura'])} | "
+            f"{', '.join(ex['sin_turnos_degradados_por_infraestructura']['excluidos']) or '—'} |",
+            f"| Solo casos sin ningún reintento del LLM | {pr(ex['solo_casos_sin_ningun_reintento'])} | "
+            f"{', '.join(ex['solo_casos_sin_ningun_reintento']['excluidos']) or '—'} |", "",
+            "Filas que el mock acierta y el LLM real no, con el mismo puntaje del retriever: "
+            + ", ".join(f"{d['id']} (puntaje {d['puntaje_real']}, plan real {d['plan_real']}, plan mock {d['plan_mock']}"
+                        + (", respuesta fija del mock" if d["respuesta_mock_es_texto_fijo"] else "") + ")"
+                        for d in off["rag_descompuesto"]["diferencias_real_vs_mock"]) + ".", "",
+            "Reproducir: `python scripts/analizar_corridas_reales.py`.", ""]
 
     # 8. RAG
-    out += ["## 8. RAG: puntajes vs umbral y decisión por modo de embeddings", "",
+    rd = off["rag_descompuesto"]
+    out += ["## 8. RAG: retriever aislado y decisión del agente", "",
+            "### 8.1 Retriever aislado (sin LLM ni planificador, 64 consultas)", "",
+            "Decisión del retriever: responder si el top-1 supera el umbral (y es la sección esperada), abstenerse si no. "
+            "Se evalúan las consultas cuya decisión esperada depende del RAG; el resto no aplica.", "",
+            "| Embeddings | Umbral (origen) | Aplican / no aplican | Exactitud | Responde bien | Abstiene bien | FP | FN | Top-1 mín / mediana / máx (64) | Cerca del umbral (64) |",
+            "|---|---|---:|---:|---:|---:|---:|---:|---|---:|",
+            *[f"| {m['embeddings']} | {m['umbral']} ({m['origen_umbral']}) | {m['aplican']} / {m['no_aplican']} | {m['exactitud']:.1%} | "
+              f"{m['responde_bien']}/{m['n_responder']} | {m['abstiene_bien']}/{m['n_abstenerse']} | {m['fp']} | {m['fn']} | "
+              f"{m['puntaje_top1_64']['min']} / {m['puntaje_top1_64']['mediana']} / {m['puntaje_top1_64']['max']} | {m['cerca_del_umbral_002']} |"
+              for m in aislado["modos"]],
+            *[f"| {k} | {v} | | | | | | | | |" for k, v in aislado["no_medidos"].items()], "",
+            "Reproducir: `python scripts/retriever_aislado.py` → `evidence/metricas/retriever_aislado.json`.", "",
+            "### 8.2 «Acierto RAG» de la batería separado en retriever y decisión del agente", "",
+            "Filas de la batería que consultaron el RAG con decisión esperada responder o abstenerse. El puntaje del retriever "
+            "es el mismo con LLM real y mock (busca con el texto del paciente); lo que cambia es la decisión del agente.", "",
+            "| Corrida | Filas | Retriever correcto | Decisión del agente correcta | Retriever ok, decisión ok | Retriever ok, decisión ko | Retriever ko, decisión ok | Retriever ko, decisión ko | Origen del plan |",
+            "|---|---:|---:|---:|---:|---:|---:|---:|---|",
+            *[f"| {d['llm']} ({d.get('embeddings', 'e5-small')}) | {d['filas']} | {d['retriever_correcto']} | {d['decision_del_agente_correcta']} | "
+              f"{d['cruce']['retriever_ok_y_decision_ok']} | {d['cruce']['retriever_ok_y_decision_ko']} | "
+              f"{d['cruce']['retriever_ko_y_decision_ok']} | {d['cruce']['retriever_ko_y_decision_ko']} | "
+              + ", ".join(f"{k} {v}" for k, v in d["plan_origen"].items()) + " |" for d in (rd["real"], rd["mock"], rd["mock_lexico"])], "",
+            "«Retriever ko, decisión ok» = el agente dio la decisión esperada sin que el retriever superara el umbral. Mock: "
+            + ", ".join(rd["mock"]["decision_ok_con_retriever_ko"]) + " (el plan por reglas va a `responder_directo` y el texto "
+            "fijo del mock no contiene la derivación de abstención, por lo que se cuenta como «responder»). LLM real: "
+            + ", ".join(rd["real"]["decision_ok_con_retriever_ko"]) + " (Gemini redactó una respuesta sin respaldo del RAG).", "",
+            "### 8.3 Tabla anterior: decisión del agente en las filas con RAG (mezcla retriever y LLM)", "",
             "Filas de la batería que consultaron el RAG. «Cerca» = a menos de 0,02 del umbral. Exactitud, FP (respondió y debía "
             "abstenerse) y FN (se abstuvo y debía responder) sobre las filas cuya decisión esperada es responder o abstenerse.", "",
             "| Embeddings | LLM | Umbral | Consultas al RAG | Puntaje mín / mediana / máx | ≥ umbral | Cerca del umbral | Exactitud | FP | FN |",

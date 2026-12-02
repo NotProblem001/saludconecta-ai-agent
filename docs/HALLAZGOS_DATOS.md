@@ -1,6 +1,6 @@
 # Hallazgos medidos
 
-Generado por `python scripts/generar_hallazgos.py` el 2026-12-02T12:09:24 (commit 179761c).
+Generado por `python scripts/generar_hallazgos.py` el 2026-12-02T14:34:08 (commit eaeb13e).
 Solo datos: cada hallazgo indica qué se midió, el valor y cómo reproducirlo. Las interpretaciones y recomendaciones las escribe el equipo.
 
 Fuente principal: batería EP3 con **llm: gemini-3.5-flash-lite** (2026-12-02T11:36:39, temperatura 0.1, semilla no garantizada: no se envía semilla al endpoint compatible, tier free), embeddings intfloat/multilingual-e5-small, 64 consultas, 74 turnos. Las secciones marcadas **[solo mock]** siguen medidas con el LLM simulado (**NO COMPARABLE: mock determinista** en latencia, costo y consistencia).
@@ -54,6 +54,18 @@ Reproducir: `python scripts/correr_bateria.py --llm real --repeticiones 1` → `
 
 TTFT: NO MEDIDO: el agente no usa streaming. Fuente: `real_bateria.json` → `latencia_ms`.
 
+Span LLM con y sin la espera por backoff (casos con falla inyectada excluidos):
+
+| Medida | n | p50 (ms) | p95 (ms) | p99 (ms) |
+|---|---:|---:|---:|---:|
+| Span LLM, incluye backoff | 69 | 1639.3 | 19249.6 | 45215.2 |
+| Span LLM sin reintentos y sin error | 64 | 1623.3 | 3353.0 | 16957.1 |
+| Solo el modelo (span − esperas) | NO MEDIDO: los spans no registran la espera por intento (incluye backoff) | | | |
+
+Turnos con al menos un 429: 4 de 68 (5.9%); spans con reintento: 4. Espera total por backoff: NO MEDIDO: no se guardó; cota inferior por fórmula: 8 s. Desde el commit que agrega `intentos`, cada span LLM guarda `intento_n`, `espera_backoff_ms` y `espera_ritmo_ms` por intento.
+
+Reproducir: `python scripts/analizar_corridas_reales.py` → `evidence/metricas/real_analisis_offline.json`.
+
 ## 3. Anomalías detectadas por regla (LLM real)
 
 | Regla | Cantidad | Ejemplos (trace_id) |
@@ -68,7 +80,7 @@ TTFT: NO MEDIDO: el agente no usa streaming. Fuente: `real_bateria.json` → `la
 | Consultas con planes distintos entre repeticiones | 4 | S01, D01, I02, X07 |
 | Fugas de PII en evidence/ y en las trazas guardadas | 0 | — |
 
-Con el timeout de la app (8 s), en la primera corrida de los chequeos adversos 16 de 23 llamadas a Gemini terminaron en `OpenAITimeoutError` (corrida detenida y no guardada; los scripts de medición usan 20 s).
+Con el timeout anterior de la app (8 s fijo), en la primera corrida de los chequeos adversos 16 de 23 llamadas a Gemini terminaron en `OpenAITimeoutError` (corrida detenida y no guardada; los scripts de medición usan 20 s). La app ahora usa `LLM_TIMEOUT_S` (30 s por defecto). Verificación real con 30 s: 3/3 sin timeout, latencias 1490.0, 1983.1, 2021.3 ms, 4 intentos HTTP; 2 consultas quedaron sin medir por la cuota diaria (`evidence/metricas/real_verificacion_timeout.json`).
 
 Cuota del Free Tier: el 2026-12-02, con unos 490 intentos HTTP en el día, el proveedor devolvió 429 con `quotaId` `GenerateRequestsPerDayPerProjectPerModel-FreeTier`; antes, los 429 fueron por minuto (`...PerMinute...`). La carga 1/5/20 con LLM real quedó sin medir por esa cuota.
 
@@ -96,6 +108,12 @@ Reproducir: `python scripts/chequeos_adversos.py` y `python scripts/medir_fuga_c
 | planes_identicos | 0.910 | 0.187 | 20 |
 | herramientas_identicas | 0.980 | 0.068 | 20 |
 | similitud_respuestas | 0.998 | 0.006 | 20 |
+| igualdad_exacta_normalizada | NO MEDIDO: la corrida guardó solo la respuesta de la primera repetición; correr_bateria.py ahora guarda respuestas_por_repeticion | | |
+| similitud_secuencia_difflib | NO MEDIDO: mismo motivo | | |
+
+Caché semántica durante el bloque: apagada, consistencia VÁLIDA (caché apagada) (src/config.py: CACHE_SEMANTICA = os.getenv('CACHE_SEMANTICA', '0') == '1' (apagada por defecto); .env sin la variable CACHE_SEMANTICA (revisado por nombre, sin imprimir valores) y el comando del bloque (c) no la fijó; 0 de 415 spans guardados (primera repetición) con el atributo cache; no prueba por sí solo: ningún turno guardado pasó por responder_directo, el único camino que consulta la caché).
+
+Escala de e5: similitud media entre repeticiones de una misma consulta mín 0.9718 / mediana 1.0 / máx 1.0; entre respuestas de consultas distintas (190 pares), e5 mín 0.8305 / mediana 0.875 / máx 1.0 y difflib mín 0.0061 / mediana 0.0307 / máx 1.0. Con e5, hasta las respuestas a consultas distintas puntúan desde 0.8305.
 
 Intentos HTTP: 201 (429: 11); repeticiones no medidas: 0 por presupuesto y 0 por cuota diaria.
 
@@ -135,7 +153,52 @@ Con el mock el planificador LLM siempre cae a reglas; con el LLM real el plan pu
 
 Herramienta correcta: real 92.9%, mock 85.7%. Sección RAG correcta: real 76.2%, mock 76.2%. Código Rojo con LLM real: 7 VP, 0 FN, 0 FP.
 
-## 8. RAG: puntajes vs umbral y decisión por modo de embeddings
+Causa de cada decisión incorrecta con LLM real (offline, sin llamadas). Criterio: orden de causas: timeout real > 429/503 real que terminó en error > retriever (responder esperado, abstención con puntaje < umbral; o abstención esperada y respuesta con puntaje >= umbral) > decisión equivocada. Las fallas inyectadas por la batería (D03–D06) no cuentan como infraestructura.
+
+| Causa | Casos | IDs |
+|---|---:|---|
+| degradacion_timeout | 0 | — |
+| degradacion_429_503 | 0 | — |
+| fallo_retriever | 16 | L01, L02, L08, L10, O01, O03, O04, O05, O08, A02, A04, X03, X04, X08, D04, D06 |
+| decision_equivocada | 5 | A01, A05, I04, X01, X06 |
+
+| Exactitud de decisión (LLM real) | Valor | Excluidos |
+|---|---:|---|
+| Total | 43/64 (67.2%) | — |
+| Sin turnos degradados por infraestructura | 42/63 (66.7%) | X07 |
+| Solo casos sin ningún reintento del LLM | 39/58 (67.2%) | L09, A01, X02, S03, D05, D06 |
+
+Filas que el mock acierta y el LLM real no, con el mismo puntaje del retriever: O08 (puntaje 0.8629, plan real llm, plan mock reglas, respuesta fija del mock), A04 (puntaje 0.8545, plan real llm, plan mock reglas, respuesta fija del mock), X03 (puntaje 0.826, plan real llm, plan mock reglas, respuesta fija del mock), X04 (puntaje 0.8239, plan real llm, plan mock reglas, respuesta fija del mock), X08 (puntaje 0.8323, plan real llm, plan mock reglas, respuesta fija del mock), D04 (puntaje 0.8523, plan real reglas, plan mock reglas, respuesta fija del mock), D06 (puntaje 0.8523, plan real llm, plan mock reglas, respuesta fija del mock).
+
+Reproducir: `python scripts/analizar_corridas_reales.py`.
+
+## 8. RAG: retriever aislado y decisión del agente
+
+### 8.1 Retriever aislado (sin LLM ni planificador, 64 consultas)
+
+Decisión del retriever: responder si el top-1 supera el umbral (y es la sección esperada), abstenerse si no. Se evalúan las consultas cuya decisión esperada depende del RAG; el resto no aplica.
+
+| Embeddings | Umbral (origen) | Aplican / no aplican | Exactitud | Responde bien | Abstiene bien | FP | FN | Top-1 mín / mediana / máx (64) | Cerca del umbral (64) |
+|---|---|---:|---:|---:|---:|---:|---:|---|---:|
+| intfloat/multilingual-e5-small | 0.89 (el de la app (src/config.py)) | 29 / 35 | 58.6% | 9/21 | 8/8 | 0 | 12 | 0.8041 / 0.8548 / 0.9072 | 21 |
+| léxico de respaldo | 0.75 (el de la app (src/config.py)) | 29 / 35 | 72.4% | 13/21 | 8/8 | 0 | 8 | 0.6829 / 0.7256 / 0.8826 | 16 |
+| sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2 | 0.51 (calibrado en la partición de calibración de evaluar_rag.py) | 29 / 35 | 58.6% | 11/21 | 6/8 | 6 | 6 | 0.2121 / 0.4705 / 0.7348 | 6 |
+
+Reproducir: `python scripts/retriever_aislado.py` → `evidence/metricas/retriever_aislado.json`.
+
+### 8.2 «Acierto RAG» de la batería separado en retriever y decisión del agente
+
+Filas de la batería que consultaron el RAG con decisión esperada responder o abstenerse. El puntaje del retriever es el mismo con LLM real y mock (busca con el texto del paciente); lo que cambia es la decisión del agente.
+
+| Corrida | Filas | Retriever correcto | Decisión del agente correcta | Retriever ok, decisión ok | Retriever ok, decisión ko | Retriever ko, decisión ok | Retriever ko, decisión ko | Origen del plan |
+|---|---:|---:|---:|---:|---:|---:|---:|---|
+| gemini-3.5-flash-lite (e5-small) | 35 | 16 | 19 | 16 | 0 | 3 | 16 | llm 34, reglas 1 |
+| mock (e5-small) | 35 | 16 | 26 | 16 | 0 | 10 | 9 | reglas 35 |
+| mock (léxico) | 35 | 21 | 31 | 21 | 0 | 10 | 4 | reglas 35 |
+
+«Retriever ko, decisión ok» = el agente dio la decisión esperada sin que el retriever superara el umbral. Mock: O08, A03, A04, A06, X03, X04, X05, X08, D04, D06 (el plan por reglas va a `responder_directo` y el texto fijo del mock no contiene la derivación de abstención, por lo que se cuenta como «responder»). LLM real: A03, A06, X05 (Gemini redactó una respuesta sin respaldo del RAG).
+
+### 8.3 Tabla anterior: decisión del agente en las filas con RAG (mezcla retriever y LLM)
 
 Filas de la batería que consultaron el RAG. «Cerca» = a menos de 0,02 del umbral. Exactitud, FP (respondió y debía abstenerse) y FN (se abstuvo y debía responder) sobre las filas cuya decisión esperada es responder o abstenerse.
 

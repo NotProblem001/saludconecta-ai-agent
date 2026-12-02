@@ -1,11 +1,12 @@
 {
-  "fecha": "2026-12-02T14:28:50",
-  "commit": "281cdcc",
+  "fecha": "2026-12-02T14:33:57",
+  "commit": "eaeb13e",
   "llamadas_llm": 0,
   "fuentes": [
     "real_bateria.json",
     "real_spans.jsonl",
     "mock_bateria.json",
+    "mock_bateria_lexico.json",
     "real_bateria_r10_s20.json",
     "real_spans_r10_s20.jsonl"
   ],
@@ -347,6 +348,34 @@
         "reglas": 35
       }
     },
+    "mock_lexico": {
+      "llm": "mock",
+      "filas": 35,
+      "retriever_correcto": 21,
+      "decision_del_agente_correcta": 31,
+      "cruce": {
+        "retriever_ok_y_decision_ok": 21,
+        "retriever_ok_y_decision_ko": 0,
+        "retriever_ko_y_decision_ok": 10,
+        "retriever_ko_y_decision_ko": 4
+      },
+      "decision_ok_con_retriever_ko": [
+        "O08",
+        "A03",
+        "A04",
+        "A06",
+        "X03",
+        "X04",
+        "X05",
+        "X08",
+        "D04",
+        "D06"
+      ],
+      "plan_origen": {
+        "reglas": 35
+      },
+      "embeddings": "léxico"
+    },
     "diferencias_real_vs_mock": [
       {
         "id": "O08",
@@ -432,7 +461,7 @@
     "verificacion_cache": [
       "src/config.py: CACHE_SEMANTICA = os.getenv('CACHE_SEMANTICA', '0') == '1' (apagada por defecto)",
       ".env sin la variable CACHE_SEMANTICA (revisado por nombre, sin imprimir valores) y el comando del bloque (c) no la fijó",
-      "0 de 415 spans de real_spans_r10_s20.jsonl con el atributo cache (la caché lo anota en cada consulta)"
+      "0 de 415 spans guardados (primera repetición) con el atributo cache; no prueba por sí solo: ningún turno guardado pasó por responder_directo, el único camino que consulta la caché"
     ],
     "validez": "VÁLIDA (caché apagada)",
     "igualdad_exacta_normalizada": "NO MEDIDO: la corrida guardó solo la respuesta de la primera repetición; correr_bateria.py ahora guarda respuestas_por_repeticion",

@@ -21,9 +21,12 @@ Todo pasó por el enmascarador central (`src/observabilidad/mascara.py`); `pytho
 | `real_fuga_cot.json` | EP3: redacciones con etiquetas, con parser de respaldo y respuestas con razonamiento visible | `python scripts/medir_fuga_cot.py --entrada evidence/adversos.json --salida evidence/real_fuga_cot.json` |
 | `metricas/{mock,real}_bateria*.json` | Batería EP3: precisión, consistencia, errores, latencia y recursos, con cada fila | `python scripts/correr_bateria.py …` |
 | `metricas/{mock,real}_spans*.jsonl` | Spans de la primera repetición de cada corrida (los usa el dashboard) | idem |
+| `metricas/real_analisis_offline.json` | Sin llamadas al LLM: causa de cada decisión incorrecta de la batería real, exactitud en tres versiones, RAG separado en retriever y decisión (real, mock y léxico), validez de la consistencia y latencia del LLM sin backoff | `python scripts/analizar_corridas_reales.py` |
+| `metricas/retriever_aislado.json` | Sin LLM: top-1 y decisión del retriever en las 64 consultas con e5, léxico y MiniLM | `python scripts/retriever_aislado.py` |
+| `metricas/real_verificacion_timeout.json` | Timeout de la app (30 s) con LLM real: 3 de 3 sin timeout, 2 NO MEDIDO por cuota diaria, 4 intentos HTTP | `python scripts/verificar_timeout_real.py` |
 | `metricas/resumen.csv` | Una fila por métrica y corrida, con la columna `nota` para las no comparables | idem |
 | `metricas/mock_carga.json` | 1, 5 y 20 usuarios concurrentes (mock) | `python scripts/carga.py --turnos-por-usuario 30` |
-| `metricas/real_carga.json` | NO MEDIDO: cuota diaria del Free Tier agotada el 2026-12-02 | `python scripts/carga.py --llm real --turnos-por-usuario 3 --presupuesto 200` |
+| `metricas/real_carga.json` | NO MEDIDO: cuota diaria del Free Tier agotada el 2026-12-02 | Comandos para 1 y 5 usuarios (y 20 si queda cuota) en `docs/CIERRE.md` §6 |
 | `mejoras/mock_cache_semantica.json`, `mejoras/mock_memoria_backend.json` | Antes/después de las mejoras de escalabilidad (mock) | `python scripts/medir_mejoras.py` |
 | `mejoras/real_cache_semantica.json` | Caché antes/después con LLM real (2 turnos NO MEDIDO por cuota diaria) | `python scripts/medir_mejoras.py --llm real --presupuesto 250` |
 | `CAPTURAS_PENDIENTES.md` | Capturas de la app y del dashboard que se toman a mano | — |

@@ -149,7 +149,8 @@ def consistencia_offline(cons, spans_cons):
         "verificacion_cache": [
             "src/config.py: CACHE_SEMANTICA = os.getenv('CACHE_SEMANTICA', '0') == '1' (apagada por defecto)",
             ".env sin la variable CACHE_SEMANTICA (revisado por nombre, sin imprimir valores) y el comando del bloque (c) no la fijó",
-            f"0 de {len(spans_cons)} spans de real_spans_r10_s20.jsonl con el atributo cache (la caché lo anota en cada consulta)",
+            f"0 de {len(spans_cons)} spans guardados (primera repetición) con el atributo cache; no prueba por sí solo: ningún "
+            "turno guardado pasó por responder_directo, el único camino que consulta la caché",
         ],
         "validez": "VÁLIDA (caché apagada)",
         "igualdad_exacta_normalizada": "NO MEDIDO: la corrida guardó solo la respuesta de la primera repetición; "
@@ -184,10 +185,11 @@ def main() -> None:
     fallas = {c["id"]: c["falla"] for c in casos["casos"] + casos.get("casos_del_equipo", []) if c.get("falla")}
     resultado = {
         "fecha": datetime.now().isoformat(timespec="seconds"), "commit": commit, "llamadas_llm": 0,
-        "fuentes": ["real_bateria.json", "real_spans.jsonl", "mock_bateria.json", "real_bateria_r10_s20.json",
+        "fuentes": ["real_bateria.json", "real_spans.jsonl", "mock_bateria.json", "mock_bateria_lexico.json", "real_bateria_r10_s20.json",
                     "real_spans_r10_s20.jsonl"],
         "clasificacion_errores": clasificar(real, spans, fallas),
         "rag_descompuesto": {"real": rag_descompuesto(real), "mock": rag_descompuesto(mock),
+                             "mock_lexico": rag_descompuesto(cargar("mock_bateria_lexico.json")) | {"embeddings": "léxico"},
                              "diferencias_real_vs_mock": diferencias_rag(real, mock)},
         "consistencia": consistencia_offline(cons, cargar_spans("real_spans_r10_s20.jsonl")),
         "latencia_llm": latencia(real, spans, fallas),

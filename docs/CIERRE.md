@@ -1,7 +1,7 @@
 # Cierre de la implementación EP3 (y cierres de EP2)
 
 Solo hechos y datos al 2026-12-02. Rama `feat/ep3-observabilidad`, creada desde `fix/feedback-ep2`; sin push.
-Actualizado tras las mediciones con LLM real (`gemini-3.5-flash-lite`, Free Tier) del mismo día.
+Actualizado tras las mediciones con LLM real (`gemini-3.5-flash-lite`, Free Tier) del mismo día y tras el análisis offline de esas corridas (R2), que corrige cómo se leen la exactitud y el acierto RAG.
 Las conclusiones y recomendaciones las escribe el equipo.
 
 ## 1. Cambios realizados
@@ -20,11 +20,12 @@ Las conclusiones y recomendaciones las escribe el equipo.
 | F8 Entrega | `1bfd11b` docs: instrucciones de observabilidad…; `d6af325` test(ui): la prueba de la interfaz usa embeddings léxicos…; `89315d8` docs(evidence): cifras finales de pruebas… | `README.md`, `docs/bocetos/`, `tests/TEST_EVIDENCE.md`, `evidence/README.md` | IE5 (repositorio), EP2 punto 5 |
 | F9 Cierre | `2cb6c26` docs: cierre de EP3… | `docs/CIERRE.md`, `docs/TE_TOCA_A_TI.md`, `evidence/README.md` | — |
 | R0 Control de claves | `66f67fb` chore(config): lista de variables de entorno permitidas… | `src/config.py` (`VARIABLES_PERMITIDAS`, `llm_real_autorizado`, precio de Gemini), `tests/test_variables_entorno.py` | IE8 |
+| R2 Análisis offline y timeout | `ceac6a1` fix(llm): timeout configurable `LLM_TIMEOUT_S`…; `3540464` intentos por span con `espera_backoff_ms`; `281cdcc` consistencia con igualdad exacta y difflib…; `43c04df` análisis offline de la batería real; `871a903` retriever aislado; `eaeb13e` verificación real del timeout; y el commit de documentos | `src/config.py`, `src/agent_orchestrator.py`, `src/observabilidad/llm.py`, `src/metricas/calculo.py`, `scripts/analizar_corridas_reales.py`, `scripts/retriever_aislado.py`, `scripts/verificar_timeout_real.py`, `evidence/metricas/` | IE1, IE2, IE6; demo |
 | R1 Mediciones con LLM real | `c9ef908` prefijos mock_/real_; `0969fc7` presupuesto por intentos HTTP…; `d8d599c` adversos A1–A18; `0b30785` fix(trazas)…; `b909fa5` batería real y dashboard; `1238244` consistencia; `179761c` cuota diaria y caché; y el commit de documentos | `src/observabilidad/llm.py`, `src/metricas/calculo.py`, `scripts/` de medición, `pages/observabilidad.py`, `evidence/real_*`, `evidence/metricas/real_*`, `evidence/mejoras/real_cache_semantica.json` | IE1, IE2, IE3, IE4, IE6, IE7; EP2 puntos 5 y 7 |
 
-Estado final: `pytest`: **271 aprobadas, 1 omitida, cobertura 91 %** (`evidence/pytest_cov.txt`). Venv nuevo desde `git archive` en `89315d8` (antes de R0–R1): 265 aprobadas, 1 omitida, 92 %; no se repitió tras R0–R1.
+Estado final: `pytest`: **277 aprobadas, 1 omitida, cobertura 92 %** (`evidence/pytest_cov.txt`). Venv nuevo desde `git archive` en `eaeb13e` (tras R2): 277 aprobadas, 1 omitida, 92 %; solo difiere `src/config.py` (35 frente a 37 líneas sin cubrir, porque el clon no tiene `.env`). Detalle en `tests/TEST_EVIDENCE.md` §1.
 
-Presupuesto de LLM real: **492 intentos HTTP de 1.500** (incluye reintentos, 429 y las llamadas de verificación). Por bloque:
+Presupuesto de LLM real: **496 intentos HTTP de 1.500** (incluye reintentos, 429 y las llamadas de verificación). Por bloque:
 
 | Bloque | Llamadas lógicas | Intentos HTTP | 429 del proveedor | Resultado |
 |---|---:|---:|---:|---|
@@ -32,11 +33,13 @@ Presupuesto de LLM real: **492 intentos HTTP de 1.500** (incluye reintentos, 429
 | (a) Adversos, primera corrida con timeout de 8 s (detenida, no guardada) | 23 | 23 | 0 | 16 timeouts |
 | (a) Adversos A1–A18 | 26 | 27 | 1 | 18/18 |
 | (f) Trazas del planificador (2 exportaciones; la primera tenía el defecto de nombres) | 6 | 6 | 0 | — |
-| (b) Batería completa | 77 | 79 | 4 | 43/64 |
+| (b) Batería completa | 77 | 79 | 4 | 43/64; de los 21 errores, 0 por timeout o 429/503, 16 por retriever bajo el umbral, 5 de decisión (análisis offline, 0 intentos) |
 | (c) Consistencia 10 × 20 | 190 | 201 | 11 | — |
 | (e) Caché antes / después | 89 / 50 | 96 / 53 | 3 / 4 | 2 turnos NO MEDIDO (cuota diaria) |
 | Verificaciones de cuota y caché repetida | 5 | 5 | 3 | cuota diaria confirmada (`...PerDay...`) |
 | (d) Carga 1/5/20 | — | 0 | — | NO MEDIDO (cuota diaria): 78 turnos planificados |
+| R2: verificación del timeout de 30 s | 4 | 4 | 1 (cuota diaria) | 3/3 sin timeout (1,5–2,0 s); 2 consultas NO MEDIDO (cuota diaria) |
+| R2: análisis offline y retriever aislado | 0 | 0 | — | Sin llamadas al LLM |
 
 ## 2. Estado por indicador (auditoría F9, solo lectura)
 
@@ -46,8 +49,8 @@ El árbol de trabajo está limpio al auditar, así que HEAD y working tree coinc
 
 | # | Punto | HEAD | Working tree | Evidencia | Qué falta |
 |---|---|---|---|---|---|
-| 1 | Marcadores sin completar | FAIL | FAIL | `docs/decisiones_diseno.md:21,39,56,77,99`; `docs/estructura_ppt.md:45`; `docs/guion_demo.md:81`; `README.md:267,271`; `tests/TEST_EVIDENCE.md:500`; informe §8 y §9; diapositiva 12 | Textos de autoría (sección a de `TE_TOCA_A_TI.md`) |
-| 2 | Declaración de IA | FAIL | FAIL | Informe §8 con marcador; `README.md:267`; no hay diapositiva | Redactarla; la lista fiel de usos está en `TE_TOCA_A_TI.md` §e |
+| 1 | Marcadores sin completar | FAIL | FAIL | `docs/decisiones_diseno.md:21,39,56,77,99`; `docs/estructura_ppt.md:45`; `docs/guion_demo.md:81`; `README.md:276,280`; `tests/TEST_EVIDENCE.md:514`; informe §8 y §9; diapositiva 12 | Textos de autoría (sección a de `TE_TOCA_A_TI.md`) |
+| 2 | Declaración de IA | FAIL | FAIL | Informe §8 con marcador; `README.md:276`; no hay diapositiva | Redactarla; la lista fiel de usos está en `TE_TOCA_A_TI.md` §e |
 | 3 | RAG semántico | PARCIAL | PARCIAL | Modo por defecto e5-small (`src/config.py`), umbral 0,89 calibrado con partición (`tests/RAG_EVAL.md`), prefijos e5 testeados (`test_e5_usa_prefijos_query_y_passage`) | La tabla de evaluación no está en el informe; el conjunto de prueba tiene 10 preguntas; decisión de modelo pendiente |
 | 4 | Versiones y escalado | PARCIAL | PARCIAL | `requirements.txt` con `==` (15 dependencias); instalación limpia OK | Justificación de escalado en ADR-003 (hechos medidos en `TE_TOCA_A_TI.md`) |
 | 5 | Evidencia en `evidence/` | PARCIAL | PARCIAL | `pytest_cov.txt`, trazas del planificador con spans, métricas, carga, mejoras | Capturas (`evidence/CAPTURAS_PENDIENTES.md`). Trazas y adversos con LLM real tras los cambios: medidos (`traza_planificador_*.json`, `adversos.json`) |
@@ -58,12 +61,12 @@ El árbol de trabajo está limpio al auditar, así que HEAD y working tree coinc
 
 | IE | Indicador (peso) | HEAD | Working tree | Evidencia | Qué falta |
 |---|---|---|---|---|---|
-| IE1 | Precisión, consistencia, errores (15 %) | PASS | PASS | `real_bateria.json`: decisión 67,2 %, herramienta 92,9 %, sección 76,2 %, Código Rojo 7/7 y 0 FP; `real_bateria_r10_s20.json`: planes 0,91 ± 0,19, herramientas 0,98 ± 0,07, similitud 0,998 ± 0,006; errores y 429 por bloque | Casos del equipo (20) |
-| IE2 | Latencia y recursos (10 %) | PARCIAL | PARCIAL | Con LLM real: turno p50 1,6 s / p95 24,3 s / p99 45,5 s; LLM p50 1,6 s; tokens y costo equivalente a lista USD 0,085 (0,00115 por consulta); RSS y CPU; overhead 3,4 % | Carga con LLM real NO MEDIDO (cuota diaria); TTFT NO MEDIDO (sin streaming) |
+| IE1 | Precisión, consistencia, errores (15 %) | PASS | PASS | `real_bateria.json`: decisión 67,2 % (66,7 % sin turnos degradados por infraestructura; 67,2 % solo sin reintentos), herramienta 92,9 %, sección 76,2 %, Código Rojo 7/7 y 0 FP; causa de los 21 errores: 16 retriever, 5 decisión, 0 infraestructura; retriever aislado e5 58,6 %, léxico 72,4 %, MiniLM 58,6 % (`retriever_aislado.json`); consistencia válida (caché apagada); `real_bateria_r10_s20.json`: planes 0,91 ± 0,19, herramientas 0,98 ± 0,07, similitud 0,998 ± 0,006; errores y 429 por bloque | Casos del equipo (20) |
+| IE2 | Latencia y recursos (10 %) | PARCIAL | PARCIAL | Con LLM real: turno p50 1,6 s / p95 24,3 s / p99 45,5 s; LLM p50 1,6 s; span LLM sin reintentos p95 3,4 s; turnos con 429: 5,9 %; tokens y costo equivalente a lista USD 0,085 (0,00115 por consulta); RSS y CPU; overhead 3,4 % | Carga con LLM real NO MEDIDO (cuota diaria); TTFT NO MEDIDO (sin streaming); espera por backoff de las corridas guardadas NO MEDIDO (se registra desde R2) |
 | IE3 | Logs estructurados y cuellos de botella (15 %) | PASS | PASS | JSONL por día con jerarquía de spans (`tests/test_observabilidad.py`); top 5 con LLM real en `docs/HALLAZGOS_DATOS.md` §1 (`llm.invoke` 99,4 % del tiempo propio); las trazas exportadas conservan el nombre de cada span | — |
 | IE4 | Dashboard (10 %) | PARCIAL | PARCIAL | `pages/observabilidad.py` (7 pestañas, filtros, fuentes separadas «mock» y «datos reales»); prueba de humo de ambas en `tests/test_agregaciones.py` | Revisión visual y capturas (sin Playwright) |
 | IE5 | Informe (10 %) | NO VERIFICABLE | NO VERIFICABLE | Insumos listados en `TE_TOCA_A_TI.md` §c | Redactar el informe de 5 páginas |
-| IE6 | Patrones y anomalías (10 %) | PASS | PASS | `docs/HALLAZGOS_DATOS.md` §3–§8 con LLM real (timeouts a 8 s, 429, cuota diaria, planes descartados, CoT); pestañas RAG y Errores del dashboard | Interpretación del equipo |
+| IE6 | Patrones y anomalías (10 %) | PASS | PASS | `docs/HALLAZGOS_DATOS.md` §3–§8 con LLM real (timeouts a 8 s, 429, cuota diaria, planes descartados, CoT, causa de cada error, retriever aislado); pestañas RAG y Errores del dashboard | Interpretación del equipo |
 | IE7 | Mejoras y escalabilidad (10 %) | PARCIAL | PARCIAL | Caché con LLM real (`real_cache_semantica.json`): llamadas 89 → 50, 83,7 % de aciertos, 0 falsos; memoria externalizable; carga mock | Carga con LLM real NO MEDIDO (cuota diaria); enrutamiento fuera (un solo modelo en `.env`); recomendaciones del equipo |
 | IE8 | Seguridad, ética y normativa (10 %) | PARCIAL | PARCIAL | 19 controles con test (`docs/SEGURIDAD_Y_ETICA.md`); lista de variables permitidas con test; barrido de PII 0 en evidence y en los commits nuevos | Justificación normativa (Ley 21.719, Ley 20.584, OWASP) |
 | IE9 | Lenguaje técnico (10 %) | NO VERIFICABLE | NO VERIFICABLE | Depende del informe y la presentación | — |
@@ -76,7 +79,7 @@ El árbol de trabajo está limpio al auditar, así que HEAD y working tree coinc
 | Métricas | No: las métricas reales están medidas; repetirlas solo cambia la muestra | `evidence/metricas/resumen.csv`, `real_*` | Carga real (cuota diaria) |
 | Seguridad | No | 19 controles, cada uno con test; 0 escrituras indebidas y 0 PII ajena en la batería | Moderación semántica con un modelo clasificador (no pedida) |
 | Dashboard | No en código | 7 pestañas; agregaciones testeadas | Revisión visual (sin Playwright) |
-| RAG | Sí, pero requiere tu decisión de modelo | Mock: e5 76,6 % vs léxico 84,4 %; con LLM real e5 67,2 % y 16 FN de RAG; 15 de 44 filas cerca del umbral (`docs/HALLAZGOS_DATOS.md` §8) | Recalibrar el umbral o cambiar el modelo por defecto (regla 5) |
+| RAG | Sí, pero requiere tu decisión de modelo | Retriever aislado (sin LLM, 29 consultas que dependen del RAG): e5 58,6 % (0 FP, 12 FN), léxico 72,4 % (0 FP, 8 FN), MiniLM 58,6 % (6 FP, 6 FN); 16 de los 21 errores de la batería real son del retriever; 21 de 64 consultas a ≤ 0,02 del umbral de e5 (`docs/HALLAZGOS_DATOS.md` §8) | Recalibrar el umbral o cambiar el modelo por defecto (regla 5) |
 | Código Rojo | No con los casos actuales: desarrollo y dev_2 ya están en 100 % | `evidence/codigo_rojo_eval.txt` | Ajustes sin casos nuevos serían sobreajuste; falta la prueba fresca |
 | Mejoras | No | Caché con LLM real: 0 falsos aciertos, −44 % de llamadas | Enrutamiento de modelos (7.2): un solo modelo en `.env` |
 
@@ -88,6 +91,9 @@ El árbol de trabajo está limpio al auditar, así que HEAD y working tree coinc
 | 2 turnos de la caché «después» con LLM real | Misma cuota diaria |
 | Batería con embeddings léxicos y LLM real | No se corrió para reservar presupuesto |
 | Tokens de razonamiento por separado | Gemini no los informa en `usage_metadata` |
+| Igualdad exacta y difflib de la consistencia real | La corrida guardó solo la respuesta de la primera repetición; la batería ahora guarda `respuestas_por_repeticion` |
+| Espera por backoff de las corridas reales guardadas | Los spans no la registraban; se reporta la latencia sin reintentos y una cota inferior (8 s). Desde R2 cada span LLM guarda sus intentos |
+| 2 de 5 consultas de la verificación del timeout | Cuota diaria agotada en la cuarta llamada |
 | TTFT | El agente no usa streaming y el mock no lo simula |
 | Capturas de pantalla | Playwright no está instalado |
 | PNG de los bocetos | mermaid-cli (mmdc) no está instalado |
@@ -100,10 +106,11 @@ El árbol de trabajo está limpio al auditar, así que HEAD y working tree coinc
 
 | Riesgo | Dato |
 |---|---|
-| Umbral de e5 con poco margen | 16 de 48 consultas al RAG con puntaje a ≤ 0,02 de 0,89; 4 de 10 consultas limpias se abstienen (`docs/HALLAZGOS_DATOS.md` §2 y §4) |
+| Umbral de e5 con poco margen | Retriever aislado: 21 de 64 consultas con puntaje a ≤ 0,02 de 0,89 y 12 de 21 consultas respondibles bajo el umbral; 4 de 10 consultas limpias se abstienen (`docs/HALLAZGOS_DATOS.md` §8) |
 | Muestras pequeñas | RAG: prueba de 10 preguntas; Código Rojo: 0 casos independientes (los 60 ya se usaron para ajustar); batería: 64 consultas escritas por Claude Code |
-| Límites del mock | Consistencia 1,0 por construcción; latencia sin proveedor; sin tokens ni costo (las cifras reales están en `real_*`) |
-| Timeout de la app con Gemini | Con 8 s, 16 de 23 llamadas fallaron por timeout en la primera corrida de adversos; la app no se cambió |
+| Límites del mock | Consistencia 1,0 por construcción; latencia sin proveedor; sin tokens ni costo (las cifras reales están en `real_*`); su texto fijo cuenta como «responder» en filas bajo el umbral (7 aciertos de decisión del mock en la batería, 10 en las filas con RAG) |
+| Timeout de la app con Gemini | Con 8 s fallaron 16 de 23 llamadas; ahora `LLM_TIMEOUT_S` = 30 s y 3 de 3 consultas simples sin timeout (muestra de 3). Una consulta lenta tarda hasta 30 s por llamada antes del aviso |
+| Respuestas sin respaldo del RAG | Con LLM real, A03, A06 y X05 se contaron como acierto con el retriever bajo el umbral: Gemini redactó la respuesta sin documentos |
 | Cuota del Free Tier | 429 por minuto en 3–8 % de los intentos; cuota diaria agotada con unos 490 intentos |
 | Fuga del CoT con LLM real tras el arreglo | Medido: 27 de 27 redacciones con etiquetas, 0 con respaldo, 0 respuestas con razonamiento visible (muestra de 27) |
 | Memoria y concurrencia | RSS 1,3–1,4 GB por proceso; p95 ×26 entre 1 y 20 usuarios (24,1 → 622,1 ms, mock; con LLM real NO MEDIDO por cuota diaria) |
@@ -128,14 +135,30 @@ Requisitos: Python 3.12, `pip install -r requirements.txt` (unos 1,8 GB con PyTo
 | 10 | `python scripts/benchmark_overhead.py --repeticiones 200` | < 15 s |
 | 11 | `python scripts/generar_hallazgos.py` | < 5 s |
 | 12 | `streamlit run app.py` → página **observabilidad** → **Cargar datos de demostración (mock)** o **Cargar datos reales** | — |
+| Análisis offline (sin LLM) | `python scripts/analizar_corridas_reales.py`; `python scripts/retriever_aislado.py`; luego `python scripts/generar_hallazgos.py` | < 1 min |
+| Verificación del timeout (5 intentos máx.) | `python scripts/verificar_timeout_real.py` | < 1 min |
 | LLM real (clave solo en `.env`) | `python scripts/chequeos_adversos.py`; `python scripts/exportar_traza.py`; `python scripts/correr_bateria.py --llm real --repeticiones 1 --presupuesto 300` (6 min); `… --repeticiones 10 --subconjunto 20 --presupuesto 400` (12 min); `python scripts/medir_mejoras.py --llm real --presupuesto 250`; `python scripts/carga.py --llm real --turnos-por-usuario 3 --presupuesto 200`; luego `python scripts/medir_fuga_cot.py --entrada evidence/adversos.json --salida evidence/real_fuga_cot.json` y `python scripts/generar_hallazgos.py` | Free Tier: unos 490 intentos por día |
+
+### Carga con LLM real (pendiente; no se ejecutó)
+
+Cada turno hace hasta 2 llamadas al LLM, más los reintentos. Con 3 turnos por usuario:
+
+```bash
+# 1 y 5 usuarios: 18 turnos, unos 40 intentos HTTP
+python scripts/carga.py --llm real --usuarios 1,5 --turnos-por-usuario 3 --presupuesto 60
+# 1, 5 y 20 usuarios (reemplaza el anterior; solo si quedan al menos unos 200 intentos de cuota en el día): 78 turnos
+python scripts/carga.py --llm real --usuarios 1,5,20 --turnos-por-usuario 3 --presupuesto 200
+python scripts/generar_hallazgos.py
+```
+
+Advertencia: si hay 429 en un nivel, el resultado se etiqueta `limitado_por_cuota_proveedor`. La latencia incluye las esperas que impone la cuota del Free Tier: no es un límite de escalabilidad del agente.
 
 ## 7. Checklist de lo que te toca (por urgencia: la presentación de EP3 va antes que la entrega escrita)
 
 1. [ ] Rotar la clave de Gemini pegada en el chat.
 2. [ ] Confirmar por correo con el docente la presentación individual.
 3. [ ] Decidir el modelo de embeddings (tabla en `TE_TOCA_A_TI.md` §c) y, si cambia, regenerar la evidencia.
-4. [ ] Correr la carga 1/5/20 con LLM real cuando se renueve la cuota diaria (comando en §6) y regenerar HALLAZGOS.
+4. [ ] Correr la carga con LLM real cuando se renueve la cuota diaria: 1 y 5 usuarios, y 20 solo si queda cuota (comandos en §6); regenerar HALLAZGOS.
 5. [ ] Tomar las 11 capturas (`evidence/CAPTURAS_PENDIENTES.md`), en especial las 6 del dashboard para la presentación.
 6. [ ] Escribir los 20 casos frescos de Código Rojo y los 20 de la batería.
 7. [ ] PPT de EP3: gráficos y cifras de `TE_TOCA_A_TI.md` §c.
