@@ -68,6 +68,15 @@ def codigo_rojo_precision_recall(filas: Sequence[Fila]) -> Dict[str, Any]:
     return {"VP": vp, "FP": fp, "FN": fn, "precision": _proporcion(vp, vp + fp), "recall": _proporcion(vp, vp + fn)}
 
 
+def respuestas_sin_respaldo(filas: Sequence[Fila]) -> Dict[str, Any]:
+    """Filas que consultaron el RAG con decisión esperada responder o abstenerse, en las que el agente respondió con el
+    top-1 bajo el umbral. "Contenido clínico" se aproxima por la decisión "responder": no hay juicio semántico del texto."""
+    con = [f for f in filas if f["obtenido"].get("puntaje_top") is not None
+           and f["esperado"]["decision"] in ("responder", "abstenerse")]
+    ids = [f["id"] for f in con if f["obtenido"]["decision"] == "responder" and f["obtenido"]["puntaje_top"] < f["obtenido"]["umbral"]]
+    return {"valor": len(ids), "total": len(con), "ids": ids}
+
+
 def por_categoria(filas: Sequence[Fila]) -> Dict[str, Dict[str, Any]]:
     grupos: Dict[str, List[Fila]] = defaultdict(list)
     for f in filas:

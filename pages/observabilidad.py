@@ -18,6 +18,7 @@ RAIZ = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(RAIZ))
 
 from src.metricas import agregaciones as ag
+from src.metricas import respuestas_sin_respaldo
 from src.observabilidad import exportador
 
 st.set_page_config(page_title="Observabilidad · SaludConecta", page_icon="📈", layout="wide")
@@ -222,6 +223,12 @@ with tabs[5]:
         st.info("Los puntajes por consulta vienen de una corrida de la batería: cargue los datos de demostración.")
     else:
         umbral = float(puntajes["umbral"].dropna().iloc[0])
+        sr = respuestas_sin_respaldo(filas)
+        st.metric("Respuestas sin respaldo", f"{sr['valor']} de {sr['total']}", border=True,
+                  help="Consultas con RAG en las que el agente respondió con el puntaje top-1 bajo el umbral."
+                       + (f" {NO_COMPARABLE}: el texto fijo del mock cuenta como «responder»." if es_mock else ""))
+        if es_mock:
+            st.caption(f"Respuestas sin respaldo: {NO_COMPARABLE} con la corrida real (el texto fijo del mock cuenta como «responder»).")
         base = alt.Chart(puntajes)
         puntos = base.mark_circle(size=90, stroke="white", strokeWidth=2).encode(
             x=alt.X("puntaje_top:Q", scale=alt.Scale(zero=False), title="puntaje top-1"),

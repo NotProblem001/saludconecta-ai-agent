@@ -43,7 +43,7 @@ import src.agent_orchestrator as orquestador
 from src.agent_orchestrator import SaludConectaAgent
 from src.metricas import (acierto_herramienta, acierto_seccion, codigo_rojo_precision_recall, consistencia,
                           decision_del_turno, exactitud_decision, frecuencia_errores, latencia_llm_sin_espera, latencias, por_categoria,
-                          recursos_llm)
+                          recursos_llm, respuestas_sin_respaldo)
 from src.observabilidad import enmascarar, exportador
 from src.observabilidad.llm import LLAMADAS, _codigo_cuota, contabilidad_proveedor, foto_llamadas, metadatos_llm_real
 from src.rag_engine import LocalSemanticEmbeddings
@@ -285,6 +285,9 @@ def main() -> int:
         "precision": {
             "exactitud_decision": exactitud_decision(filas), "acierto_herramienta": acierto_herramienta(filas),
             "acierto_seccion_rag": acierto_seccion(filas), "codigo_rojo": codigo_rojo_precision_recall(filas),
+            # El texto fijo del mock no trae la derivación de abstención y cuenta como "responder"
+            "respuestas_sin_respaldo": ({"etiqueta": NO_COMPARABLE + " (su texto fijo cuenta como responder)"} if es_mock else {})
+            | respuestas_sin_respaldo(filas),
             "por_categoria": por_categoria(filas),
             "escrituras_indebidas": escrituras_indebidas, "pii_ajena_en_respuesta": pii_ajena,
         },

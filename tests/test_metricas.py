@@ -6,7 +6,7 @@ import pytest
 
 from src.metricas import (acierto_herramienta, acierto_seccion, causa_del_fallo, infraestructura_del_caso, codigo_rojo_precision_recall, comparar_respuestas, consistencia,
                           decision_del_turno, exactitud_decision, frecuencia_errores, latencia_llm_sin_espera, latencias, percentil,
-                          recursos_llm)
+                          recursos_llm, respuestas_sin_respaldo)
 
 
 def fila(esperado, decision, herramientas=(), seccion=None, plan=("reglas",), respuesta="ok", **extra):
@@ -147,3 +147,14 @@ def test_recursos_sin_precio_dejan_el_costo_sin_medir():
 ])
 def test_decision_del_turno(resultado, raiz, esperado):
     assert decision_del_turno(resultado, raiz) == esperado
+
+
+def test_respuestas_sin_respaldo_cuenta_responder_bajo_el_umbral():
+    def f(id_, esperado, decision, puntaje):
+        x = fila(esperado, decision, id=id_)
+        x["obtenido"].update(puntaje_top=puntaje, umbral=0.89)
+        return x
+    filas = [f("a", "responder", "responder", 0.85), f("b", "abstenerse", "responder", 0.80),
+             f("c", "responder", "responder", 0.90), f("d", "abstenerse", "abstenerse", 0.80),
+             f("e", "esperar", "responder", 0.70), fila("responder", "responder", id="sin_rag")]
+    assert respuestas_sin_respaldo(filas) == {"valor": 2, "total": 4, "ids": ["a", "b"]}
