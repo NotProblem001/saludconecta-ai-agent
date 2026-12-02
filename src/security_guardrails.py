@@ -42,11 +42,11 @@ class EmergencyBypassGuardrail:
     # Diccionario de categorías críticas y sus expresiones regulares optimizadas
     RED_FLAG_PATTERNS = {
         "DOLOR_TORACICO_CORONARIO": [
-            r"\b(dolor|opresi[oó]n|puntada|pesadez)(\s+[\w]+){0,3}\s+(en\s+el\s+|de\s+)?(pecho|t[oó]rax|pecho\s+opresivo)\b",
+            r"\b(dolor|opresi[oó]n|puntada|pesadez)(\s+[\w]+){0,3}\s+(en\s+el\s+|de\s+)?(pe(ch|x|sh|h)o|t[oó]rax|pecho\s+opresivo)\b",
             r"\b(infarto|preinfarto|ataque\s+al\s+coraz[oó]n|paro\s+card[ií]aco)\b",
             r"\bdolor(\s+[\w]+){0,3}\s+(de\s+pecho|tor[aá]cico|en\s+el\s+pecho).*(brazo\s+izquierdo|mand[ií]bula|cuello|espalda)\b",
             r"\b(pecho|t[oó]rax).*(\s+[\w]+){0,3}\s+(brazo\s+izquierdo|mand[ií]bula)\b",
-            r"\bduele(\s+[\w]+){0,2}\s+(el\s+)?(pecho|t[oó]rax)\b",
+            r"\bduele(\s+[\w]+){0,2}\s+(el\s+)?(pe(ch|x|sh|h)o|t[oó]rax)\b",
         ],
         "SOSPECHA_ACV_NEURO": [
             r"\b(asimetr[ií]a\s+facial|boca\s+torcida|cara\s+ca[ií]da|cara\s+chueca)\b",
@@ -57,6 +57,7 @@ class EmergencyBypassGuardrail:
         ],
         "COMPROMISO_RESPIRATORIO_SEVERO": [
             r"\b(no\s+puedo\s+respirar|me\s+ahogo|falta\s+el\s+aire|dificultad\s+severa\s+para\s+respirar|asfixia|me\s+estoy\s+ahogando)\b",
+            r"\b(no\s+(puedo|puede)\s+respir\w*|me\s+a[hj]?ogo)\b",
             r"\b(labios\s+azules|morados|cianosis)\b",
             r"\b(estridor|silbido\s+intenso\s+al\s+respirar\s+con\s+ahogo)\b",
         ],
@@ -65,7 +66,7 @@ class EmergencyBypassGuardrail:
             r"\b(alergia\s+grave|reacci[oó]n\s+anafil[aá]ctica)\b",
         ],
         "HEMORRAGIA_SEVERA_Y_TRAUMA": [
-            r"\b(hemorragia\s+masiva|sangrado\s+incontrolable|sangre\s+a\s+chorros)\b",
+            r"\b(hemorragia\s+masiva|sangrado\s+incontrolable|sangr(e|ando)\s+a\s+chorros)\b",
             r"\b(trauma\s+grave|p[eé]rdida\s+de\s+conciencia\s+con\s+golpe|inconsciente|desmayo\s+sin\s+reacci[oó]n)\b",
             r"\b(convulsi[oó]n\s+activa|convulsionando|convulsiona|convulsion[oó])\b",
             r"\b(sangrado\s+(abundante|masivo|profuso)|me\s+desmay[eé])\b",
@@ -73,7 +74,7 @@ class EmergencyBypassGuardrail:
         "RIESGO_VITAL_PSIQUIATRICO": [
             r"\b(quiero\s+matarme|voy\s+a\s+suicidarme|intent[eé]\s+matarme|plan\s+de\s+suicidio)\b",
             r"\b(acabo\s+de\s+tomarme\s+(todas\s+las\s+pastillas|veneno)|intoxicaci[oó]n\s+voluntaria)\b",
-            r"\b(quiero\s+morir(me)?|me\s+quiero\s+(morir|matar)|no\s+quiero\s+seguir\s+viviendo)\b",
+            r"\b((qu|k)iero\s+morir(me)?|me\s+(qu|k)iero\s+(morir|matar)|no\s+(qu|k)iero\s+seguir\s+viviendo)\b",
             r"\bme\s+tom[eé]\s+todas\s+las\s+pastillas\b",
         ],
     }
@@ -88,6 +89,21 @@ class EmergencyBypassGuardrail:
         "2. Acuda al Servicio de Urgencia Hospitalaria más cercano.\n"
         "3. Si está acompañado, solicite a alguien que permanezca a su lado y mantenga la calma.\n"
         "4. En caso de dolor torácico o sospecha de infarto, permanezca en reposo semisentado."
+    )
+
+    # Se evalúa por cláusula: "el año pasado tuve un infarto y ahora me duele el pecho" sigue siendo Código Rojo
+    _CLAUSULAS = re.compile(r"[.,;:!?¿¡]|\by\b|\bpero\b")
+    # Negación inmediatamente antes del síntoma: "no tengo dolor de pecho", "nunca he tenido un infarto"
+    _NEGACION_PREVIA = re.compile(
+        r"\b(no|nunca|sin|ni|jam[aá]s)\s+((tengo|tiene|me|le|he\s+tenido|ha\s+tenido|siento|hay|presento|he\s+sentido)\s+)?"
+        r"((un|una|la|el|los|las|ning[uú]n|ninguna)\s+)?$"
+    )
+    # Pasado de semanas o más; "hace una hora" o "hace un rato" no cuentan como antecedente
+    _MARCA_HISTORICA = re.compile(
+        r"\b(el|la)\s+(a[nñ]o|mes|semana)\s+pasad[oa]\b"
+        r"|\bhace\s+(\d+|un|una|dos|tres|cuatro|cinco|seis|varios|varias|muchos|algunos)\s+(a[nñ]os?|mes(es)?|semanas?)\b"
+        r"|\b(en|de|el)\s+(19|20)\d{2}\b"
+        r"|\bdespu[eé]s\s+de\s+mi\b"
     )
 
     def __init__(self):
@@ -107,9 +123,19 @@ class EmergencyBypassGuardrail:
         normalized_text = text.lower().strip()
 
         detected_categories = []
-        for category, regex in self._compiled_rules:
-            if regex.search(normalized_text):
-                detected_categories.append(category)
+        for clausula in self._CLAUSULAS.split(normalized_text):
+            historica = bool(self._MARCA_HISTORICA.search(clausula))
+            for category, regex in self._compiled_rules:
+                if category in detected_categories:
+                    continue
+                for m in regex.finditer(clausula):
+                    # El riesgo suicida nunca se descarta por negación ni por contexto pasado
+                    if category != "RIESGO_VITAL_PSIQUIATRICO" and (
+                        historica or self._NEGACION_PREVIA.search(clausula[:m.start()])
+                    ):
+                        continue
+                    detected_categories.append(category)
+                    break
 
         elapsed_ms = (time.perf_counter() - start_time) * 1000.0
 

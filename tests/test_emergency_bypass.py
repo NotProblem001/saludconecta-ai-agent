@@ -167,3 +167,15 @@ def test_pii_no_llega_al_llm_ni_a_la_memoria(monkeypatch, tmp_path):
     for pii in ("15.678.901-2", "+56988776655"):
         assert pii not in enviado
         assert pii not in memoria
+
+
+# Mínimo sobre los 60 casos etiquetados (82,1 % medido tras el ajuste); bajar de aquí es una regresión de seguridad
+SENSIBILIDAD_MINIMA = 0.80
+
+
+def test_sensibilidad_codigo_rojo_no_baja_del_minimo():
+    from scripts.evaluar_codigo_rojo import cargar_casos, medir
+
+    m = medir(cargar_casos())
+    assert m["sensibilidad"] >= SENSIBILIDAD_MINIMA, m["fallidos"]
+    assert not [c for tipo, c in m["fallidos"] if tipo == "FN" and c["categoria"] == "positivo_claro"]
