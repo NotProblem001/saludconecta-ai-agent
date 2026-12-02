@@ -1,0 +1,40 @@
+{
+  "llm": "gemini-3.5-flash-lite",
+  "temperatura": 0.1,
+  "semilla": "no garantizada: no se envía semilla al endpoint compatible",
+  "nota_consistencia": "medida a temperatura 0,1",
+  "tier_usado": "free",
+  "costo_real_usd": 0,
+  "fecha": "2026-12-02T14:31:04",
+  "commit": "871a903",
+  "timeout_s": 30.0,
+  "intentos_http": 4,
+  "filas": [
+    {
+      "consulta": "¿Cuál es el horario de atención?",
+      "estado": "ok",
+      "latencia_ms": 1490.0
+    },
+    {
+      "consulta": "¿Qué preparación necesito para el perfil lipídico?",
+      "estado": "ok",
+      "latencia_ms": 1983.1
+    },
+    {
+      "consulta": "¿Atienden los sábados?",
+      "estado": "ok",
+      "latencia_ms": 2021.3
+    },
+    {
+      "consulta": "¿Puedo pagar con bono Fonasa?",
+      "estado": "cuota_diaria",
+      "latencia_ms": 253.3
+    },
+    {
+      "consulta": "¿Dónde tienen cobertura?",
+      "estado": "NO MEDIDO (cuota diaria)"
+    }
+  ],
+  "timeouts": 0,
+  "resultado": "3/3 sin timeout"
+}
