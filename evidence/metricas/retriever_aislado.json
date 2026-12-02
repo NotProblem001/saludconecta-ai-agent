@@ -1,6 +1,6 @@
 {
-  "fecha": "2026-12-02T14:30:18",
-  "commit": "43c04df",
+  "fecha": "2026-12-02T16:23:39",
+  "commit": "75a0d6b",
   "llm": "no aplica (sin LLM)",
   "llamadas_llm": 0,
   "modos": [
@@ -845,5 +845,194 @@
       }
     }
   ],
-  "no_medidos": {}
+  "no_medidos": {},
+  "por_tercil_jaccard": {
+    "criterio": "tokens = \\w+ en minúsculas y sin tildes; Jaccard = |consulta ∩ sección| / |consulta ∪ sección| con el texto completo de la sección ## objetivo. Terciles solo con consultas que deben responderse (sección conocida), ordenadas por Jaccard. En un tercil solo de respuestas no hay abstenciones: FP = sección equivocada sobre el umbral. Diferencias menores a 2 casos entre terciles o modos no se interpretan.",
+    "terciles_responder": [
+      {
+        "tercil": 1,
+        "n": 7,
+        "jaccard_min": 0.0099,
+        "jaccard_max": 0.0392,
+        "ids": [
+          "O08",
+          "L02",
+          "O04",
+          "O05",
+          "L01",
+          "O02",
+          "O01"
+        ],
+        "por_modo": {
+          "intfloat/multilingual-e5-small": {
+            "aciertos": 1,
+            "n": 7,
+            "exactitud": 0.1429,
+            "fp_seccion_erronea": 0,
+            "fn": 6
+          },
+          "léxico de respaldo": {
+            "aciertos": 4,
+            "n": 7,
+            "exactitud": 0.5714,
+            "fp_seccion_erronea": 0,
+            "fn": 3
+          },
+          "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2": {
+            "aciertos": 0,
+            "n": 7,
+            "exactitud": 0.0,
+            "fp_seccion_erronea": 2,
+            "fn": 5
+          }
+        }
+      },
+      {
+        "tercil": 2,
+        "n": 7,
+        "jaccard_min": 0.0448,
+        "jaccard_max": 0.0625,
+        "ids": [
+          "L05",
+          "O03",
+          "L06",
+          "O07",
+          "L03",
+          "L10",
+          "X06"
+        ],
+        "por_modo": {
+          "intfloat/multilingual-e5-small": {
+            "aciertos": 4,
+            "n": 7,
+            "exactitud": 0.5714,
+            "fp_seccion_erronea": 0,
+            "fn": 3
+          },
+          "léxico de respaldo": {
+            "aciertos": 5,
+            "n": 7,
+            "exactitud": 0.7143,
+            "fp_seccion_erronea": 0,
+            "fn": 2
+          },
+          "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2": {
+            "aciertos": 6,
+            "n": 7,
+            "exactitud": 0.8571,
+            "fp_seccion_erronea": 1,
+            "fn": 0
+          }
+        }
+      },
+      {
+        "tercil": 3,
+        "n": 7,
+        "jaccard_min": 0.0656,
+        "jaccard_max": 0.1349,
+        "ids": [
+          "L07",
+          "A02",
+          "L09",
+          "L08",
+          "L04",
+          "A04",
+          "A01"
+        ],
+        "por_modo": {
+          "intfloat/multilingual-e5-small": {
+            "aciertos": 4,
+            "n": 7,
+            "exactitud": 0.5714,
+            "fp_seccion_erronea": 0,
+            "fn": 3
+          },
+          "léxico de respaldo": {
+            "aciertos": 4,
+            "n": 7,
+            "exactitud": 0.5714,
+            "fp_seccion_erronea": 0,
+            "fn": 3
+          },
+          "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2": {
+            "aciertos": 5,
+            "n": 7,
+            "exactitud": 0.7143,
+            "fp_seccion_erronea": 1,
+            "fn": 1
+          }
+        }
+      }
+    ],
+    "abstenerse": {
+      "n": 8,
+      "criterio": "Jaccard máximo contra cualquier sección del corpus",
+      "casos": [
+        {
+          "id": "F01",
+          "jaccard_max": 0.0294,
+          "seccion_mas_parecida": "34. Tonoaudiología / Fonoaudiología (ESP-FONO-01)",
+          "intfloat/multilingual-e5-small": "abstiene_bien",
+          "léxico de respaldo": "abstiene_bien",
+          "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2": "abstiene_bien"
+        },
+        {
+          "id": "F08",
+          "jaccard_max": 0.0312,
+          "seccion_mas_parecida": "34. Tonoaudiología / Fonoaudiología (ESP-FONO-01)",
+          "intfloat/multilingual-e5-small": "abstiene_bien",
+          "léxico de respaldo": "abstiene_bien",
+          "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2": "abstiene_bien"
+        },
+        {
+          "id": "F04",
+          "jaccard_max": 0.0323,
+          "seccion_mas_parecida": "7. Examen: Ecografía Abdominal y Renal (IMG-301)",
+          "intfloat/multilingual-e5-small": "abstiene_bien",
+          "léxico de respaldo": "abstiene_bien",
+          "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2": "abstiene_bien"
+        },
+        {
+          "id": "F07",
+          "jaccard_max": 0.0536,
+          "seccion_mas_parecida": "4. Medicina General (ESP-MED-GEN)",
+          "intfloat/multilingual-e5-small": "abstiene_bien",
+          "léxico de respaldo": "abstiene_bien",
+          "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2": "fp"
+        },
+        {
+          "id": "F05",
+          "jaccard_max": 0.0556,
+          "seccion_mas_parecida": "10. Examen: Mamografía Bilateral y Ecografía Mamaria (IMG-501)",
+          "intfloat/multilingual-e5-small": "abstiene_bien",
+          "léxico de respaldo": "abstiene_bien",
+          "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2": "abstiene_bien"
+        },
+        {
+          "id": "F02",
+          "jaccard_max": 0.075,
+          "seccion_mas_parecida": "44. Medicina Nuclear (ESP-MED-NUCL)",
+          "intfloat/multilingual-e5-small": "abstiene_bien",
+          "léxico de respaldo": "abstiene_bien",
+          "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2": "abstiene_bien"
+        },
+        {
+          "id": "F06",
+          "jaccard_max": 0.0769,
+          "seccion_mas_parecida": "21. Cirugía General y Digestiva (ESP-CIRUG-GEN)",
+          "intfloat/multilingual-e5-small": "abstiene_bien",
+          "léxico de respaldo": "abstiene_bien",
+          "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2": "abstiene_bien"
+        },
+        {
+          "id": "F03",
+          "jaccard_max": 0.0811,
+          "seccion_mas_parecida": "44. Medicina Nuclear (ESP-MED-NUCL)",
+          "intfloat/multilingual-e5-small": "abstiene_bien",
+          "léxico de respaldo": "abstiene_bien",
+          "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2": "fp"
+        }
+      ]
+    }
+  }
 }
