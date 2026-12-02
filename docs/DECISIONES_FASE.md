@@ -24,3 +24,6 @@ Decisiones baratas de revertir, tomadas para no bloquear el trabajo. Una línea 
 | F2.4 | Las trazas de EP2 con Gemini se movieron a `evidence/ep2_gemini/`; `evidence/traza_planificador_*.json` se regeneraron con e5 (modo por defecto) y LLM mock | Sin clave nueva en `.env` no hay LLM real; se conserva la evidencia real anterior |
 | F2.4 | Los scripts que usan LLM se ejecutan con `OPENROUTER_API_KEY=` vacío | Una primera corrida tomó la clave de OpenRouter de `.env`: 3 llamadas fallaron por autenticación (clave inválida), sin costo; las trazas se regeneraron como mock |
 | F3 | Se corrigió la etiqueta de S03 en `bateria_ep3.json` tras la primera corrida | La etiqueta suponía un paso de confirmación que el diseño no tiene para un paciente sin conflictos; ningún otro caso se modificó al ver resultados |
+| F3 | La carga usa hilos en un solo proceso, con agentes separados sobre la misma BD SQLite y el mismo índice | Es como corre Streamlit (un proceso, una sesión por usuario); el modelo de embeddings se comparte |
+| F3 | Criterio de degradación de la carga: tasa de error > 1 % o p95 mayor al doble del p95 con 1 usuario | Regla explícita y reproducible; queda en `evidence/metricas/carga_mock.json` |
+| F3 | TTFT queda NO MEDIDO | El agente no usa streaming y el mock no lo simula |

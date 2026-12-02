@@ -1,0 +1,131 @@
+"""
+Prueba de carga: N usuarios concurrentes (hilos), cada uno con su propio agente, sobre la misma BD y el mismo índice.
+Mide latencia p50/p95 por turno, tasa de error y RSS máximo del proceso para 1, 5 y 20 usuarios.
+
+LLM: mock determinista (sin clave) o el de OPENAI_API_KEY con --llm real (breve: --turnos-por-usuario bajo).
+Uso:
+    python scripts/carga.py [--usuarios 1,5,20] [--turnos-por-usuario 6] [--llm mock|real]
+"""
+
+import argparse
+import json
+import os
+import shutil
+import statistics
+import subprocess
+import sys
+import tempfile
+import threading
+import time
+from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime
+from pathlib import Path
+
+RAIZ = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(RAIZ))
+os.environ["OPENROUTER_API_KEY"] = ""
+os.environ.setdefault("OBS_DIR", tempfile.mkdtemp(prefix="saludconecta_obs_carga_"))
+
+import logging
+
+logging.disable(logging.WARNING)
+
+import psutil
+
+from scripts.correr_bateria import LLMSimulado, Muestreo
+from src import config, tools_agenda
+import src.agent_orchestrator as orquestador
+from src.agent_orchestrator import SaludConectaAgent
+from src.metricas import percentil
+from src.tools_agenda import init_database
+
+GUION = [
+    "¿Qué preparación necesito para el hemograma?",
+    "Necesito una hora de cardiología en Maipú",
+    "¿Dónde tienen cobertura?",
+    "¿Cómo me preparo para la colonoscopía?",
+    "Necesito hora de medicina general en La Florida",
+    "¿Cuál es la preparación para un PET-CT?",
+]
+
+
+def usuario(indice: int, turnos: int, directorio: Path, llm):
+    agente = SaludConectaAgent(llm=llm, persist_directory=str(directorio / "chroma"))
+    resultados = []
+    for t in range(turnos):
+        inicio = time.perf_counter()
+        try:
+            r = agente.process_message(GUION[(indice + t) % len(GUION)])
+            error = "degradado" if "no está disponible" in r["response"] or "temporalmente" in r["response"] else None
+        except Exception as e:  # una excepción hacia el usuario es justamente lo que se mide
+            error = type(e).__name__
+        resultados.append(((time.perf_counter() - inicio) * 1000, error))
+    return resultados
+
+
+def nivel(n: int, turnos: int, directorio: Path, llm) -> dict:
+    with Muestreo() as m, ThreadPoolExecutor(max_workers=n) as pool:
+        inicio = time.perf_counter()
+        lotes = list(pool.map(lambda i: usuario(i, turnos, directorio, llm), range(n)))
+        total_s = time.perf_counter() - inicio
+    filas = [x for lote in lotes for x in lote]
+    lat = [ms for ms, _ in filas]
+    errores = [e for _, e in filas if e]
+    return {
+        "usuarios": n, "turnos": len(filas), "duracion_s": round(total_s, 2),
+        "turnos_por_s": round(len(filas) / total_s, 2),
+        "latencia_ms": {"p50": round(percentil(lat, 50), 1), "p95": round(percentil(lat, 95), 1),
+                        "max": round(max(lat), 1)},
+        "tasa_error": round(len(errores) / len(filas), 4), "errores": dict((e, errores.count(e)) for e in set(errores)),
+        "rss_mb_max": round(max(m.rss), 1) if m.rss else None,
+        "cpu_pct_media": round(statistics.mean(m.cpu), 1) if m.cpu else None,
+    }
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__.split("\n")[1])
+    parser.add_argument("--usuarios", default="1,5,20")
+    parser.add_argument("--turnos-por-usuario", type=int, default=6)
+    parser.add_argument("--llm", choices=["mock", "real"], default="mock")
+    parser.add_argument("--salida", default=str(RAIZ / "evidence" / "metricas" / "carga_mock.json"))
+    args = parser.parse_args()
+
+    if args.llm == "real" and not os.getenv("OPENAI_API_KEY"):
+        print("NO MEDIDO: sin OPENAI_API_KEY en .env")
+        return 0
+    llm = LLMSimulado() if args.llm == "mock" else config.get_llm(timeout=20.0)
+    if args.llm == "mock":
+        orquestador.get_llm_credentials = lambda: ("mock-token", "")
+
+    directorio = Path(tempfile.mkdtemp(prefix="saludconecta_carga_"))
+    tools_agenda.DB_PATH = directorio / "his.db"
+    config.COMPROBANTES_DIR = directorio / "comprobantes"
+    init_database(force_reset=True)
+    SaludConectaAgent(llm=llm, persist_directory=str(directorio / "chroma"))  # índice y modelo listos antes de medir
+    rss_reposo = psutil.Process().memory_info().rss / 2**20
+    try:
+        niveles = [nivel(int(n), args.turnos_por_usuario, directorio, llm) for n in args.usuarios.split(",")]
+    finally:
+        shutil.rmtree(directorio, ignore_errors=True)
+
+    base = niveles[0]["latencia_ms"]["p95"]
+    degradacion = next((n["usuarios"] for n in niveles if n["tasa_error"] > 0.01 or n["latencia_ms"]["p95"] > 2 * base), None)
+    resultado = {
+        "llm": "mock" if args.llm == "mock" else getattr(llm, "model_name", "?"),
+        "fecha": datetime.now().isoformat(timespec="seconds"),
+        "commit": subprocess.run(["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True, cwd=RAIZ).stdout.strip(),
+        "embeddings": config.LOCAL_EMBEDDING_MODEL or "léxico de respaldo",
+        "etiqueta": "NO COMPARABLE: mock determinista" if args.llm == "mock" else "",
+        "rss_mb_reposo": round(rss_reposo, 1),
+        "criterio_degradacion": "primer nivel con tasa de error > 1 % o p95 mayor al doble del p95 con 1 usuario",
+        "primer_nivel_degradado": degradacion,
+        "niveles": niveles,
+    }
+    Path(args.salida).parent.mkdir(parents=True, exist_ok=True)
+    Path(args.salida).write_text(json.dumps(resultado, ensure_ascii=False, indent=2), encoding="utf-8")
+    print(json.dumps(resultado, ensure_ascii=False, indent=1))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
