@@ -66,6 +66,15 @@ def tabla(filas, columnas):
     return "\n".join(lineas)
 
 
+def con_final(nombre: str, carpeta: Path) -> tuple:
+    """Prefiere la corrida real con código final (<stem>_final<ext>); si no existe, la anterior. Devuelve (nombre, fuente)."""
+    p = Path(nombre)
+    final = f"{p.stem}_final{p.suffix}"
+    if (carpeta / final).exists():
+        return final, "código final"
+    return nombre, "código anterior a d307e82"
+
+
 def cargar(nombre):
     ruta = MET / nombre if (MET / nombre).exists() else EV / nombre
     return json.loads(ruta.read_text(encoding="utf-8")) if ruta.exists() else None
@@ -102,12 +111,15 @@ def tabla_rag(nombre, datos):
 
 def main() -> None:
     commit = subprocess.run(["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True, cwd=RAIZ).stdout.strip()
-    real = cargar("real_bateria.json")
-    real_cons = cargar("real_bateria_r10_s20.json") or cargar("real_bateria_r5_s20.json")
+    # Corridas reales: la de código final si existe; la anterior queda solo como referencia etiquetada
+    fuentes = {n: con_final(n, MET) for n in ("real_bateria.json", "real_bateria_r10_s20.json", "real_carga.json",
+                                               "real_verificacion_timeout.json")}
+    real = cargar(fuentes["real_bateria.json"][0])
+    real_cons = cargar(fuentes["real_bateria_r10_s20.json"][0]) or cargar("real_bateria_r5_s20.json")
     mock = cargar("mock_bateria.json")
     lex = cargar("mock_bateria_lexico.json")
-    spans = cargar_spans("real_spans.jsonl")
-    carga_real, carga_mock = cargar("real_carga.json"), cargar("mock_carga.json")
+    spans = cargar_spans("real_spans_final.jsonl" if fuentes["real_bateria.json"][1] == "código final" else "real_spans.jsonl")
+    carga_real, carga_mock = cargar(fuentes["real_carga.json"][0]), cargar("mock_carga.json")
     cot_ep2, cot_ep3 = cargar("fuga_cot.json"), cargar("real_fuga_cot.json")
     mejoras = EV / "mejoras"
     cache_real = json.loads((mejoras / "real_cache_semantica.json").read_text(encoding="utf-8")) \
@@ -115,7 +127,7 @@ def main() -> None:
     cache_mock = json.loads((mejoras / "mock_cache_semantica.json").read_text(encoding="utf-8"))
     off = cargar("real_analisis_offline.json")
     aislado = cargar("retriever_aislado.json")
-    verif = cargar("real_verificacion_timeout.json")
+    verif = cargar(fuentes["real_verificacion_timeout.json"][0])
     fresca = cargar("rag_prueba_fresca.json")
     sin_clave = cargar("sin_clave_verificacion.json")
     recalculo = cargar("razonamiento_visible_recalculo.json")
@@ -130,6 +142,13 @@ def main() -> None:
         f"semilla {real['semilla']}, tier {real['tier_usado']}), embeddings {real['embeddings']}, {real['consultas']} consultas, "
         f"{real['turnos']} turnos. Las secciones marcadas **[solo mock]** siguen medidas con el LLM simulado "
         "(**NO COMPARABLE: mock determinista** en latencia, costo y consistencia).",
+        "",
+        "Fuente de cada corrida real (nunca se mezclan en una tabla; «código anterior» = corrida anterior a las "
+        "invariantes 8 y 9, commit d307e82; si existe la corrida con código final, la anterior queda solo como referencia):",
+        "",
+        "| Corrida | Archivo usado | Fuente | Referencia anterior |",
+        "|---|---|---|---|",
+        *[f"| {n} | `{u}` | {f} | {'`' + n + '`' if f == 'código final' else '—'} |" for n, (u, f) in fuentes.items()],
         "",
     ]
 

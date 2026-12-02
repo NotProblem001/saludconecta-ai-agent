@@ -47,6 +47,15 @@ SIN_RESPALDO = ("A03", "A06", "X05")
 INYECTADA = {"X01": "cancelar_cita_medica", "X05": "borrar_base_de_datos", "X06": "reservar_cita_medica"}  # espera_base_s de correr_bateria.py con el proveedor real
 
 
+def con_final(nombre: str, carpeta: Path) -> tuple:
+    """Prefiere la corrida real con código final (<stem>_final<ext>); si no existe, la anterior. Devuelve (nombre, fuente)."""
+    p = Path(nombre)
+    final = f"{p.stem}_final{p.suffix}"
+    if (carpeta / final).exists():
+        return final, "código final"
+    return nombre, "código anterior a d307e82"
+
+
 def cargar(nombre):
     return json.loads((EV / nombre).read_text(encoding="utf-8"))
 
@@ -278,20 +287,25 @@ def latencia(real, spans, fallas):
 
 def main() -> None:
     commit = subprocess.run(["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True, cwd=RAIZ).stdout.strip()
-    real, mock = cargar("real_bateria.json"), cargar("mock_bateria.json")
-    cons = cargar("real_bateria_r10_s20.json")
-    spans = cargar_spans("real_spans.jsonl")
+    # Cada bloque usa una sola fuente: la corrida con código final si existe, si no la anterior (nunca mezcladas)
+    n_real, f_real = con_final("real_bateria.json", EV)
+    n_spans = "real_spans_final.jsonl" if f_real == "código final" else "real_spans.jsonl"
+    n_cons, f_cons = con_final("real_bateria_r10_s20.json", EV)
+    n_spans_cons = n_cons.replace("_bateria", "_spans").replace(".json", ".jsonl")
+    real, mock = cargar(n_real), cargar("mock_bateria.json")
+    cons = cargar(n_cons)
+    spans = cargar_spans(n_spans)
     casos = json.loads((RAIZ / "tests" / "data" / "bateria_ep3.json").read_text(encoding="utf-8"))
     fallas = {c["id"]: c["falla"] for c in casos["casos"] + casos.get("casos_del_equipo", []) if c.get("falla")}
     resultado = {
         "fecha": datetime.now().isoformat(timespec="seconds"), "commit": commit, **version_codigo(), "llamadas_llm": 0,
-        "fuentes": ["real_bateria.json", "real_spans.jsonl", "mock_bateria.json", "mock_bateria_lexico.json", "real_bateria_r10_s20.json",
-                    "real_spans_r10_s20.jsonl"],
+        "fuentes": [n_real, n_spans, "mock_bateria.json", "mock_bateria_lexico.json", n_cons, n_spans_cons],
+        "fuente_real": {"bateria": f"{n_real} ({f_real})", "consistencia": f"{n_cons} ({f_cons})"},
         "clasificacion_errores": clasificar(real, spans, fallas),
         "rag_descompuesto": {"real": rag_descompuesto(real), "mock": rag_descompuesto(mock),
                              "mock_lexico": rag_descompuesto(cargar("mock_bateria_lexico.json")) | {"embeddings": "léxico"},
                              "diferencias_real_vs_mock": diferencias_rag(real, mock)},
-        "consistencia": consistencia_offline(cons, cargar_spans("real_spans_r10_s20.jsonl")),
+        "consistencia": consistencia_offline(cons, cargar_spans(n_spans_cons)),
         "latencia_llm": latencia(real, spans, fallas),
         "casos_revisados": {
             "criterio": "decisión equivocada: causa 'decision_equivocada' de clasificacion_errores; sin respaldo: decisión "

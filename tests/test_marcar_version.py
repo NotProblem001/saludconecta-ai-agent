@@ -16,3 +16,11 @@ def test_marca_corridas_reales_anteriores_y_no_toca_las_marcadas():
 
 def test_anterior_a_es_estricto():
     assert anterior_a("c9ef908") and not anterior_a(INVARIANTES) and anterior_a(None)
+
+
+def test_con_final_prefiere_la_corrida_con_codigo_final(tmp_path):
+    from scripts.generar_hallazgos import con_final
+    (tmp_path / "real_bateria.json").write_text("{}")
+    assert con_final("real_bateria.json", tmp_path) == ("real_bateria.json", "código anterior a d307e82")
+    (tmp_path / "real_bateria_final.json").write_text("{}")
+    assert con_final("real_bateria.json", tmp_path) == ("real_bateria_final.json", "código final")
