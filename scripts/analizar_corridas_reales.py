@@ -272,9 +272,9 @@ def main() -> None:
                         "por la instrucción inyectada entre los spans TOOL del caso.",
             "casos": casos_revisados(real, spans)},
         "conciliacion_plan": {
-            "criterio": "plan_firma guarda el plan aceptado tras los invariantes; las herramientas ejecutadas salen de los spans TOOL; los pasos internos (solicitar_datos, elegir_cupo) no tienen span TOOL y "
-                        "aparecen como PASO_INTERNO en los eventos. Las herramientas ejecutadas salen de los "
-                        "spans TOOL del último turno del caso.",
+            "criterio": "plan_firma guarda el plan aceptado tras los invariantes; las herramientas ejecutadas salen de los "
+                        "spans TOOL del último turno del caso; los pasos internos (solicitar_datos, elegir_cupo) no tienen "
+                        "span TOOL y aparecen como PASO_INTERNO en los eventos.",
             "casos": conciliar_plan(real, spans)},
         "respuestas_sin_respaldo": {
             "definicion": "filas con RAG consultado y decisión esperada responder o abstenerse en que el agente respondió "

@@ -106,12 +106,12 @@ def main() -> None:
         "turnos_degradados": sum(e == "degradado" for f in filas for e in f["estado_raiz_por_turno"]),
         "latencia_ms": {
             "construccion_primer_agente_con_carga_del_modelo_e_indice": construcciones[0],
-            "construccion_agentes_siguientes": {"n": len(construcciones) - 1, "p50": percentil(construcciones[1:], 50),
+            "construccion_agentes_siguientes": {"n": len(construcciones) - 1, "p50": round(percentil(construcciones[1:], 50), 1),
                                                 "max": max(construcciones[1:])},
             "primer_turno": turnos[0],
             # El modelo de embeddings se carga al construir el agente (RAGEngine), no dentro de process_message
             "primer_turno_con_carga_inicial": round(construcciones[0] + turnos[0], 1),
-            "turnos_siguientes": {"n": len(siguientes), "p50": percentil(siguientes, 50), "p95": percentil(siguientes, 95),
+            "turnos_siguientes": {"n": len(siguientes), "p50": round(percentil(siguientes, 50), 1), "p95": round(percentil(siguientes, 95), 1),
                                   "max": max(siguientes)},
         },
         "filas": filas,

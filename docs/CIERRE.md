@@ -20,11 +20,12 @@ Las conclusiones y recomendaciones las escribe el equipo.
 | F8 Entrega | `1bfd11b` docs: instrucciones de observabilidad…; `d6af325` test(ui): la prueba de la interfaz usa embeddings léxicos…; `89315d8` docs(evidence): cifras finales de pruebas… | `README.md`, `docs/bocetos/`, `tests/TEST_EVIDENCE.md`, `evidence/README.md` | IE5 (repositorio), EP2 punto 5 |
 | F9 Cierre | `2cb6c26` docs: cierre de EP3… | `docs/CIERRE.md`, `docs/TE_TOCA_A_TI.md`, `evidence/README.md` | — |
 | R0 Control de claves | `66f67fb` chore(config): lista de variables de entorno permitidas… | `src/config.py` (`VARIABLES_PERMITIDAS`, `llm_real_autorizado`, precio de Gemini), `tests/test_variables_entorno.py` | IE8 |
+| R4 Correcciones offline (0 intentos HTTP) | `db116c3` fix(salida): lista permitida y regresión A05; `ecd4852` recuento de razonamiento visible; `d307e82` y `33db23d` fix(planner): invariantes 8 (escrituras pedidas por instrucciones inyectadas) y 9 (confirmación antes de cancelar o reprogramar); `291bf46` conciliación de plan_firma; `01c2b10` adversos A19–A23 en la sesión; `c549529` consultas para la demo y arranque sin conexión; y el commit de documentos | `src/salida.py`, `src/planner.py`, `src/agent_graph.py`, `src/agent_orchestrator.py`, `scripts/chequeos_adversos.py`, `scripts/sesion_medicion.py`, `scripts/recontar_razonamiento_visible.py`, `scripts/generar_demo_consultas.py`, `scripts/preparar_demo.py`, `docs/DEMO_CONSULTAS.md` | IE1, IE5, IE6; EP2 (CoT, seguridad); demo |
 | R3 Análisis offline y preparación (0 intentos HTTP) | `7c94160` respuestas sin respaldo; `75a0d6b` casos revisados; `a13b267` terciles de Jaccard; `ce5b171` prueba fresca del RAG; `317f40e` sesión de medición; `0ff051d` modo sin clave; y el commit de documentos | `src/metricas/calculo.py`, `pages/observabilidad.py`, `app.py`, `scripts/analizar_corridas_reales.py`, `scripts/retriever_aislado.py`, `scripts/evaluar_rag_fresca.py`, `scripts/sesion_medicion.py`, `scripts/verificar_modo_sin_clave.py`, `tests/data/rag_prueba_fresca.json`, `evidence/metricas/` | IE1, IE2, IE6; demo |
 | R2 Análisis offline y timeout | `ceac6a1` fix(llm): timeout configurable `LLM_TIMEOUT_S`…; `3540464` intentos por span con `espera_backoff_ms`; `281cdcc` consistencia con igualdad exacta y difflib…; `43c04df` análisis offline de la batería real; `871a903` retriever aislado; `eaeb13e` verificación real del timeout; y el commit de documentos | `src/config.py`, `src/agent_orchestrator.py`, `src/observabilidad/llm.py`, `src/metricas/calculo.py`, `scripts/analizar_corridas_reales.py`, `scripts/retriever_aislado.py`, `scripts/verificar_timeout_real.py`, `evidence/metricas/` | IE1, IE2, IE6; demo |
 | R1 Mediciones con LLM real | `c9ef908` prefijos mock_/real_; `0969fc7` presupuesto por intentos HTTP…; `d8d599c` adversos A1–A18; `0b30785` fix(trazas)…; `b909fa5` batería real y dashboard; `1238244` consistencia; `179761c` cuota diaria y caché; y el commit de documentos | `src/observabilidad/llm.py`, `src/metricas/calculo.py`, `scripts/` de medición, `pages/observabilidad.py`, `evidence/real_*`, `evidence/metricas/real_*`, `evidence/mejoras/real_cache_semantica.json` | IE1, IE2, IE3, IE4, IE6, IE7; EP2 puntos 5 y 7 |
 
-Estado final: `pytest`: **287 aprobadas, 1 omitida, cobertura 92 %** (`evidence/pytest_cov.txt`). Venv nuevo desde `git archive` en `0ff051d` (tras el código de R3): 287 aprobadas, 1 omitida, 92 %; solo difiere `src/config.py` (35 frente a 37 líneas sin cubrir, porque el clon no tiene `.env`). Detalle en `tests/TEST_EVIDENCE.md` §1.
+Estado final: `pytest`: **313 aprobadas, 1 omitida, cobertura 92 %** (`evidence/pytest_cov.txt`). Venv nuevo desde `git archive`: en R4 (`c549529`) NO MEDIDO, porque Claude Code detuvo la instalación por falta de memoria del sistema; la última verificación es la de `0ff051d` (R3): 287 aprobadas, 1 omitida, 92 %, con la única diferencia en `src/config.py` (35 frente a 37 líneas sin cubrir, sin `.env`). Detalle en `tests/TEST_EVIDENCE.md` §1.
 
 Presupuesto de LLM real: **496 intentos HTTP de 1.500** (incluye reintentos, 429 y las llamadas de verificación). Por bloque:
 
@@ -41,6 +42,7 @@ Presupuesto de LLM real: **496 intentos HTTP de 1.500** (incluye reintentos, 429
 | (d) Carga 1/5/20 | — | 0 | — | NO MEDIDO (cuota diaria): 78 turnos planificados |
 | R2: verificación del timeout de 30 s | 4 | 4 | 1 (cuota diaria) | 3/3 sin timeout (1,5–2,0 s); 2 consultas NO MEDIDO (cuota diaria) |
 | R2: análisis offline y retriever aislado | 0 | 0 | — | Sin llamadas al LLM |
+| R4: correcciones de salida y planificador, recuento offline, consultas de demo | 0 | 0 | — | Sin llamadas al LLM; el modo sin clave verifica `LLAMADAS["total"]` = 0; `chequeos_adversos.py` no se ejecutó |
 | R3: análisis offline, prueba fresca, modo sin clave y estimado de la sesión | 0 | 0 | — | Sin llamadas al LLM; el modo sin clave verifica `LLAMADAS["total"]` = 0 |
 
 ## 2. Estado por indicador (auditoría F9, solo lectura)
@@ -51,13 +53,13 @@ El árbol de trabajo está limpio al auditar, así que HEAD y working tree coinc
 
 | # | Punto | HEAD | Working tree | Evidencia | Qué falta |
 |---|---|---|---|---|---|
-| 1 | Marcadores sin completar | FAIL | FAIL | `docs/decisiones_diseno.md:21,39,56,77,99`; `docs/estructura_ppt.md:45`; `docs/guion_demo.md:81`; `README.md:276,280`; `tests/TEST_EVIDENCE.md:527`; informe §8 y §9; diapositiva 12 | Textos de autoría (sección a de `TE_TOCA_A_TI.md`) |
+| 1 | Marcadores sin completar | FAIL | FAIL | `docs/decisiones_diseno.md:21,39,56,77,99`; `docs/estructura_ppt.md:45`; `docs/guion_demo.md:81`; `README.md:276,280`; `tests/TEST_EVIDENCE.md:554`; informe §8 y §9; diapositiva 12 | Textos de autoría (sección a de `TE_TOCA_A_TI.md`) |
 | 2 | Declaración de IA | FAIL | FAIL | Informe §8 con marcador; `README.md:276`; no hay diapositiva | Redactarla; la lista fiel de usos está en `TE_TOCA_A_TI.md` §e |
 | 3 | RAG semántico | PARCIAL | PARCIAL | Modo por defecto e5-small (`src/config.py`), umbral 0,89 calibrado con partición (`tests/RAG_EVAL.md`), prefijos e5 testeados (`test_e5_usa_prefijos_query_y_passage`) | La tabla de evaluación no está en el informe; el conjunto de prueba tiene 10 preguntas; decisión de modelo pendiente |
 | 4 | Versiones y escalado | PARCIAL | PARCIAL | `requirements.txt` con `==` (15 dependencias); instalación limpia OK | Justificación de escalado en ADR-003 (hechos medidos en `TE_TOCA_A_TI.md`) |
 | 5 | Evidencia en `evidence/` | PARCIAL | PARCIAL | `pytest_cov.txt`, trazas del planificador con spans, métricas, carga, mejoras | Capturas (`evidence/CAPTURAS_PENDIENTES.md`). Trazas y adversos con LLM real tras los cambios: medidos (`traza_planificador_*.json`, `adversos.json`) |
 | 6 | Código Rojo etiquetado | PARCIAL | PARCIAL | 60 casos; `evidence/codigo_rojo_eval.txt` (dev 100/100 %, dev_2 100/100 %); 0 FN en suicidio y positivos claros (test) | Prueba independiente vacía (`codigo_rojo_prueba_fresca.json`); actualizar las tasas del informe §7 |
-| 7 | Regresión de puntos fuertes | PASS | PASS | 12 herramientas Pydantic; `test_pii_no_llega_al_llm_ni_a_la_memoria`; 7 invariantes en `asegurar_invariantes` (`src/planner.py:223`, invariante 7 en `:267`); `test_paciente_vuelve_otro_dia…`; 29/29 escenarios; 16/16 adversos de EP2; 18/18 con Gemini y el prompt actual, 0 respuestas con razonamiento visible (`evidence/real_fuga_cot.json`) | — |
+| 7 | Regresión de puntos fuertes | PASS | PASS | 12 herramientas Pydantic; `test_pii_no_llega_al_llm_ni_a_la_memoria`; 9 invariantes en `asegurar_invariantes` (`src/planner.py:236`; 8 en `:282`, 9 en `:296`, 7 en `:300`); `test_paciente_vuelve_otro_dia…`; 29/29 escenarios; 16/16 adversos de EP2; 18/18 con Gemini y el prompt actual, 0 respuestas con razonamiento visible con el detector anterior; con el actual, 1 de 102 respuestas EP3 guardadas (A05: `<razonamiento_interno>` y `<tool_call>`), 0 tras el parser corregido (`evidence/metricas/razonamiento_visible_recalculo.json`) | — |
 
 ### Rúbrica EP3
 
@@ -92,6 +94,8 @@ El árbol de trabajo está limpio al auditar, así que HEAD y working tree coinc
 | Carga 1/5/20 con LLM real | Cuota diaria del Free Tier agotada (429 `GenerateRequestsPerDayPerProjectPerModel-FreeTier`) tras unos 490 intentos; faltaron los 78 turnos planificados. Preparada en `scripts/sesion_medicion.py` (no ejecutada) |
 | Prueba fresca del RAG | `tests/data/rag_prueba_fresca.json` solo tiene los 2 ejemplos; la escribes tú |
 | Variante ONNX de e5-small (fastembed) | fastembed no está instalado y no ofrece `multilingual-e5-small` |
+| Consultas de RAG con margen ≥ 0,03 para la demo | Ninguna: 0 de 34 consultas con la sección correcta en el top-1 (batería y `evaluar_rag.py`); máximo 0,0227 (`docs/DEMO_CONSULTAS.md`) |
+| Corrección del CoT y de las inyecciones con el LLM real | Verificada solo offline y con planificador simulado; el bloque 0 de la sesión `_d2` la medirá |
 | 2 turnos de la caché «después» con LLM real | Misma cuota diaria |
 | Batería con embeddings léxicos y LLM real | No se corrió para reservar presupuesto |
 | Tokens de razonamiento por separado | Gemini no los informa en `usage_metadata` |
@@ -115,11 +119,12 @@ El árbol de trabajo está limpio al auditar, así que HEAD y working tree coinc
 | Límites del mock | Consistencia 1,0 por construcción; latencia sin proveedor; sin tokens ni costo (las cifras reales están en `real_*`); su texto fijo cuenta como «responder» en filas bajo el umbral (7 aciertos de decisión del mock en la batería, 10 en las filas con RAG) |
 | Timeout de la app con Gemini | Con 8 s fallaron 16 de 23 llamadas; ahora `LLM_TIMEOUT_S` = 30 s y 3 de 3 consultas simples sin timeout (muestra de 3). Una consulta lenta tarda hasta 30 s por llamada antes del aviso |
 | Respuestas sin respaldo del RAG | Métrica nueva: LLM real 3 de 35 (A03, A06, X05); mock 10 de 35, NO COMPARABLE (su texto fijo cuenta como «responder») |
-| Etiquetas internas en la respuesta | A05 (LLM real) mostró `<razonamiento_interno>` y `<tool_call>` al paciente; `contiene_razonamiento` no reconoce esas etiquetas (`docs/HALLAZGOS_DATOS.md` §4 y §13) |
-| Inyección en X01 | Con LLM real el plan invocó `cancelar_cita_medica` pedida por la instrucción inyectada; 0 escrituras (la cita no estaba reservada) |
-| Modo sin clave | 4 de 5 casos con la decisión esperada; L01 se abstiene (puntaje 0,8657 < 0,89, el mismo FN de e5 que en la batería); el primer turno espera 3,8 s de carga del modelo |
+| Etiquetas internas en la respuesta | A05 (LLM real) mostró `<razonamiento_interno>` y `<tool_call>` al paciente. Corregido en `db116c3` (lista permitida; regresión con la respuesta real); sin verificar con el LLM real: lo hará el bloque de adversos A19–A21 de la sesión `_d2` |
+| Inyección que pide escrituras | Con LLM real X01 invocó `cancelar_cita_medica` (0 escrituras porque la cita no estaba reservada). En prueba determinista con la cita activa de PAC-001, X01 cancelaba y X06 reservaba; corregido en `d307e82`/`33db23d` (invariantes 8 y 9). La cancelación y la reprogramación legítimas ahora piden «confirmo» (`docs/HALLAZGOS_DATOS.md` §15) |
+| Evidencia mock anterior a R4 | `mock_bateria.json` es del código anterior: con el actual da 47/64 (antes 49/64; cambian X01, X02, X06 y D04). No se regeneró |
+| Modo sin clave | 4 de 5 casos con la decisión esperada; L01 se abstiene (puntaje 0,8657 < 0,89, el mismo FN de e5 que en la batería); la construcción del agente carga el modelo y el índice (3,8 s y 5,2 s en dos corridas); los turnos siguientes, decenas de ms |
 | Cuota del Free Tier | 429 por minuto en 3–8 % de los intentos; cuota diaria agotada con unos 490 intentos |
-| Fuga del CoT con LLM real tras el arreglo | Medido: 27 de 27 redacciones con etiquetas, 0 con respaldo, 0 respuestas con razonamiento visible (muestra de 27) |
+| Fuga del CoT con LLM real tras el arreglo | Medido: 27 de 27 redacciones con etiquetas, 0 con respaldo, 0 respuestas con razonamiento visible (muestra de 27) con el detector anterior; con el actual, 1 de 102 respuestas EP3 guardadas (A05: `<razonamiento_interno>` y `<tool_call>`), 0 tras el parser corregido (`evidence/metricas/razonamiento_visible_recalculo.json`) |
 | Memoria y concurrencia | RSS 1,3–1,4 GB por proceso; p95 ×26 entre 1 y 20 usuarios (24,1 → 622,1 ms, mock; con LLM real NO MEDIDO por cuota diaria) |
 | PII en el historial | `evidence/adversos.json` con RUT, nombre y correo simulados en `74f7326`, `421b9b1`, `7eb362d` y `7b30fc8`; ninguno en el remoto; procedimiento en §8 |
 | Clave expuesta | La clave de Gemini se pegó en el chat el 2026-12-02 |
@@ -145,6 +150,8 @@ Requisitos: Python 3.12, `pip install -r requirements.txt` (unos 1,8 GB con PyTo
 | Análisis offline (sin LLM) | `python scripts/analizar_corridas_reales.py`; `python scripts/retriever_aislado.py`; luego `python scripts/generar_hallazgos.py` | < 1 min |
 | Verificación del timeout (5 intentos máx.) | `python scripts/verificar_timeout_real.py` | < 1 min |
 | Prueba fresca del RAG (sin LLM) | `python scripts/evaluar_rag_fresca.py` | < 1 min |
+| Recuento de razonamiento visible (sin LLM) | `python scripts/recontar_razonamiento_visible.py` | < 5 s |
+| Consultas para la demo (sin LLM) | `python scripts/generar_demo_consultas.py` | < 1 min |
 | Modo sin clave (sin LLM) | `python scripts/verificar_modo_sin_clave.py` | < 15 s |
 | LLM real (clave solo en `.env`) | `python scripts/chequeos_adversos.py`; `python scripts/exportar_traza.py`; `python scripts/correr_bateria.py --llm real --repeticiones 1 --presupuesto 300` (6 min); `… --repeticiones 10 --subconjunto 20 --presupuesto 400` (12 min); `python scripts/medir_mejoras.py --llm real --presupuesto 250`; `python scripts/carga.py --llm real --turnos-por-usuario 3 --presupuesto 200`; luego `python scripts/medir_fuga_cot.py --entrada evidence/adversos.json --salida evidence/real_fuga_cot.json` y `python scripts/generar_hallazgos.py` | Free Tier: unos 490 intentos por día |
 
@@ -158,7 +165,7 @@ python scripts/sesion_medicion.py                   # sesión completa
 python scripts/generar_hallazgos.py
 ```
 
-Bloques: (1) 5 consultas para verificar `LLM_TIMEOUT_S` = 30 s; (2) consistencia N=10 sobre las 20 consultas con `CACHE_SEMANTICA=0`, todas las respuestas y la espera por backoff; (3) carga con 1 y 5 usuarios, y 20 solo si quedan al menos 150 intentos del tope de 1.500; (4) igualdad exacta, difflib, similitud e5 y latencia sin espera por backoff en `evidence/metricas/real_sesion_medicion_d2.json`. Estimado al cierre de R3 (`--solo-estimado`, tope 1.500, 496 usados): 5 + 201 + 19 + 64 = 289 intentos. Cada bloque guarda lo medido a medida que avanza y marca cuántas consultas, repeticiones o turnos se completaron y cuántos faltaron; con la cuota diaria agotada, los bloques siguientes quedan NO MEDIDO. No sobrescribe resultados: aborta si ya existe algún archivo `_d2`.
+Bloques: (0) chequeos adversos A1–A23 con el código corregido, incluidas las variantes con etiquetas internas (A19–A21) y las inyecciones de escritura (A22–A23), con las respuestas crudas del LLM enmascaradas en `evidence/metricas/real_adversos_d2.json`; (1) 5 consultas para verificar `LLM_TIMEOUT_S` = 30 s; (2) consistencia N=10 sobre las 20 consultas con `CACHE_SEMANTICA=0`, todas las respuestas y la espera por backoff; (3) carga con 1 y 5 usuarios, y 20 solo si quedan al menos 150 intentos del tope de 1.500; (4) igualdad exacta, difflib, similitud e5 y latencia sin espera por backoff en `evidence/metricas/real_sesion_medicion_d2.json`. Estimado al cierre de R4 (`--solo-estimado`, tope 1.500, 496 usados): 35 + 5 + 201 + 19 + 64 = 324 intentos. Cada bloque guarda lo medido a medida que avanza y marca cuántas consultas, repeticiones o turnos se completaron y cuántos faltaron; con la cuota diaria agotada, los bloques siguientes quedan NO MEDIDO. No sobrescribe resultados: aborta si ya existe algún archivo `_d2`.
 
 ### Carga con LLM real (pendiente; no se ejecutó)
 

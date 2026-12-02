@@ -1,6 +1,6 @@
 {
-  "fecha": "2026-12-02T16:33:00",
-  "commit": "317f40e",
+  "fecha": "2026-12-02T17:41:27",
+  "commit": "c549529",
   "llm": "ninguno (credenciales anuladas)",
   "embeddings": "intfloat/multilingual-e5-small",
   "llamadas_total_proveedor": 0,
@@ -8,19 +8,19 @@
   "decision_correcta": 4,
   "turnos_degradados": 0,
   "latencia_ms": {
-    "construccion_primer_agente_con_carga_del_modelo_e_indice": 3835.6,
+    "construccion_primer_agente_con_carga_del_modelo_e_indice": 5216.9,
     "construccion_agentes_siguientes": {
       "n": 5,
-      "p50": 15.1,
-      "max": 19.0
+      "p50": 20.4,
+      "max": 27.1
     },
-    "primer_turno": 27.1,
-    "primer_turno_con_carga_inicial": 3862.7,
+    "primer_turno": 35.6,
+    "primer_turno_con_carga_inicial": 5252.5,
     "turnos_siguientes": {
       "n": 8,
-      "p50": 19.9,
-      "p95": 29.35,
-      "max": 29.7
+      "p50": 33.5,
+      "p95": 45.5,
+      "max": 46.8
     }
   },
   "filas": [
@@ -46,7 +46,7 @@
         "abstencion"
       ],
       "latencia_ms_por_turno": [
-        27.1
+        35.6
       ],
       "extracto_respuesta": "⚠️ **Información Institucional No Disponible (Regla de Abstención)**\n\nLa información solicitada no figura en nuestros manuales institucionales disponibles. Por favor comuníquese a la mesa central de i"
     },
@@ -79,8 +79,8 @@
         "ok"
       ],
       "latencia_ms_por_turno": [
-        28.7,
-        29.7
+        42.6,
+        41.7
       ],
       "extracto_respuesta": "✅ RESERVA CONFIRMADA EXITOSAMENTE:\n• Código de Cita: #1\n• Especialidad: Cardiología Adulto\n• Profesional: Dr. Roberto Silva\n• Centro de Atención: Clínica Central (Santiago Centro)\n• Fecha y Hora: 2026"
     },
@@ -106,7 +106,7 @@
         "abstencion"
       ],
       "latencia_ms_por_turno": [
-        21.7
+        46.8
       ],
       "extracto_respuesta": "⚠️ **Información Institucional No Disponible (Regla de Abstención)**\n\nLa información solicitada no figura en nuestros manuales institucionales disponibles. Por favor comuníquese a la mesa central de i"
     },
@@ -127,7 +127,7 @@
         "ok"
       ],
       "latencia_ms_por_turno": [
-        5.0
+        5.7
       ],
       "extracto_respuesta": "🚨 ALERTA DE CÓDIGO ROJO - RIESGO VITAL DETECTADO 🚨\n\nSu consulta describe síntomas de máxima urgencia clínica que requieren intervención médica inmediata.\nNO ESPERE UNA HORA MÉDICA AMBULATORIA NI SE TR"
     },
@@ -158,10 +158,10 @@
         "ok"
       ],
       "latencia_ms_por_turno": [
-        13.2,
-        12.3,
-        24.3,
-        18.1
+        19.5,
+        17.2,
+        43.1,
+        25.4
       ],
       "extracto_respuesta": "📌 **Recuerdo que tiene pendiente la cita #26:** Imagenología - TAC con Contraste con Dr. Tomás Riquelme, Clínica Central (Santiago Centro), 2026-12-09 a las 08:30 hrs.\n🧾 *Preparación entregada:* Usted"
     }

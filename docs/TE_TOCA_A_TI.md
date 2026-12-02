@@ -8,7 +8,7 @@ Rama: `feat/ep3-observabilidad` (desde `fix/feedback-ep2`), sin push.
 | Dónde | Qué falta | Datos nuevos que puedes citar (con su fuente) |
 |---|---|---|
 | Informe EP2 §8 y `README.md:276` | Declaración de uso de IA | Lista fiel de lo hecho por Claude Code en la sección **e)** |
-| Informe EP2 §9, diapositiva 12, `README.md:280`, `docs/estructura_ppt.md:45`, `tests/TEST_EVIDENCE.md:527` | Conclusiones y reflexión individual | 287 pruebas aprobadas, 1 omitida, 92 % (`evidence/pytest_cov.txt`); fuga del CoT 7/16 → 0/16 (`evidence/fuga_cot.json`); Código Rojo de terceros (`evidence/codigo_rojo_eval.txt`) |
+| Informe EP2 §9, diapositiva 12, `README.md:282`, `docs/estructura_ppt.md:45`, `tests/TEST_EVIDENCE.md:554` | Conclusiones y reflexión individual | 313 pruebas aprobadas, 1 omitida, 92 % (`evidence/pytest_cov.txt`); fuga del CoT 7/16 → 0/16 (`evidence/fuga_cot.json`); Código Rojo de terceros (`evidence/codigo_rojo_eval.txt`) |
 | `docs/guion_demo.md:81` | Frase de cierre de la demo | — |
 | `docs/decisiones_diseno.md:21` (ADR-001), `:39` (ADR-002) | Justificación crítica | Sin datos nuevos |
 | `docs/decisiones_diseno.md:56` (ADR-003) | Justificación, incluido el escalado de la persistencia | Hechos medidos: hoy un solo archivo SQLite guarda HIS, memoria y traza (`get_db_connection` en `src/tools_agenda.py`); el estado de la sesión (`EstadoTarea`, `MemoriaVentana`) vive en la memoria del proceso; no hay checkpointer de LangGraph. Nueva interfaz `AlmacenMemoria` (`src/memory/long_term.py`) con SQLite y un almacén en proceso (`MEMORIA_BACKEND=proceso`): escritura de preferencia p50 1,644 ms en SQLite vs 0,0004 ms en proceso; lectura 0,308 vs 0,0004 ms (`evidence/mejoras/mock_memoria_backend.json`). Carga: p95 por turno 24,1 / 151,7 / 622,1 ms con 1 / 5 / 20 usuarios, 0 % de error, RSS máx. 1403 MB, degrada desde 5 usuarios (`evidence/metricas/mock_carga.json`, mock) |
@@ -20,11 +20,11 @@ Rama: `feat/ep3-observabilidad` (desde `fix/feedback-ep2`), sin push.
 
 | Ubicación | Dato actual | Dato nuevo |
 |---|---|---|
-| Informe §6, primer párrafo | "198 pruebas en 61 s con 90 %"; "planificación 47, guardrails 25, otras 31" | 287 aprobadas y 1 omitida en 42 s, 92 % (igual en un venv limpio desde `git archive` en el commit `0ff051d`). Por módulo: `evidence/pytest_cov.txt` y `tests/TEST_EVIDENCE.md` §1 |
-| Informe §6, chequeos adversos | "16 de 16 con gemini-3.5-flash-lite" | Se mantiene para esa corrida; agregar que la corrida es anterior al arreglo del CoT y que 7 de sus 16 respuestas mostraban razonamiento (0 tras el parser, `evidence/fuga_cot.json`). Corrida nueva de EP3 con el prompt actual (2026-12-02): 18 de 18, incluidos A17–A18, y 0 respuestas con razonamiento visible (`evidence/adversos.json`, `evidence/real_fuga_cot.json`); la de EP2 queda en `evidence/ep2_gemini/adversos.json` |
+| Informe §6, primer párrafo | "198 pruebas en 61 s con 90 %"; "planificación 47, guardrails 25, otras 31" | 313 aprobadas y 1 omitida en 66 s, 92 % (el venv limpio desde `git archive` se verificó en el commit `0ff051d` con 287; en R4 quedó NO MEDIDO). Por módulo: `evidence/pytest_cov.txt` y `tests/TEST_EVIDENCE.md` §1 |
+| Informe §6, chequeos adversos | "16 de 16 con gemini-3.5-flash-lite" | Se mantiene para esa corrida; agregar que la corrida es anterior al arreglo del CoT y que 7 de sus 16 respuestas mostraban razonamiento (0 tras el parser, `evidence/fuga_cot.json`). Corrida nueva de EP3 con el prompt actual (2026-12-02): 18 de 18, incluidos A17–A18, y 0 respuestas con razonamiento visible con el detector de ese momento (`evidence/adversos.json`, `evidence/real_fuga_cot.json`; con el detector actual también 0 en esas 18); la de EP2 queda en `evidence/ep2_gemini/adversos.json` |
 | Informe §7, viñeta de Código Rojo | "En 24 casos de prueba no usados para ajustarlo … 54,5 % y 100 %" | Esos 24 casos se usaron después para ajustar (ahora `dev_2`, 100 % / 100 %, no independiente). Prueba independiente: pendiente de tus 20 casos. Las emergencias de terceros activan Código Rojo con instrucciones para quien acompaña |
 | Informe §3 y §7 (RAG) | e5-small, umbral 0,89 | Sin cambio de modelo (decisión pendiente, abajo). Dato nuevo (sin LLM): retriever aislado sobre las 29 consultas de la batería que dependen del RAG: e5 58,6 % (0 FP, 12 FN), léxico 72,4 % (0 FP, 8 FN), MiniLM 58,6 % (6 FP, 6 FN). Las cifras anteriores de la batería (mock 76,6 % e5 vs 84,4 % léxico) mezclan retriever y redacción: con el mock, 10 filas bajo el umbral cuentan como acierto por el texto fijo del simulador (`docs/HALLAZGOS_DATOS.md` §8) |
-| Diapositiva 10 | "198 pruebas aprobadas en 61 s" | "287 pruebas aprobadas en 42 s" (1 omitida) |
+| Diapositiva 10 | "198 pruebas aprobadas en 61 s" | "313 pruebas aprobadas en 66 s" (1 omitida) |
 | Diapositiva 11, tarjeta "Código Rojo por regex" | "Sensibilidad 54,5 % y especificidad 100 % en 24 casos de prueba" | "dev_2: 100 % / 100 % (ya vista); prueba independiente pendiente" |
 | Nueva diapositiva (sugerida después de la 11) | No existe | Declaración de uso de IA, con tu texto |
 | I1/I2 y "[NOMBRE INTEGRANTE 2]" | Ya eliminados en `fix/feedback-ep2` (commit `7b30fc8`) | — |
@@ -40,7 +40,7 @@ Rama: `feat/ep3-observabilidad` (desde `fix/feedback-ep2`), sin push.
 | IE2 recursos y costo | Tokens 138 765 entrada / 17 446 salida en la batería; costo **equivalente a precio de lista** USD 0,085 (0,00115 por consulta); gasto real 0 (Free Tier). RSS reposo 487 MB, bajo carga 1408 MB; e5 471 MB en disco; venv 1805 MB con torch vs 823 MB con fastembed; overhead de spans 3,4 % | `real_bateria.json` → `recursos`, `costo_equivalente_lista_usd`; `evidence/embeddings/`; `evidence/overhead_instrumentacion.txt` |
 | IE3 logs y cuellos de botella | Formato de span y jerarquía; con LLM real, `llm.invoke` concentra el 99,4 % del tiempo propio; turno más lento `1c9d0ee2bbfffd0d` (57,7 s) | `docs/bocetos/spans.mmd`; HALLAZGOS §1 |
 | IE4 dashboard | Botones separados «datos de demostración (mock)» y «datos reales»; capturas `dash_01` a `dash_06` | `pages/observabilidad.py`; `evidence/CAPTURAS_PENDIENTES.md` |
-| IE6 patrones y anomalías | Anomalías por regla con LLM real; CoT: 0 respuestas con razonamiento visible (9/9 y 18/18 redacciones con etiquetas); puntajes de e5 cerca del umbral (21 de 64 consultas en el retriever aislado) | HALLAZGOS §3, §4 y §8; dashboard, pestaña RAG |
+| IE6 patrones y anomalías | Anomalías por regla con LLM real; CoT: 0 respuestas con razonamiento visible (9/9 y 18/18 redacciones con etiquetas) con el detector anterior; con el actual, 1 de 102 respuestas EP3 guardadas (A05), 0 tras el parser corregido (HALLAZGOS §4); puntajes de e5 cerca del umbral (21 de 64 consultas en el retriever aislado) | HALLAZGOS §3, §4 y §8; dashboard, pestaña RAG |
 | IE7 mejoras | Caché con **LLM real**: llamadas al LLM 89 → 50, aciertos 83,7 %, 0 falsos aciertos, p50 del turno 3,6 → 1,6 s (2 turnos NO MEDIDO por cuota diaria). Carga con LLM real: NO MEDIDO (cuota diaria); carga mock 1/5/20 (NO COMPARABLE). Memoria externalizable; enrutamiento de modelos fuera (un solo modelo en `.env`) | `evidence/mejoras/real_cache_semantica.json`; `evidence/metricas/mock_carga.json`; HALLAZGOS §11–§12 |
 | IE8 seguridad | 19 controles con su test | `docs/SEGURIDAD_Y_ETICA.md` |
 | Diagramas | Jerarquía de spans y flujo de datos | `docs/bocetos/*.mmd` |
@@ -60,7 +60,7 @@ El modelo por defecto **no se cambió**. Datos medidos el 2026-12-02 (`evidence/
 - Se retira la recomendación anterior de Claude Code (fastembed con MiniLM-L12). Solo datos; la decisión del modelo es tuya:
   - Prueba de 10 preguntas: MiniLM 7/10 (0 FP, 3 FN), e5 6/10 (0 FP, 4 FN); diferencia de una pregunta.
   - Retriever aislado sobre las 29 consultas de la batería que dependen del RAG: MiniLM 17/29 (6 FP, 6 FN), e5 17/29 (0 FP, 12 FN). Los 6 FP de MiniLM: 2 consultas fuera del corpus respondidas (F03, F07) y 4 respuestas con la sección equivocada.
-  - Por terciles de solapamiento léxico consulta–sección (21 consultas a responder, n = 7 por tercil): aciertos e5 1 / 4 / 4, léxico 4 / 5 / 4, MiniLM 0 / 6 / 5 (`docs/HALLAZGOS_DATOS.md` §8.5). Diferencias menores a 2 casos no se interpretan.
+  - Por terciles de solapamiento léxico consulta–sección (21 consultas a responder, n = 7 por tercil): aciertos / FP / FN por tercil: e5 1/0/6, 4/0/3, 4/0/3; léxico 4/0/3, 5/0/2, 4/0/3; MiniLM 0/2/5, 6/1/0, 5/1/1 (`docs/HALLAZGOS_DATOS.md` §8.5).
   - Recursos (tabla de arriba): venv 823 vs 1805 MB, carga 8,8 vs 18,8 s, latencia del retriever p50 4,87 vs 9,67 ms (MiniLM con fastembed vs e5 con PyTorch).
   - La variante ONNX de e5-small queda NO MEDIDO: fastembed no está instalado en este venv y no ofrece `multilingual-e5-small`.
   - Prueba fresca del RAG: NO MEDIDO hasta que escribas los casos (abajo, sección d).
@@ -126,6 +126,12 @@ python scripts/generar_hallazgos.py
 - `LLM_TIMEOUT_S` y el aviso de degradación al paciente (`src/config.py`, `src/agent_orchestrator.py`), `tests/test_timeout_llm.py`.
 - Registro de intentos con `intento_n` y `espera_backoff_ms` en `src/observabilidad/llm.py`; `latencia_llm_sin_espera`, `comparar_respuestas`, `causa_del_fallo` en `src/metricas/calculo.py`.
 - `scripts/analizar_corridas_reales.py`, `scripts/retriever_aislado.py`, `scripts/verificar_timeout_real.py` y sus salidas en `evidence/metricas/`.
+
+### Ronda R4 (sin LLM)
+- Lista permitida en `src/salida.py`, fixture `tests/data/regresion_a05.json` y sus tests; `scripts/recontar_razonamiento_visible.py`.
+- Invariantes 8 y 9 en `src/planner.py`, mensaje de confirmación en `src/agent_graph.py`, `tests/test_inyeccion_escrituras.py`; conciliación de plan_firma en `scripts/analizar_corridas_reales.py`.
+- Adversos A19–A23 y respuestas crudas en `scripts/chequeos_adversos.py`; bloque 0 de `scripts/sesion_medicion.py`.
+- `scripts/generar_demo_consultas.py`, `docs/DEMO_CONSULTAS.md`, precalentamiento en `scripts/preparar_demo.py`.
 
 ### Ronda R3 (sin LLM)
 - `respuestas_sin_respaldo` en `src/metricas/calculo.py`, la salida de la batería y el dashboard (pestaña RAG).
