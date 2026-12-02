@@ -48,6 +48,15 @@ _(se completa en las fases siguientes)_
 - `tests/test_observabilidad.py`, `scripts/benchmark_overhead.py`, `scripts/barrido_pii.py`, `evidence/overhead_instrumentacion.txt`.
 - Re-enmascarado de `evidence/adversos.json`.
 
+### Fase 2
+- `src/salida.py`, cambios de formato en `src/prompts.py` (system prompt y few-shots con etiquetas), `tests/test_salida_cot.py`, `scripts/medir_fuga_cot.py`, `evidence/fuga_cot.json`, chequeos A17 y A18.
+- Cambios del detector de Código Rojo (`src/security_guardrails.py`), los 60 casos de `tests/data/codigo_rojo_casos.json` (escritos por Claude Code en EP2, renombrada la partición), el esquema de `codigo_rojo_prueba_fresca.json` y sus 2 ejemplos, y los tests.
+- `scripts/comparar_embeddings.py`, `scripts/preparar_demo.py`, `evidence/embeddings/`, la reescritura de `scripts/exportar_traza.py` y las trazas regeneradas.
+
+### Fase 3
+- Las 64 consultas de `tests/data/bateria_ep3.json` y sus etiquetas esperadas (la de S03 corregida tras la primera corrida).
+- `src/metricas/`, `scripts/correr_bateria.py`, `scripts/carga.py`, `tests/test_metricas.py` y todo `evidence/metricas/`.
+
 ## f) Pendientes administrativos
 
 - Poner una clave rotada en `.env` (`OPENAI_API_KEY`, `OPENAI_BASE_URL`, `MODEL_NAME`) si quieres mediciones con LLM real. Hoy no está: todo lo de LLM real queda "NO MEDIDO".
