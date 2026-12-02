@@ -132,7 +132,14 @@ def main() -> None:
             }
             ruta = Path(args.salida) / f"traza_planificador_{clave}.json"
             ruta.parent.mkdir(parents=True, exist_ok=True)
-            ruta.write_text(json.dumps(enmascarar(documento), ensure_ascii=False, indent=2), encoding="utf-8")
+            # Los spans ya pasaron por el enmascarador central al exportarse; enmascarar() de nuevo borraría su
+            # campo "nombre" (clave sensible para pacientes) y la traza perdería el nombre de cada span
+            spans = [[t.pop("spans") for t in s["turnos"]] for s in datos]
+            documento = enmascarar(documento)
+            for sesion, lista in zip(documento["sesiones"], spans):
+                for turno, sp in zip(sesion["turnos"], lista):
+                    turno["spans"] = sp
+            ruta.write_text(json.dumps(documento, ensure_ascii=False, indent=2), encoding="utf-8")
             print(f"{ruta} | llm: {modo} | embeddings: {embeddings} | {sum(len(s['turnos']) for s in datos)} turnos")
     finally:
         shutil.rmtree(directorio, ignore_errors=True)
