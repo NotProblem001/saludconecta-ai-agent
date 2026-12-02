@@ -31,3 +31,6 @@ Decisiones baratas de revertir, tomadas para no bloquear el trabajo. Una línea 
 | F4 | `MAX_TOKENS_SESION` = 60 000 y `MAX_TOKENS_MINUTO` = 20 000 por defecto | Valores de arranque configurables por entorno; al excederse no se llama al proveedor y responde el motor local |
 | F4 | La moderación descarta la redacción del LLM si trae razonamiento o diagnóstico categórico, y enmascara si trae PII | Las respuestas deterministas del agente (p. ej. la confirmación de reserva al propio paciente) no pasan por la moderación |
 | F4 | La purga solo borra archivos con nombre `AAAA-MM-DD.jsonl` | Evita borrar archivos ajenos en el directorio de trazas |
+| F5 | El dashboard es `pages/observabilidad.py` (autodescubrimiento de Streamlit) | Es lo pedido; `app.py` no usa `st.navigation`, así que no hay conflicto entre APIs de multipágina |
+| F5 | Gráficos con Altair (ya instalado con Streamlit) y la paleta categórica validada del skill dataviz | Sin dependencias nuevas; la paleta pasó el validador en modo claro y oscuro (3 colores bajo 3:1 en claro: se compensa con tablas) |
+| F5 | La página elige una corrida a la vez: mock y real nunca se mezclan en un gráfico | Regla de honestidad de métricas; las corridas NO MEDIDO se listan como aviso |
