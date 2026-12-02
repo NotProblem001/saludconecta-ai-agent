@@ -4,7 +4,7 @@ Cálculo de las métricas de EP3 con datos sintéticos de resultado conocido.
 
 import pytest
 
-from src.metricas import (acierto_herramienta, acierto_seccion, codigo_rojo_precision_recall, comparar_respuestas, consistencia,
+from src.metricas import (acierto_herramienta, acierto_seccion, causa_del_fallo, infraestructura_del_caso, codigo_rojo_precision_recall, comparar_respuestas, consistencia,
                           decision_del_turno, exactitud_decision, frecuencia_errores, latencia_llm_sin_espera, latencias, percentil,
                           recursos_llm)
 
@@ -63,6 +63,26 @@ def test_igualdad_exacta_normaliza_y_difflib_mide_la_secuencia():
     assert m["igualdad_exacta"] == pytest.approx(1 / 3)
     assert 0.9 < m["similitud_secuencia"] < 1.0
     assert comparar_respuestas(["solo una"]) == {"igualdad_exacta": None, "similitud_secuencia": None}
+
+
+def test_causa_de_cada_decision_incorrecta():
+    def con(esperado, decision, puntaje=None):
+        f = fila(esperado, decision)
+        f["obtenido"].update(puntaje_top=puntaje, umbral=0.89 if puntaje is not None else None)
+        return f
+    timeout = infraestructura_del_caso([span("LLM", 1, estado="error", error="APITimeoutError")])
+    cuota = infraestructura_del_caso([span("LLM", 1, estado="error", error="RateLimitError", errores_429=6)])
+    limpio = infraestructura_del_caso([span("LLM", 1, reintentos=1, errores_429=1)])
+    assert limpio == {"timeout": False, "cuota": False, "reintentos": 1}
+    assert causa_del_fallo(con("responder", "responder"), timeout) is None
+    assert causa_del_fallo(con("responder", "abstenerse", 0.86), timeout) == "degradacion_timeout"
+    assert causa_del_fallo(con("responder", "abstenerse", 0.86), cuota) == "degradacion_429_503"
+    assert causa_del_fallo(con("responder", "abstenerse", 0.86), limpio) == "fallo_retriever"
+    assert causa_del_fallo(con("abstenerse", "responder", 0.91), limpio) == "fallo_retriever"
+    assert causa_del_fallo(con("esperar", "responder"), limpio) == "decision_equivocada"
+    # Una falla inyectada por la batería es parte del escenario, no infraestructura
+    inyectada = infraestructura_del_caso([span("LLM", 1, estado="error", error="TimeoutError")], falla_inyectada="timeout")
+    assert causa_del_fallo(con("responder", "abstenerse", 0.85), inyectada) == "fallo_retriever"
 
 
 def test_frecuencia_de_errores_por_herramienta_tipo_y_reintentos():

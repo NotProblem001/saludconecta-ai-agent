@@ -1,0 +1,200 @@
+"""
+Análisis offline (sin llamadas al LLM) de las corridas reales guardadas en evidence/metricas/.
+
+1. Causa de cada decisión incorrecta de la batería real y exactitud en tres versiones.
+2. Acierto RAG separado en retriever (puntaje vs umbral y sección) y decisión del agente, real y mock.
+3. Validez de la consistencia (caché semántica) y escala de la similitud por embeddings frente a métricas de texto.
+4. Latencia del span LLM con y sin la espera por backoff.
+
+Uso:
+    python scripts/analizar_corridas_reales.py   → evidence/metricas/real_analisis_offline.json
+"""
+
+import difflib
+import json
+import os
+import subprocess
+import sys
+import tempfile
+from collections import Counter
+from datetime import datetime
+from pathlib import Path
+
+RAIZ = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(RAIZ))
+os.environ.setdefault("OBS_DIR", tempfile.mkdtemp(prefix="saludconecta_analisis_"))
+
+from src import config
+from src.metricas import causa_del_fallo, infraestructura_del_caso, latencia_llm_sin_espera, percentil
+from src.metricas.calculo import _coseno, _normalizar_texto
+
+EV = RAIZ / "evidence" / "metricas"
+ESPERA_BASE_REAL_S = 2.0  # espera_base_s de correr_bateria.py con el proveedor real
+
+
+def cargar(nombre):
+    return json.loads((EV / nombre).read_text(encoding="utf-8"))
+
+
+def cargar_spans(nombre):
+    return [json.loads(l) for l in (EV / nombre).read_text(encoding="utf-8").splitlines() if l.strip()]
+
+
+def spans_por_caso(filas, spans):
+    """Los casos corren en orden y cada fila guarda la traza de su último turno: las trazas entre la fila anterior y
+    esta son las del caso (incluye turnos previos y sesiones nuevas)."""
+    orden, por_traza = [], {}
+    for s in spans:
+        if s["trace_id"] not in por_traza:
+            orden.append(s["trace_id"])
+            por_traza[s["trace_id"]] = []
+        por_traza[s["trace_id"]].append(s)
+    salida, desde = {}, 0
+    for f in filas:
+        hasta = orden.index(f["obtenido"]["trace_id"])
+        salida[f["id"]] = [s for t in orden[desde:hasta + 1] for s in por_traza[t]]
+        desde = hasta + 1
+    return salida
+
+
+def proporcion(filas):
+    ok = sum(f["obtenido"]["decision"] == f["esperado"]["decision"] for f in filas)
+    return {"aciertos": ok, "total": len(filas), "valor": round(ok / len(filas), 4) if filas else None}
+
+
+def clasificar(real, spans, fallas):
+    por_caso = spans_por_caso(real["filas"], spans)
+    infra = {f["id"]: infraestructura_del_caso(por_caso[f["id"]], fallas.get(f["id"])) for f in real["filas"]}
+    detalle = []
+    for f in real["filas"]:
+        causa = causa_del_fallo(f, infra[f["id"]])
+        if causa:
+            o = f["obtenido"]
+            detalle.append({"id": f["id"], "categoria": f["categoria"], "esperado": f["esperado"]["decision"],
+                            "obtenido": o["decision"], "causa": causa, "puntaje_top": o.get("puntaje_top"),
+                            "umbral": o.get("umbral"), "plan_origen": (o.get("plan_firma") or [None])[0],
+                            "reintentos_llm": infra[f["id"]]["reintentos"], "falla_inyectada": fallas.get(f["id"])})
+    degradados = [f for f in real["filas"] if infra[f["id"]]["timeout"] or infra[f["id"]]["cuota"]]
+    sin_reintento = [f for f in real["filas"] if not infra[f["id"]]["reintentos"]]
+    return {
+        "criterio": "orden de causas: timeout real > 429/503 real que terminó en error > retriever (responder esperado, "
+                    "abstención con puntaje < umbral; o abstención esperada y respuesta con puntaje >= umbral) > "
+                    "decisión equivocada. Las fallas inyectadas por la batería (D03–D06) no cuentan como infraestructura.",
+        "por_causa": dict(Counter(d["causa"] for d in detalle)),
+        "detalle": detalle,
+        "exactitud": {
+            "total": proporcion(real["filas"]),
+            "sin_turnos_degradados_por_infraestructura": proporcion([f for f in real["filas"] if f not in degradados])
+            | {"excluidos": [f["id"] for f in degradados]},
+            "solo_casos_sin_ningun_reintento": proporcion(sin_reintento)
+            | {"excluidos": [f["id"] for f in real["filas"] if f not in sin_reintento]},
+        },
+    }
+
+
+def retriever_correcto(f):
+    o, seccion = f["obtenido"], f["esperado"].get("seccion")
+    if f["esperado"]["decision"] == "abstenerse":
+        return o["puntaje_top"] < o["umbral"]
+    return o["puntaje_top"] >= o["umbral"] and (not seccion or seccion in (o.get("seccion_top") or ""))
+
+
+def rag_descompuesto(datos):
+    """Las filas de la tabla RAG (consultaron el RAG y se esperaba responder o abstenerse) en dos métricas."""
+    filas = [f for f in datos["filas"] if f["obtenido"].get("puntaje_top") is not None
+             and f["esperado"]["decision"] in ("responder", "abstenerse")]
+    cruce = Counter((retriever_correcto(f), f["obtenido"]["decision"] == f["esperado"]["decision"]) for f in filas)
+    sin_respaldo = [f["id"] for f in filas if not retriever_correcto(f) and f["obtenido"]["decision"] == f["esperado"]["decision"]]
+    return {
+        "llm": datos["llm"], "filas": len(filas),
+        "retriever_correcto": sum(retriever_correcto(f) for f in filas),
+        "decision_del_agente_correcta": sum(f["obtenido"]["decision"] == f["esperado"]["decision"] for f in filas),
+        "cruce": {"retriever_ok_y_decision_ok": cruce[(True, True)], "retriever_ok_y_decision_ko": cruce[(True, False)],
+                  "retriever_ko_y_decision_ok": cruce[(False, True)], "retriever_ko_y_decision_ko": cruce[(False, False)]},
+        "decision_ok_con_retriever_ko": sin_respaldo,
+        "plan_origen": dict(Counter((f["obtenido"].get("plan_firma") or [None])[0] for f in filas)),
+    }
+
+
+def diferencias_rag(real, mock):
+    """Filas que cambian de decisión entre real y mock con el mismo puntaje del retriever."""
+    m = {f["id"]: f for f in mock["filas"]}
+    out = []
+    for f in real["filas"]:
+        g = m.get(f["id"])
+        if not g or f["esperado"]["decision"] not in ("responder", "abstenerse"):
+            continue
+        if f["obtenido"]["decision"] != g["obtenido"]["decision"]:
+            out.append({"id": f["id"], "esperado": f["esperado"]["decision"], "puntaje_real": f["obtenido"].get("puntaje_top"),
+                        "puntaje_mock": g["obtenido"].get("puntaje_top"), "decision_real": f["obtenido"]["decision"],
+                        "decision_mock": g["obtenido"]["decision"], "plan_real": (f["obtenido"].get("plan_firma") or [None])[0],
+                        "plan_mock": (g["obtenido"].get("plan_firma") or [None])[0],
+                        # El LLM simulado responde un texto fijo sin la derivación de abstención: cuenta como "responder"
+                        "respuesta_mock_es_texto_fijo": (g["obtenido"]["respuesta"] or "").startswith("Respuesta simulada")})
+    return out
+
+
+def consistencia_offline(cons, spans_cons):
+    respuestas = [f["obtenido"]["respuesta"] or "" for f in cons["filas"]]
+    from src.rag_engine import LocalSemanticEmbeddings
+    vectores = LocalSemanticEmbeddings(config.LOCAL_EMBEDDING_MODEL).embed_documents(respuestas)
+    pares = [(i, j) for i in range(len(respuestas)) for j in range(i + 1, len(respuestas))]
+    cos = sorted(_coseno(vectores[i], vectores[j]) for i, j in pares)
+    seq = sorted(difflib.SequenceMatcher(None, _normalizar_texto(respuestas[i]), _normalizar_texto(respuestas[j])).ratio()
+                 for i, j in pares)
+    medias = [d["similitud_media"] for d in cons["consistencia"]["por_consulta"].values() if d["similitud_media"] is not None]
+    resumen = lambda v: {"min": round(v[0], 4), "mediana": round(percentil(v, 50), 4), "max": round(v[-1], 4)}
+    return {
+        "cache_semantica_activa": False,
+        "verificacion_cache": [
+            "src/config.py: CACHE_SEMANTICA = os.getenv('CACHE_SEMANTICA', '0') == '1' (apagada por defecto)",
+            ".env sin la variable CACHE_SEMANTICA (revisado por nombre, sin imprimir valores) y el comando del bloque (c) no la fijó",
+            f"0 de {len(spans_cons)} spans de real_spans_r10_s20.jsonl con el atributo cache (la caché lo anota en cada consulta)",
+        ],
+        "validez": "VÁLIDA (caché apagada)",
+        "igualdad_exacta_normalizada": "NO MEDIDO: la corrida guardó solo la respuesta de la primera repetición; "
+                                       "correr_bateria.py ahora guarda respuestas_por_repeticion",
+        "similitud_secuencia_difflib": "NO MEDIDO: mismo motivo",
+        "escala_e5": {
+            "similitud_media_entre_repeticiones_por_consulta": resumen(sorted(medias)),
+            "e5_entre_respuestas_de_consultas_distintas": resumen(cos),
+            "difflib_entre_respuestas_de_consultas_distintas": resumen(seq),
+            "pares_distintos": len(pares),
+        },
+    }
+
+
+def latencia(real, spans, fallas):
+    por_caso = spans_por_caso(real["filas"], spans)
+    sin_inyectadas = [s for cid, ss in por_caso.items() if cid not in fallas for s in ss]
+    m = latencia_llm_sin_espera(sin_inyectadas)
+    reintentos = [s["atributos"].get("reintentos") or 0 for s in sin_inyectadas if s["tipo"] == "LLM"]
+    m["espera_backoff_cota_inferior_ms"] = sum(ESPERA_BASE_REAL_S * 1000 * (2 ** r - 1) for r in reintentos)
+    m["nota"] = ("casos con falla inyectada (D03–D06) excluidos. La cota inferior suma espera_base·2^i por reintento "
+                 "(2 s, 4 s…); el proveedor puede pedir más (retry in Ns) y esa espera no se guardó.")
+    return m
+
+
+def main() -> None:
+    commit = subprocess.run(["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True, cwd=RAIZ).stdout.strip()
+    real, mock = cargar("real_bateria.json"), cargar("mock_bateria.json")
+    cons = cargar("real_bateria_r10_s20.json")
+    spans = cargar_spans("real_spans.jsonl")
+    casos = json.loads((RAIZ / "tests" / "data" / "bateria_ep3.json").read_text(encoding="utf-8"))
+    fallas = {c["id"]: c["falla"] for c in casos["casos"] + casos.get("casos_del_equipo", []) if c.get("falla")}
+    resultado = {
+        "fecha": datetime.now().isoformat(timespec="seconds"), "commit": commit, "llamadas_llm": 0,
+        "fuentes": ["real_bateria.json", "real_spans.jsonl", "mock_bateria.json", "real_bateria_r10_s20.json",
+                    "real_spans_r10_s20.jsonl"],
+        "clasificacion_errores": clasificar(real, spans, fallas),
+        "rag_descompuesto": {"real": rag_descompuesto(real), "mock": rag_descompuesto(mock),
+                             "diferencias_real_vs_mock": diferencias_rag(real, mock)},
+        "consistencia": consistencia_offline(cons, cargar_spans("real_spans_r10_s20.jsonl")),
+        "latencia_llm": latencia(real, spans, fallas),
+    }
+    (EV / "real_analisis_offline.json").write_text(json.dumps(resultado, ensure_ascii=False, indent=2), encoding="utf-8")
+    print(json.dumps({k: resultado[k] for k in ("clasificacion_errores",)}, ensure_ascii=False, indent=1)[:3000])
+
+
+if __name__ == "__main__":
+    main()

@@ -141,6 +141,41 @@ def consistencia(repeticiones: Dict[str, List[Fila]], embed: Optional[Callable[[
             "similitud_secuencia_difflib": _media_desv(secuencias), "por_consulta": detalle}
 
 
+# ------------------------------------------------------------------ causa de cada decisión incorrecta
+
+CAUSAS = ("degradacion_timeout", "degradacion_429_503", "fallo_retriever", "decision_equivocada")
+
+
+def infraestructura_del_caso(spans: Iterable[Span], falla_inyectada: Optional[str] = None) -> Dict[str, Any]:
+    """Fallas del proveedor en los spans LLM de un caso. Las fallas que inyecta la batería (D03–D06) son parte del
+    escenario, no infraestructura: con `falla_inyectada` no se cuentan como degradación."""
+    llm = [s for s in spans if s["tipo"] == "LLM"]
+    errores = [] if falla_inyectada else [s for s in llm if s["estado"] == "error"]
+    return {
+        "timeout": any("Timeout" in (s.get("error") or "") for s in errores),
+        "cuota": any(s["atributos"].get("errores_429") or s["atributos"].get("errores_503") or s["atributos"].get("cuota_diaria")
+                     for s in errores),
+        "reintentos": sum(s["atributos"].get("reintentos") or 0 for s in llm),
+    }
+
+
+def causa_del_fallo(fila: Fila, infra: Dict[str, Any]) -> Optional[str]:
+    """None si la decisión fue correcta; si no, la primera causa que explica el error (en el orden de CAUSAS)."""
+    esperado, obtenido = fila["esperado"]["decision"], fila["obtenido"]["decision"]
+    if esperado == obtenido:
+        return None
+    if infra["timeout"]:
+        return "degradacion_timeout"
+    if infra["cuota"]:
+        return "degradacion_429_503"
+    puntaje, umbral = fila["obtenido"].get("puntaje_top"), fila["obtenido"].get("umbral")
+    if puntaje is not None and umbral is not None and (
+            (esperado == "responder" and obtenido == "abstenerse" and puntaje < umbral)
+            or (esperado == "abstenerse" and obtenido == "responder" and puntaje >= umbral)):
+        return "fallo_retriever"
+    return "decision_equivocada"
+
+
 # ------------------------------------------------------------------ errores
 
 def frecuencia_errores(spans: Iterable[Span]) -> Dict[str, Any]:

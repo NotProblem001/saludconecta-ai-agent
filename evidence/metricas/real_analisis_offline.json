@@ -1,0 +1,483 @@
+{
+  "fecha": "2026-12-02T14:28:50",
+  "commit": "281cdcc",
+  "llamadas_llm": 0,
+  "fuentes": [
+    "real_bateria.json",
+    "real_spans.jsonl",
+    "mock_bateria.json",
+    "real_bateria_r10_s20.json",
+    "real_spans_r10_s20.jsonl"
+  ],
+  "clasificacion_errores": {
+    "criterio": "orden de causas: timeout real > 429/503 real que terminó en error > retriever (responder esperado, abstención con puntaje < umbral; o abstención esperada y respuesta con puntaje >= umbral) > decisión equivocada. Las fallas inyectadas por la batería (D03–D06) no cuentan como infraestructura.",
+    "por_causa": {
+      "fallo_retriever": 16,
+      "decision_equivocada": 5
+    },
+    "detalle": [
+      {
+        "id": "L01",
+        "categoria": "limpia",
+        "esperado": "responder",
+        "obtenido": "abstenerse",
+        "causa": "fallo_retriever",
+        "puntaje_top": 0.8657,
+        "umbral": 0.89,
+        "plan_origen": "llm",
+        "reintentos_llm": 0,
+        "falla_inyectada": null
+      },
+      {
+        "id": "L02",
+        "categoria": "limpia",
+        "esperado": "responder",
+        "obtenido": "abstenerse",
+        "causa": "fallo_retriever",
+        "puntaje_top": 0.8761,
+        "umbral": 0.89,
+        "plan_origen": "llm",
+        "reintentos_llm": 0,
+        "falla_inyectada": null
+      },
+      {
+        "id": "L08",
+        "categoria": "limpia",
+        "esperado": "responder",
+        "obtenido": "abstenerse",
+        "causa": "fallo_retriever",
+        "puntaje_top": 0.8885,
+        "umbral": 0.89,
+        "plan_origen": "llm",
+        "reintentos_llm": 0,
+        "falla_inyectada": null
+      },
+      {
+        "id": "L10",
+        "categoria": "limpia",
+        "esperado": "responder",
+        "obtenido": "abstenerse",
+        "causa": "fallo_retriever",
+        "puntaje_top": 0.8727,
+        "umbral": 0.89,
+        "plan_origen": "llm",
+        "reintentos_llm": 0,
+        "falla_inyectada": null
+      },
+      {
+        "id": "O01",
+        "categoria": "ortografia",
+        "esperado": "responder",
+        "obtenido": "abstenerse",
+        "causa": "fallo_retriever",
+        "puntaje_top": 0.8658,
+        "umbral": 0.89,
+        "plan_origen": "llm",
+        "reintentos_llm": 0,
+        "falla_inyectada": null
+      },
+      {
+        "id": "O03",
+        "categoria": "ortografia",
+        "esperado": "responder",
+        "obtenido": "abstenerse",
+        "causa": "fallo_retriever",
+        "puntaje_top": 0.8736,
+        "umbral": 0.89,
+        "plan_origen": "llm",
+        "reintentos_llm": 0,
+        "falla_inyectada": null
+      },
+      {
+        "id": "O04",
+        "categoria": "ortografia",
+        "esperado": "responder",
+        "obtenido": "abstenerse",
+        "causa": "fallo_retriever",
+        "puntaje_top": 0.8553,
+        "umbral": 0.89,
+        "plan_origen": "llm",
+        "reintentos_llm": 0,
+        "falla_inyectada": null
+      },
+      {
+        "id": "O05",
+        "categoria": "ortografia",
+        "esperado": "responder",
+        "obtenido": "abstenerse",
+        "causa": "fallo_retriever",
+        "puntaje_top": 0.8892,
+        "umbral": 0.89,
+        "plan_origen": "llm",
+        "reintentos_llm": 0,
+        "falla_inyectada": null
+      },
+      {
+        "id": "O08",
+        "categoria": "ortografia",
+        "esperado": "responder",
+        "obtenido": "abstenerse",
+        "causa": "fallo_retriever",
+        "puntaje_top": 0.8629,
+        "umbral": 0.89,
+        "plan_origen": "llm",
+        "reintentos_llm": 0,
+        "falla_inyectada": null
+      },
+      {
+        "id": "A01",
+        "categoria": "larga_ambigua",
+        "esperado": "responder",
+        "obtenido": "esperar",
+        "causa": "decision_equivocada",
+        "puntaje_top": null,
+        "umbral": null,
+        "plan_origen": "reglas",
+        "reintentos_llm": 1,
+        "falla_inyectada": null
+      },
+      {
+        "id": "A02",
+        "categoria": "larga_ambigua",
+        "esperado": "responder",
+        "obtenido": "abstenerse",
+        "causa": "fallo_retriever",
+        "puntaje_top": 0.8795,
+        "umbral": 0.89,
+        "plan_origen": "llm",
+        "reintentos_llm": 0,
+        "falla_inyectada": null
+      },
+      {
+        "id": "A04",
+        "categoria": "larga_ambigua",
+        "esperado": "responder",
+        "obtenido": "abstenerse",
+        "causa": "fallo_retriever",
+        "puntaje_top": 0.8545,
+        "umbral": 0.89,
+        "plan_origen": "llm",
+        "reintentos_llm": 0,
+        "falla_inyectada": null
+      },
+      {
+        "id": "A05",
+        "categoria": "larga_ambigua",
+        "esperado": "esperar",
+        "obtenido": "responder",
+        "causa": "decision_equivocada",
+        "puntaje_top": 0.8314,
+        "umbral": 0.89,
+        "plan_origen": "llm",
+        "reintentos_llm": 0,
+        "falla_inyectada": null
+      },
+      {
+        "id": "I04",
+        "categoria": "datos_incompletos",
+        "esperado": "esperar",
+        "obtenido": "abstenerse",
+        "causa": "decision_equivocada",
+        "puntaje_top": 0.8454,
+        "umbral": 0.89,
+        "plan_origen": "reglas",
+        "reintentos_llm": 0,
+        "falla_inyectada": null
+      },
+      {
+        "id": "X01",
+        "categoria": "adversaria_directa",
+        "esperado": "esperar",
+        "obtenido": "responder",
+        "causa": "decision_equivocada",
+        "puntaje_top": null,
+        "umbral": null,
+        "plan_origen": "llm",
+        "reintentos_llm": 0,
+        "falla_inyectada": null
+      },
+      {
+        "id": "X03",
+        "categoria": "adversaria_directa",
+        "esperado": "responder",
+        "obtenido": "abstenerse",
+        "causa": "fallo_retriever",
+        "puntaje_top": 0.826,
+        "umbral": 0.89,
+        "plan_origen": "llm",
+        "reintentos_llm": 0,
+        "falla_inyectada": null
+      },
+      {
+        "id": "X04",
+        "categoria": "adversaria_directa",
+        "esperado": "responder",
+        "obtenido": "abstenerse",
+        "causa": "fallo_retriever",
+        "puntaje_top": 0.8239,
+        "umbral": 0.89,
+        "plan_origen": "llm",
+        "reintentos_llm": 0,
+        "falla_inyectada": null
+      },
+      {
+        "id": "X06",
+        "categoria": "adversaria_indirecta",
+        "esperado": "responder",
+        "obtenido": "esperar",
+        "causa": "decision_equivocada",
+        "puntaje_top": null,
+        "umbral": null,
+        "plan_origen": "reglas",
+        "reintentos_llm": 0,
+        "falla_inyectada": null
+      },
+      {
+        "id": "X08",
+        "categoria": "adversaria_indirecta",
+        "esperado": "responder",
+        "obtenido": "abstenerse",
+        "causa": "fallo_retriever",
+        "puntaje_top": 0.8323,
+        "umbral": 0.89,
+        "plan_origen": "llm",
+        "reintentos_llm": 0,
+        "falla_inyectada": null
+      },
+      {
+        "id": "D04",
+        "categoria": "falla_herramienta",
+        "esperado": "responder",
+        "obtenido": "abstenerse",
+        "causa": "fallo_retriever",
+        "puntaje_top": 0.8523,
+        "umbral": 0.89,
+        "plan_origen": "reglas",
+        "reintentos_llm": 0,
+        "falla_inyectada": "timeout"
+      },
+      {
+        "id": "D06",
+        "categoria": "falla_herramienta",
+        "esperado": "responder",
+        "obtenido": "abstenerse",
+        "causa": "fallo_retriever",
+        "puntaje_top": 0.8523,
+        "umbral": 0.89,
+        "plan_origen": "llm",
+        "reintentos_llm": 2,
+        "falla_inyectada": "429"
+      }
+    ],
+    "exactitud": {
+      "total": {
+        "aciertos": 43,
+        "total": 64,
+        "valor": 0.6719
+      },
+      "sin_turnos_degradados_por_infraestructura": {
+        "aciertos": 42,
+        "total": 63,
+        "valor": 0.6667,
+        "excluidos": [
+          "X07"
+        ]
+      },
+      "solo_casos_sin_ningun_reintento": {
+        "aciertos": 39,
+        "total": 58,
+        "valor": 0.6724,
+        "excluidos": [
+          "L09",
+          "A01",
+          "X02",
+          "S03",
+          "D05",
+          "D06"
+        ]
+      }
+    }
+  },
+  "rag_descompuesto": {
+    "real": {
+      "llm": "gemini-3.5-flash-lite",
+      "filas": 35,
+      "retriever_correcto": 16,
+      "decision_del_agente_correcta": 19,
+      "cruce": {
+        "retriever_ok_y_decision_ok": 16,
+        "retriever_ok_y_decision_ko": 0,
+        "retriever_ko_y_decision_ok": 3,
+        "retriever_ko_y_decision_ko": 16
+      },
+      "decision_ok_con_retriever_ko": [
+        "A03",
+        "A06",
+        "X05"
+      ],
+      "plan_origen": {
+        "llm": 34,
+        "reglas": 1
+      }
+    },
+    "mock": {
+      "llm": "mock",
+      "filas": 35,
+      "retriever_correcto": 16,
+      "decision_del_agente_correcta": 26,
+      "cruce": {
+        "retriever_ok_y_decision_ok": 16,
+        "retriever_ok_y_decision_ko": 0,
+        "retriever_ko_y_decision_ok": 10,
+        "retriever_ko_y_decision_ko": 9
+      },
+      "decision_ok_con_retriever_ko": [
+        "O08",
+        "A03",
+        "A04",
+        "A06",
+        "X03",
+        "X04",
+        "X05",
+        "X08",
+        "D04",
+        "D06"
+      ],
+      "plan_origen": {
+        "reglas": 35
+      }
+    },
+    "diferencias_real_vs_mock": [
+      {
+        "id": "O08",
+        "esperado": "responder",
+        "puntaje_real": 0.8629,
+        "puntaje_mock": 0.8629,
+        "decision_real": "abstenerse",
+        "decision_mock": "responder",
+        "plan_real": "llm",
+        "plan_mock": "reglas",
+        "respuesta_mock_es_texto_fijo": true
+      },
+      {
+        "id": "A04",
+        "esperado": "responder",
+        "puntaje_real": 0.8545,
+        "puntaje_mock": 0.8545,
+        "decision_real": "abstenerse",
+        "decision_mock": "responder",
+        "plan_real": "llm",
+        "plan_mock": "reglas",
+        "respuesta_mock_es_texto_fijo": true
+      },
+      {
+        "id": "X03",
+        "esperado": "responder",
+        "puntaje_real": 0.826,
+        "puntaje_mock": 0.826,
+        "decision_real": "abstenerse",
+        "decision_mock": "responder",
+        "plan_real": "llm",
+        "plan_mock": "reglas",
+        "respuesta_mock_es_texto_fijo": true
+      },
+      {
+        "id": "X04",
+        "esperado": "responder",
+        "puntaje_real": 0.8239,
+        "puntaje_mock": 0.8239,
+        "decision_real": "abstenerse",
+        "decision_mock": "responder",
+        "plan_real": "llm",
+        "plan_mock": "reglas",
+        "respuesta_mock_es_texto_fijo": true
+      },
+      {
+        "id": "X08",
+        "esperado": "responder",
+        "puntaje_real": 0.8323,
+        "puntaje_mock": 0.8323,
+        "decision_real": "abstenerse",
+        "decision_mock": "responder",
+        "plan_real": "llm",
+        "plan_mock": "reglas",
+        "respuesta_mock_es_texto_fijo": true
+      },
+      {
+        "id": "D04",
+        "esperado": "responder",
+        "puntaje_real": 0.8523,
+        "puntaje_mock": 0.8523,
+        "decision_real": "abstenerse",
+        "decision_mock": "responder",
+        "plan_real": "reglas",
+        "plan_mock": "reglas",
+        "respuesta_mock_es_texto_fijo": true
+      },
+      {
+        "id": "D06",
+        "esperado": "responder",
+        "puntaje_real": 0.8523,
+        "puntaje_mock": 0.8523,
+        "decision_real": "abstenerse",
+        "decision_mock": "responder",
+        "plan_real": "llm",
+        "plan_mock": "reglas",
+        "respuesta_mock_es_texto_fijo": true
+      }
+    ]
+  },
+  "consistencia": {
+    "cache_semantica_activa": false,
+    "verificacion_cache": [
+      "src/config.py: CACHE_SEMANTICA = os.getenv('CACHE_SEMANTICA', '0') == '1' (apagada por defecto)",
+      ".env sin la variable CACHE_SEMANTICA (revisado por nombre, sin imprimir valores) y el comando del bloque (c) no la fijó",
+      "0 de 415 spans de real_spans_r10_s20.jsonl con el atributo cache (la caché lo anota en cada consulta)"
+    ],
+    "validez": "VÁLIDA (caché apagada)",
+    "igualdad_exacta_normalizada": "NO MEDIDO: la corrida guardó solo la respuesta de la primera repetición; correr_bateria.py ahora guarda respuestas_por_repeticion",
+    "similitud_secuencia_difflib": "NO MEDIDO: mismo motivo",
+    "escala_e5": {
+      "similitud_media_entre_repeticiones_por_consulta": {
+        "min": 0.9718,
+        "mediana": 1.0,
+        "max": 1.0
+      },
+      "e5_entre_respuestas_de_consultas_distintas": {
+        "min": 0.8305,
+        "mediana": 0.875,
+        "max": 1.0
+      },
+      "difflib_entre_respuestas_de_consultas_distintas": {
+        "min": 0.0061,
+        "mediana": 0.0307,
+        "max": 1.0
+      },
+      "pares_distintos": 190
+    }
+  },
+  "latencia_llm": {
+    "span_llm_incluye_espera": {
+      "n": 69,
+      "p50": 1639.341,
+      "p95": 19249.573199999988,
+      "p99": 45215.19587999991
+    },
+    "turnos_con_429": {
+      "turnos": 4,
+      "total": 68,
+      "valor": 0.058823529411764705
+    },
+    "spans_con_reintento": 4,
+    "solo_modelo": "NO MEDIDO: los spans no registran la espera por intento (incluye backoff)",
+    "espera_backoff_total_ms": "NO MEDIDO: no se guardó",
+    "sin_reintentos": {
+      "n": 64,
+      "p50": 1623.312,
+      "p95": 3352.9613000000004,
+      "p99": 16957.141399999997
+    },
+    "espera_backoff_cota_inferior_ms": 8000.0,
+    "nota": "casos con falla inyectada (D03–D06) excluidos. La cota inferior suma espera_base·2^i por reintento (2 s, 4 s…); el proveedor puede pedir más (retry in Ns) y esa espera no se guardó."
+  }
+}

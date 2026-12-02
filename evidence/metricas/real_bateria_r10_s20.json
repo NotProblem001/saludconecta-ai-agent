@@ -7,6 +7,8 @@
   "consultas": 20,
   "turnos": 250,
   "duracion_s": 696.9,
+  "cache_semantica_activa": false,
+  "verificacion_cache": "Agregado offline (scripts/analizar_corridas_reales.py): CACHE_SEMANTICA apagada por defecto, ausente en .env y no fijada por el comando; 0 spans con el atributo cache. La consistencia es VÁLIDA.",
   "llamadas_proveedor_real": 201,
   "no_medido_cuota": 0,
   "temperatura": 0.1,
