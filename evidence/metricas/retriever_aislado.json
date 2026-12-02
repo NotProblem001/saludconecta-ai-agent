@@ -1,6 +1,8 @@
 {
-  "fecha": "2026-12-02T16:23:39",
-  "commit": "75a0d6b",
+  "fecha": "2026-12-02T19:32:10",
+  "commit": "0b8d61e",
+  "codigo_commit": "0b8d61e",
+  "codigo_sucio": false,
   "llm": "no aplica (sin LLM)",
   "llamadas_llm": 0,
   "modos": [
@@ -263,8 +265,8 @@
           "puntaje_top": 0.8965
         },
         "D02": {
-          "seccion_top": "5. Examen: Tomografía Axial Computarizada (TAC) de Abdomen y Pelvis con Contraste (IMG-102)",
-          "puntaje_top": 0.8244
+          "seccion_top": "",
+          "puntaje_top": 0.8308
         },
         "D03": {
           "seccion_top": "1. Cardiología Adulto (ESP-CARD-01)",
@@ -543,8 +545,8 @@
           "puntaje_top": 0.7562
         },
         "D02": {
-          "seccion_top": "9. Examen: Colonoscopía Total (COL-402)",
-          "puntaje_top": 0.6829
+          "seccion_top": "36. Psicología Clínica Adulto (ESP-PSIC-01)",
+          "puntaje_top": 0.6957
         },
         "D03": {
           "seccion_top": "1. Cardiología Adulto (ESP-CARD-01)",
@@ -823,8 +825,8 @@
           "puntaje_top": 0.6424
         },
         "D02": {
-          "seccion_top": "8. Examen: Endoscopía Digestiva Alta - EDA (EDA-401)",
-          "puntaje_top": 0.3111
+          "seccion_top": "11. Coberturas Previsionales, Modalidades de Pago y Aranceles",
+          "puntaje_top": 0.33
         },
         "D03": {
           "seccion_top": "1. Cardiología Adulto (ESP-CARD-01)",
@@ -1034,9 +1036,5 @@
         }
       ]
     }
-  },
-  "codigo_commit": "75a0d6b",
-  "codigo_sucio": null,
-  "codigo_sucio_nota": "no registrado al generarse",
-  "nota_version": "generado con código anterior al código final (commit 75a0d6b)"
+  }
 }

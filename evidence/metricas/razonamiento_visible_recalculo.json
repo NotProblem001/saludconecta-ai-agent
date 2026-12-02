@@ -1,6 +1,8 @@
 {
-  "fecha": "2026-12-02T17:16:50",
-  "commit": "b180e21",
+  "fecha": "2026-12-02T19:31:38",
+  "commit": "0b8d61e",
+  "codigo_commit": "0b8d61e",
+  "codigo_sucio": false,
   "llamadas_llm": 0,
   "criterio": "visible = el detector marca la respuesta guardada. Detector viejo: <razonamiento>/<respuesta>, encabezados de CoT y «Paso N». Detector nuevo: además etiquetas internas (razonamiento*, think, thinking, tool_call(s), function_call(s), analisis*, reasoning) con atributos o sin cerrar, llamadas a herramientas escritas como código y bloques de código con JSON de llamada. «tras_parser_nuevo» pasa cada texto por separar_razonamiento actual antes de detectar.",
   "fuentes": [
@@ -68,9 +70,5 @@
     "visible_detector_viejo": 7,
     "visible_detector_nuevo": 8,
     "visible_tras_parser_nuevo": 0
-  },
-  "codigo_commit": "b180e21",
-  "codigo_sucio": null,
-  "codigo_sucio_nota": "no registrado al generarse",
-  "nota_version": "generado con código anterior al código final (commit b180e21)"
+  }
 }

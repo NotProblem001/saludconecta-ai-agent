@@ -1,45 +1,43 @@
 {
-  "fecha": "2026-12-02T05:26:36",
-  "commit": "01331b6",
+  "fecha": "2026-12-02T19:31:11",
+  "commit": "0b8d61e",
+  "codigo_commit": "0b8d61e",
+  "codigo_sucio": false,
   "operaciones_por_metodo": 300,
   "sqlite": {
     "guardar_preferencia": {
-      "p50_ms": 1.6842,
-      "p95_ms": 2.377
+      "p50_ms": 2.1832,
+      "p95_ms": 2.7958
     },
     "preferencias": {
-      "p50_ms": 0.3054,
-      "p95_ms": 0.4931
+      "p50_ms": 0.4128,
+      "p95_ms": 0.5917
     },
     "registrar_atencion": {
-      "p50_ms": 1.6784,
-      "p95_ms": 2.3877
+      "p50_ms": 2.2104,
+      "p95_ms": 2.8449
     },
     "atenciones": {
-      "p50_ms": 0.32,
-      "p95_ms": 0.5274
+      "p50_ms": 0.436,
+      "p95_ms": 0.624
     }
   },
   "proceso": {
     "guardar_preferencia": {
-      "p50_ms": 0.0004,
-      "p95_ms": 0.0006
+      "p50_ms": 0.0006,
+      "p95_ms": 0.0009
     },
     "preferencias": {
-      "p50_ms": 0.0004,
-      "p95_ms": 0.0005
+      "p50_ms": 0.0005,
+      "p95_ms": 0.0007
     },
     "registrar_atencion": {
-      "p50_ms": 0.0025,
-      "p95_ms": 0.0037
+      "p50_ms": 0.0037,
+      "p95_ms": 0.0048
     },
     "atenciones": {
-      "p50_ms": 0.0119,
-      "p95_ms": 0.0221
+      "p50_ms": 0.0135,
+      "p95_ms": 0.0304
     }
-  },
-  "codigo_commit": "01331b6",
-  "codigo_sucio": null,
-  "codigo_sucio_nota": "no registrado al generarse",
-  "nota_version": "generado con código anterior al código final (commit 01331b6)"
+  }
 }

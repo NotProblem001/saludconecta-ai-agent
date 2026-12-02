@@ -1,7 +1,9 @@
 {
   "llm": "mock",
-  "fecha": "2026-12-02T05:26:36",
-  "commit": "01331b6",
+  "fecha": "2026-12-02T19:31:11",
+  "commit": "0b8d61e",
+  "codigo_commit": "0b8d61e",
+  "codigo_sucio": false,
   "embeddings": "intfloat/multilingual-e5-small",
   "etiqueta_latencia_y_costo": "NO COMPARABLE: mock determinista",
   "costo_real": "NO MEDIDO: sin OPENAI_API_KEY en .env",
@@ -18,9 +20,9 @@
     "falsos_aciertos_detalle": [],
     "llamadas_llm": 90,
     "latencia_turno_ms": {
-      "p50": 16.71,
-      "p95": 20.39,
-      "media": 16.79
+      "p50": 20.06,
+      "p95": 24.23,
+      "media": 20.56
     }
   },
   "despues": {
@@ -34,13 +36,9 @@
     "falsos_aciertos_detalle": [],
     "llamadas_llm": 52,
     "latencia_turno_ms": {
-      "p50": 14.95,
-      "p95": 24.27,
-      "media": 16.28
+      "p50": 17.58,
+      "p95": 28.17,
+      "media": 19.34
     }
-  },
-  "codigo_commit": "01331b6",
-  "codigo_sucio": null,
-  "codigo_sucio_nota": "no registrado al generarse",
-  "nota_version": "generado con código anterior al código final (commit 01331b6)"
+  }
 }

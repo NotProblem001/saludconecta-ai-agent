@@ -1,6 +1,6 @@
 # Consultas para la demo
 
-Generado por `python scripts/generar_demo_consultas.py` el 2026-12-02T17:36:04 (commit 01c2b10). Retriever aislado con intfloat/multilingual-e5-small, umbral 0.89; sin LLM. Margen = puntaje − umbral.
+Generado por `python scripts/generar_demo_consultas.py` el 2026-12-02T19:32:30 (commit 0b8d61e). Retriever aislado con intfloat/multilingual-e5-small, umbral 0.89; sin LLM. Margen = puntaje − umbral.
 
 ## Consultas de RAG con margen ≥ 0.03
 

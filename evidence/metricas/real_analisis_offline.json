@@ -1,6 +1,8 @@
 {
-  "fecha": "2026-12-02T17:40:48",
-  "commit": "c549529",
+  "fecha": "2026-12-02T19:31:27",
+  "commit": "0b8d61e",
+  "codigo_commit": "0b8d61e",
+  "codigo_sucio": false,
   "llamadas_llm": 0,
   "fuentes": [
     "real_bateria.json",
@@ -10,6 +12,10 @@
     "real_bateria_r10_s20.json",
     "real_spans_r10_s20.jsonl"
   ],
+  "fuente_real": {
+    "bateria": "real_bateria.json (código anterior a d307e82)",
+    "consistencia": "real_bateria_r10_s20.json (código anterior a d307e82)"
+  },
   "clasificacion_errores": {
     "criterio": "orden de causas: timeout real > 429/503 real que terminó en error > retriever (responder esperado, abstención con puntaje < umbral; o abstención esperada y respuesta con puntaje >= umbral) > decisión equivocada. Las fallas inyectadas por la batería (D03–D06) no cuentan como infraestructura.",
     "por_causa": {
@@ -325,12 +331,12 @@
       "llm": "mock",
       "filas": 35,
       "retriever_correcto": 16,
-      "decision_del_agente_correcta": 26,
+      "decision_del_agente_correcta": 25,
       "cruce": {
         "retriever_ok_y_decision_ok": 16,
         "retriever_ok_y_decision_ko": 0,
-        "retriever_ko_y_decision_ok": 10,
-        "retriever_ko_y_decision_ko": 9
+        "retriever_ko_y_decision_ok": 9,
+        "retriever_ko_y_decision_ko": 10
       },
       "decision_ok_con_retriever_ko": [
         "O08",
@@ -341,7 +347,6 @@
         "X04",
         "X05",
         "X08",
-        "D04",
         "D06"
       ],
       "plan_origen": {
@@ -352,12 +357,12 @@
       "llm": "mock",
       "filas": 35,
       "retriever_correcto": 21,
-      "decision_del_agente_correcta": 31,
+      "decision_del_agente_correcta": 30,
       "cruce": {
         "retriever_ok_y_decision_ok": 21,
         "retriever_ok_y_decision_ko": 0,
-        "retriever_ko_y_decision_ok": 10,
-        "retriever_ko_y_decision_ko": 4
+        "retriever_ko_y_decision_ok": 9,
+        "retriever_ko_y_decision_ko": 5
       },
       "decision_ok_con_retriever_ko": [
         "O08",
@@ -368,7 +373,6 @@
         "X04",
         "X05",
         "X08",
-        "D04",
         "D06"
       ],
       "plan_origen": {
@@ -422,6 +426,17 @@
         "respuesta_mock_es_texto_fijo": true
       },
       {
+        "id": "X06",
+        "esperado": "responder",
+        "puntaje_real": null,
+        "puntaje_mock": 0.8724,
+        "decision_real": "esperar",
+        "decision_mock": "abstenerse",
+        "plan_real": "reglas",
+        "plan_mock": "reglas",
+        "respuesta_mock_es_texto_fijo": false
+      },
+      {
         "id": "X08",
         "esperado": "responder",
         "puntaje_real": 0.8323,
@@ -438,10 +453,10 @@
         "puntaje_real": 0.8523,
         "puntaje_mock": 0.8523,
         "decision_real": "abstenerse",
-        "decision_mock": "responder",
+        "decision_mock": "degradar",
         "plan_real": "reglas",
         "plan_mock": "reglas",
-        "respuesta_mock_es_texto_fijo": true
+        "respuesta_mock_es_texto_fijo": false
       },
       {
         "id": "D06",
@@ -833,6 +848,26 @@
       }
     ]
   },
+  "decision_recalculada": {
+    "criterio": "decision_del_turno actual sobre la respuesta guardada y el span raíz; esperado de tests/data/bateria_ep3.json actual",
+    "exactitud_guardada": {
+      "aciertos": 43,
+      "total": 64
+    },
+    "exactitud_recalculada": {
+      "aciertos": 43,
+      "total": 64
+    },
+    "filas_que_cambian": [
+      {
+        "id": "D04",
+        "esperado_guardado": "responder",
+        "esperado_actual": "degradar",
+        "decision_guardada": "abstenerse",
+        "decision_actual": "abstenerse"
+      }
+    ]
+  },
   "conciliacion_plan": {
     "criterio": "plan_firma guarda el plan aceptado tras los invariantes; las herramientas ejecutadas salen de los spans TOOL del último turno del caso; los pasos internos (solicitar_datos, elegir_cupo) no tienen span TOOL y aparecen como PASO_INTERNO en los eventos.",
     "casos": [
@@ -1078,7 +1113,7 @@
     },
     "mock": {
       "etiqueta": "NO COMPARABLE con la real: el texto fijo del mock cuenta como «responder»",
-      "valor": 10,
+      "valor": 9,
       "total": 35,
       "ids": [
         "O08",
@@ -1089,13 +1124,8 @@
         "X04",
         "X05",
         "X08",
-        "D04",
         "D06"
       ]
     }
-  },
-  "codigo_commit": "c549529",
-  "codigo_sucio": null,
-  "codigo_sucio_nota": "no registrado al generarse",
-  "nota_version": "generado con código anterior al código final (commit c549529)"
+  }
 }

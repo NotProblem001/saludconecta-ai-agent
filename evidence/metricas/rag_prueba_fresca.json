@@ -1,6 +1,8 @@
 {
-  "fecha": "2026-12-02T16:26:50",
-  "commit": "a13b267",
+  "fecha": "2026-12-02T19:32:00",
+  "commit": "0b8d61e",
+  "codigo_commit": "0b8d61e",
+  "codigo_sucio": false,
   "llamadas_llm": 0,
   "flujo": "paso 1: escribir las preguntas y marcar esperado = responder | abstenerse (se mide la decisión); paso 2: completar seccion_esperada en las que deben responderse (se mide además la sección).",
   "criterio": "decisión del retriever = responder si el top-1 >= umbral; FP = responde debiendo abstenerse; FN = se abstiene debiendo responder; sección solo en casos con seccion_esperada. Umbrales fijos, sin recalibrar.",
@@ -12,9 +14,5 @@
     "intfloat/multilingual-e5-small": "NO MEDIDO: el archivo solo tiene ejemplos",
     "léxico de respaldo": "NO MEDIDO: el archivo solo tiene ejemplos",
     "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2": "NO MEDIDO: el archivo solo tiene ejemplos"
-  },
-  "codigo_commit": "a13b267",
-  "codigo_sucio": null,
-  "codigo_sucio_nota": "no registrado al generarse",
-  "nota_version": "generado con código anterior al código final (commit a13b267)"
+  }
 }

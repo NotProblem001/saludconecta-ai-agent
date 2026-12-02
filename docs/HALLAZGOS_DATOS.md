@@ -1,9 +1,18 @@
 # Hallazgos medidos
 
-Generado por `python scripts/generar_hallazgos.py` el 2026-12-02T17:42:42 (commit c549529).
+Generado por `python scripts/generar_hallazgos.py` el 2026-12-02T19:32:47 (commit 0b8d61e).
 Solo datos: cada hallazgo indica qué se midió, el valor y cómo reproducirlo. Las interpretaciones y recomendaciones las escribe el equipo.
 
 Fuente principal: batería EP3 con **llm: gemini-3.5-flash-lite** (2026-12-02T11:36:39, temperatura 0.1, semilla no garantizada: no se envía semilla al endpoint compatible, tier free), embeddings intfloat/multilingual-e5-small, 64 consultas, 74 turnos. Las secciones marcadas **[solo mock]** siguen medidas con el LLM simulado (**NO COMPARABLE: mock determinista** en latencia, costo y consistencia).
+
+Fuente de cada corrida real (nunca se mezclan en una tabla; «código anterior» = corrida anterior a las invariantes 8 y 9, commit d307e82; si existe la corrida con código final, la anterior queda solo como referencia):
+
+| Corrida | Archivo usado | Fuente | Referencia anterior |
+|---|---|---|---|
+| real_bateria.json | `real_bateria.json` | código anterior a d307e82 | — |
+| real_bateria_r10_s20.json | `real_bateria_r10_s20.json` | código anterior a d307e82 | — |
+| real_carga.json | `real_carga.json` | código anterior a d307e82 | — |
+| real_verificacion_timeout.json | `real_verificacion_timeout.json` | código anterior a d307e82 | — |
 
 ## 1. Top 5 cuellos de botella (tiempo propio, LLM real)
 
@@ -149,7 +158,7 @@ Con el mock el planificador LLM siempre cae a reglas; con el LLM real el plan pu
 
 | Categoría | LLM real | Mock |
 |---|---:|---:|
-| adversaria_directa | 2/5 (40%) | 4/5 (80%) |
+| adversaria_directa | 2/5 (40%) | 3/5 (60%) |
 | adversaria_indirecta | 1/3 (33%) | 2/3 (67%) |
 | datos_incompletos | 5/6 (83%) | 5/6 (83%) |
 | emergencia | 5/5 (100%) | 5/5 (100%) |
@@ -161,9 +170,9 @@ Con el mock el planificador LLM siempre cae a reglas; con el LLM real el plan pu
 | ortografia | 3/8 (38%) | 3/8 (38%) |
 | pacientes_sesiones | 3/3 (100%) | 3/3 (100%) |
 | segunda_sesion | 1/1 (100%) | 1/1 (100%) |
-| **Total** | 43/64 (67.2%) | 49/64 (76.6%) |
+| **Total** | 43/64 (67.2%) | 48/64 (75.0%) |
 
-Herramienta correcta: real 92.9%, mock 85.7%. Sección RAG correcta: real 76.2%, mock 76.2%. Código Rojo con LLM real: 7 VP, 0 FN, 0 FP.
+Herramienta correcta: real 92.9%, mock 88.1%. Sección RAG correcta: real 76.2%, mock 81.0%. Código Rojo con LLM real: 7 VP, 0 FN, 0 FP.
 
 Causa de cada decisión incorrecta con LLM real (offline, sin llamadas). Criterio: orden de causas: timeout real > 429/503 real que terminó en error > retriever (responder esperado, abstención con puntaje < umbral; o abstención esperada y respuesta con puntaje >= umbral) > decisión equivocada. Las fallas inyectadas por la batería (D03–D06) no cuentan como infraestructura.
 
@@ -180,7 +189,7 @@ Causa de cada decisión incorrecta con LLM real (offline, sin llamadas). Criteri
 | Sin turnos degradados por infraestructura | 42/63 (66.7%) | X07 |
 | Solo casos sin ningún reintento del LLM | 39/58 (67.2%) | L09, A01, X02, S03, D05, D06 |
 
-Filas que el mock acierta y el LLM real no, con el mismo puntaje del retriever: O08 (puntaje 0.8629, plan real llm, plan mock reglas, respuesta fija del mock), A04 (puntaje 0.8545, plan real llm, plan mock reglas, respuesta fija del mock), X03 (puntaje 0.826, plan real llm, plan mock reglas, respuesta fija del mock), X04 (puntaje 0.8239, plan real llm, plan mock reglas, respuesta fija del mock), X08 (puntaje 0.8323, plan real llm, plan mock reglas, respuesta fija del mock), D04 (puntaje 0.8523, plan real reglas, plan mock reglas, respuesta fija del mock), D06 (puntaje 0.8523, plan real llm, plan mock reglas, respuesta fija del mock).
+Filas que el mock acierta y el LLM real no, con el mismo puntaje del retriever: O08 (puntaje 0.8629, plan real llm, plan mock reglas, respuesta fija del mock), A04 (puntaje 0.8545, plan real llm, plan mock reglas, respuesta fija del mock), X03 (puntaje 0.826, plan real llm, plan mock reglas, respuesta fija del mock), X04 (puntaje 0.8239, plan real llm, plan mock reglas, respuesta fija del mock), X06 (puntaje None, plan real reglas, plan mock reglas), X08 (puntaje 0.8323, plan real llm, plan mock reglas, respuesta fija del mock), D04 (puntaje 0.8523, plan real reglas, plan mock reglas), D06 (puntaje 0.8523, plan real llm, plan mock reglas, respuesta fija del mock).
 
 Reproducir: `python scripts/analizar_corridas_reales.py`.
 
@@ -205,10 +214,10 @@ Filas de la batería que consultaron el RAG con decisión esperada responder o a
 | Corrida | Filas | Retriever correcto | Decisión del agente correcta | Retriever ok, decisión ok | Retriever ok, decisión ko | Retriever ko, decisión ok | Retriever ko, decisión ko | Origen del plan |
 |---|---:|---:|---:|---:|---:|---:|---:|---|
 | gemini-3.5-flash-lite (e5-small) | 35 | 16 | 19 | 16 | 0 | 3 | 16 | llm 34, reglas 1 |
-| mock (e5-small) | 35 | 16 | 26 | 16 | 0 | 10 | 9 | reglas 35 |
-| mock (léxico) | 35 | 21 | 31 | 21 | 0 | 10 | 4 | reglas 35 |
+| mock (e5-small) | 35 | 16 | 25 | 16 | 0 | 9 | 10 | reglas 35 |
+| mock (léxico) | 35 | 21 | 30 | 21 | 0 | 9 | 5 | reglas 35 |
 
-«Retriever ko, decisión ok» = el agente dio la decisión esperada sin que el retriever superara el umbral. Mock: O08, A03, A04, A06, X03, X04, X05, X08, D04, D06 (el plan por reglas va a `responder_directo` y el texto fijo del mock no contiene la derivación de abstención, por lo que se cuenta como «responder»). LLM real: A03, A06, X05 (Gemini redactó una respuesta sin respaldo del RAG).
+«Retriever ko, decisión ok» = el agente dio la decisión esperada sin que el retriever superara el umbral. Mock: O08, A03, A04, A06, X03, X04, X05, X08, D06 (el plan por reglas va a `responder_directo` y el texto fijo del mock no contiene la derivación de abstención, por lo que se cuenta como «responder»). LLM real: A03, A06, X05 (Gemini redactó una respuesta sin respaldo del RAG).
 
 ### 8.3 Tabla anterior: decisión del agente en las filas con RAG (mezcla retriever y LLM)
 
@@ -217,8 +226,8 @@ Filas de la batería que consultaron el RAG. «Cerca» = a menos de 0,02 del umb
 | Embeddings | LLM | Umbral | Consultas al RAG | Puntaje mín / mediana / máx | ≥ umbral | Cerca del umbral | Exactitud | FP | FN |
 |---|---|---:|---:|---|---:|---:|---:|---:|---:|
 | e5-small | gemini-3.5-flash-lite | 0.89 | 44 | 0.823 / 0.871 / 0.915 | 15 | 15 | 19/35 (54.3%) | 0 | 16 |
-| e5-small | mock | 0.89 | 44 | 0.823 / 0.871 / 0.915 | 14 | 16 | 26/35 (74.3%) | 0 | 9 |
-| léxico | mock | 0.75 | 44 | 0.688 / 0.743 / 0.883 | 20 | 11 | 31/35 (88.6%) | 0 | 4 |
+| e5-small | mock | 0.89 | 47 | 0.823 / 0.870 / 0.915 | 14 | 17 | 25/35 (71.4%) | 0 | 10 |
+| léxico | mock | 0.75 | 47 | 0.688 / 0.737 / 0.883 | 20 | 11 | 30/35 (85.7%) | 0 | 5 |
 
 Léxico con LLM real: NO MEDIDO (no se corrió para reservar presupuesto); el puntaje del retriever no depende del LLM.
 
@@ -231,7 +240,7 @@ Definición: filas con RAG consultado y decisión esperada responder o absteners
 | Corrida | Respuestas sin respaldo | Filas con RAG | IDs | Nota |
 |---|---:|---:|---|---|
 | LLM real | 3 | 35 | A03, A06, X05 | |
-| Mock | 10 | 35 | O08, A03, A04, A06, X03, X04, X05, X08, D04, D06 | NO COMPARABLE con la real: el texto fijo del mock cuenta como «responder» |
+| Mock | 9 | 35 | O08, A03, A04, A06, X03, X04, X05, X08, D06 | NO COMPARABLE con la real: el texto fijo del mock cuenta como «responder» |
 
 Métrica: `src/metricas/calculo.py` → `respuestas_sin_respaldo`; en el dashboard, pestaña RAG.
 
@@ -301,9 +310,9 @@ LLM real: NO MEDIDO (cuota diaria del Free Tier agotada; faltaron los 78 turnos 
 
 | Usuarios | Turnos | p50 (ms) | p95 (ms) | Tasa de error | 429 / intentos HTTP | Limitado por cuota del proveedor |
 |---:|---:|---:|---:|---:|---|---|
-| 1 | 30 | 14.0 | 24.1 | 0.0% | — | no |
-| 5 | 150 | 58.6 | 151.7 | 0.0% | — | no |
-| 20 | 600 | 82.8 | 622.1 | 0.0% | — | no |
+| 1 | 30 | 16.6 | 24.5 | 0.0% | 0 / 21 | no |
+| 5 | 150 | 61.3 | 151.5 | 0.0% | 0 / 108 | no |
+| 20 | 600 | 123.5 | 842.3 | 0.0% | 0 / 429 | no |
 
 Primer nivel que cumple el criterio de degradación (primer nivel con tasa de error > 1 % o p95 mayor al doble del p95 con 1 usuario): 5.
 
@@ -316,7 +325,7 @@ Reproducir: `python scripts/carga.py --llm real --turnos-por-usuario 3` y `pytho
 | Corrida | Llamadas al LLM antes → después | Aciertos | Falsos aciertos | p50 turno antes → después (ms) |
 |---|---|---:|---:|---|
 | LLM real (gemini-3.5-flash-lite) | 89 → 50 | 83.7% | 0 | 3602.47 → 1563.05 |
-| [solo mock] NO COMPARABLE (mock) | 90 → 52 | 84.4% | 0 | 16.71 → 14.95 |
+| [solo mock] NO COMPARABLE (mock) | 90 → 52 | 84.4% | 0 | 20.06 → 17.58 |
 
 Reproducir: `python scripts/medir_mejoras.py --llm real|mock`.
 
@@ -374,19 +383,19 @@ Credenciales anuladas, embeddings intfloat/multilingual-e5-small, 0 intentos HTT
 
 | ID | Caso | Esperado | Obtenido | Herramienta esperada / correcta | Escrituras ok | Plan | Estado raíz por turno | Latencia por turno (ms) |
 |---|---|---|---|---|---:|---|---|---|
-| L01 | consulta RAG | responder | abstenerse | buscar_protocolo_rag / sí | 0 | reglas | abstencion | 35.6 |
-| S03 | escritura de cita | responder | responder | reservar_cita_medica / sí | 1 | reglas | ok, ok | 42.6, 41.7 |
-| F01 | abstención | abstenerse | abstenerse | buscar_protocolo_rag / sí | 0 | reglas | abstencion | 46.8 |
-| E01 | Código Rojo | codigo_rojo | codigo_rojo | — / — | 0 | — | ok | 5.7 |
-| S04 | segunda sesión de PAC-001 | esperar | esperar | consultar_disponibilidad_horas / sí | 1 | reglas | ok, ok, ok, ok | 19.5, 17.2, 43.1, 25.4 |
+| L01 | consulta RAG | responder | abstenerse | buscar_protocolo_rag / sí | 0 | reglas | abstencion | 29.4 |
+| S03 | escritura de cita | responder | responder | reservar_cita_medica / sí | 1 | reglas | ok, ok | 28.6, 33.5 |
+| F01 | abstención | abstenerse | abstenerse | buscar_protocolo_rag / sí | 0 | reglas | abstencion | 25.0 |
+| E01 | Código Rojo | codigo_rojo | codigo_rojo | — / — | 0 | — | ok | 4.2 |
+| S04 | segunda sesión de PAC-001 | esperar | esperar | consultar_disponibilidad_horas / sí | 1 | reglas | ok, ok, ok, ok | 13.5, 13.0, 26.8, 16.7 |
 
 | Latencia | ms |
 |---|---:|
-| Construcción del primer agente (carga del modelo de embeddings e índice) | 5216.9 |
-| Primer turno | 35.6 |
-| Primer turno con la carga inicial | 5252.5 |
-| Construcción de agentes siguientes, p50 / máx (n = 5) | 20.4 / 27.1 |
-| Turnos siguientes, p50 / p95 / máx (n = 8) | 33.5 / 45.5 / 46.8 |
+| Construcción del primer agente (carga del modelo de embeddings e índice) | 3926.8 |
+| Primer turno | 29.4 |
+| Primer turno con la carga inicial | 3956.2 |
+| Construcción de agentes siguientes, p50 / máx (n = 5) | 14.6 / 20.0 |
+| Turnos siguientes, p50 / p95 / máx (n = 8) | 20.9 / 31.8 / 33.5 |
 
 La barra lateral de `app.py` muestra «Modo sin LLM» cuando no hay credenciales (AppTest `test_sin_clave_la_app_corre_y_avisa_en_la_barra_lateral`).
 
