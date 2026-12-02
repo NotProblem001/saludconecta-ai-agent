@@ -2,7 +2,7 @@
 Dashboard de observabilidad del agente SaludConecta (EP3).
 
 Lee las trazas JSONL de logs/trazas (uso real de la app) o los resultados guardados en evidence/metricas
-("Cargar datos de demostración", sin red ni clave). Todo lo que se muestra ya pasó por el enmascarador.
+("Cargar datos de demostración (mock)" o "Cargar datos reales", sin red ni clave). Todo lo que se muestra ya pasó por el enmascarador.
 Las corridas con LLM simulado se muestran siempre separadas de las de LLM real y rotuladas como no comparables.
 """
 
@@ -42,24 +42,29 @@ def cargar_vivo():
 
 
 @st.cache_data
-def cargar_demo():
-    return ag.cargar_demo(RAIZ / "evidence" / "metricas")
+def cargar_demo(origen: str):
+    return ag.cargar_demo(RAIZ / "evidence" / "metricas", origen)
 
 
 st.title("Observabilidad del agente")
 st.caption("Trazas con PII enmascarada y sesiones pseudonimizadas. Fuente de cada cifra: spans de `src/observabilidad`.")
 
-if st.button("Cargar datos de demostración", icon=":material/dataset:",
-             help="Usa la corrida real guardada en evidence/metricas; no requiere internet ni clave"):
-    st.session_state.demo = True
-demo = st.session_state.get("demo", False)
+izquierda, derecha, _ = st.columns([1, 1, 2])
+if izquierda.button("Cargar datos de demostración (mock)", icon=":material/dataset:",
+                    help="Corridas con LLM simulado guardadas en evidence/metricas (mock_*); no requiere internet ni clave"):
+    st.session_state.demo = "mock"
+if derecha.button("Cargar datos reales", icon=":material/cloud_done:",
+                  help="Corridas con el LLM real guardadas en evidence/metricas (real_*); no requiere internet ni clave"):
+    st.session_state.demo = "real"
+demo = st.session_state.get("demo")
 
 if demo:
-    datos = cargar_demo()
+    # Mock y real nunca comparten gráfico: cada origen se carga por separado
+    datos = cargar_demo(demo)
     corridas = [c for c in datos["corridas"] if "filas" in c]
     no_medidas = [c for c in datos["corridas"] if "filas" not in c]
     if not corridas:
-        st.info("No hay corridas guardadas en evidence/metricas. Ejecute `python scripts/correr_bateria.py`.")
+        st.info(f"No hay corridas {demo}_* en evidence/metricas. Ejecute `python scripts/correr_bateria.py --llm {demo}`.")
         st.stop()
     etiquetas = [c["etiqueta"] for c in corridas]
     elegida = st.selectbox("Corrida de la batería", etiquetas, index=etiquetas.index("mock_r10") if "mock_r10" in etiquetas else 0)
@@ -112,7 +117,9 @@ with tabs[0]:
         st.metric("Tokens", "NO MEDIDO" if r["tokens"] is None or es_mock else f"{r['tokens']:,}", border=True,
                   help="El mock no informa tokens" if es_mock else None)
         st.metric("Costo acumulado (USD)", "NO MEDIDO" if r["costo_usd"] is None or es_mock else f"{r['costo_usd']:.4f}",
-                  border=True, help="Sin precio configurado para el modelo o LLM simulado")
+                  border=True, help="Equivalente a precio de lista (src/config.py, PRECIOS_LLM). "
+                                    + (f"Tier usado: {corrida['tier_usado']}, gasto real USD {corrida['costo_real_usd']}."
+                                       if corrida and "tier_usado" in corrida else "NO MEDIDO sin precio o con LLM simulado."))
     if corrida:
         p = corrida["precision"]
         st.subheader("Precisión de la corrida")

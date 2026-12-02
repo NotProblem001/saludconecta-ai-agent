@@ -97,3 +97,8 @@ def test_el_dashboard_carga_los_datos_de_demostracion_sin_errores():
     at.button[0].click().run()
     assert not at.exception
     assert len(at.tabs) == 7 and any(m.label == "Consultas (turnos)" for m in at.metric)
+    assert all(o.startswith("mock") for o in at.selectbox[0].options)
+    # Los datos reales se cargan aparte: ninguna corrida mock aparece en el selector
+    at.button[1].click().run()
+    assert not at.exception
+    assert at.selectbox[0].options and all(o.startswith("real") for o in at.selectbox[0].options)

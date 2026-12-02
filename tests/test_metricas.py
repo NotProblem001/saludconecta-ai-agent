@@ -91,6 +91,8 @@ def test_recursos_sin_precio_dejan_el_costo_sin_medir():
     assert (m["tokens_in"], m["tokens_out"]) == (150, 15) and m["costo_por_consulta_usd"] == pytest.approx(0.0015)
     sin_precio = recursos_llm([span("LLM", 1, tokens_in=1, tokens_out=1, costo_usd=None)], turnos=1)
     assert sin_precio["costo_total_usd"] is None
+    fallida = recursos_llm(con + [span("LLM", 1, estado="error")], turnos=2)
+    assert fallida["llamadas_sin_tokens"] == 1 and fallida["costo_total_usd"] == pytest.approx(0.003)
 
 
 @pytest.mark.parametrize("resultado,raiz,esperado", [

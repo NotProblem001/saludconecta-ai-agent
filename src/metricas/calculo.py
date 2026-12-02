@@ -176,17 +176,17 @@ def latencias(spans: Iterable[Span]) -> Dict[str, Dict[str, Any]]:
 # ------------------------------------------------------------------ recursos
 
 def recursos_llm(spans: Iterable[Span], turnos: int) -> Dict[str, Any]:
-    """Tokens y costo estimado; el costo es None si algún span no tiene precio (nunca se estima con otro modelo)."""
+    """Tokens y costo estimado de las llamadas que el proveedor respondió (las fallidas no traen tokens y se
+    cuentan aparte). El costo es None si alguna llamada con tokens no tiene precio (nunca se estima con otro modelo)."""
     llm = [s for s in spans if s["tipo"] == "LLM"]
-    tin = [s["atributos"].get("tokens_in") for s in llm]
-    tout = [s["atributos"].get("tokens_out") for s in llm]
-    costos = [s["atributos"].get("costo_usd") for s in llm]
-    con_tokens = all(t is not None for t in tin + tout)
+    con_tokens = [s for s in llm if s["atributos"].get("tokens_in") is not None and s["atributos"].get("tokens_out") is not None]
+    costos = [s["atributos"].get("costo_usd") for s in con_tokens]
     con_costo = bool(costos) and all(c is not None for c in costos)
     return {
         "llamadas_llm": len(llm),
-        "tokens_in": sum(tin) if con_tokens and llm else None,
-        "tokens_out": sum(tout) if con_tokens and llm else None,
+        "llamadas_sin_tokens": len(llm) - len(con_tokens),
+        "tokens_in": sum(s["atributos"]["tokens_in"] for s in con_tokens) if con_tokens else None,
+        "tokens_out": sum(s["atributos"]["tokens_out"] for s in con_tokens) if con_tokens else None,
         "costo_total_usd": sum(costos) if con_costo else None,
         "costo_por_consulta_usd": sum(costos) / turnos if con_costo and turnos else None,
     }
