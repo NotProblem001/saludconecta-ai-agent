@@ -75,5 +75,9 @@
       "p95": 32309.39,
       "media": 4186.32
     }
-  }
+  },
+  "codigo_commit": "1238244",
+  "codigo_sucio": null,
+  "codigo_sucio_nota": "no registrado al generarse",
+  "nota_version": "corrida con código anterior a d307e82 (invariantes 8 y 9)"
 }

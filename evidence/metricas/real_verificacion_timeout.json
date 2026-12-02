@@ -36,5 +36,9 @@
     }
   ],
   "timeouts": 0,
-  "resultado": "3/3 sin timeout"
+  "resultado": "3/3 sin timeout",
+  "codigo_commit": "871a903",
+  "codigo_sucio": null,
+  "codigo_sucio_nota": "no registrado al generarse",
+  "nota_version": "corrida con código anterior a d307e82 (invariantes 8 y 9)"
 }

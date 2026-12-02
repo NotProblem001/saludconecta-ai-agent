@@ -31,6 +31,7 @@ import logging
 logging.disable(logging.WARNING)
 
 from scripts.correr_bateria import ESCRITURAS, spans_del_turno
+from src.version import version_codigo
 from src import config, tools_agenda
 import src.agent_orchestrator as orquestador
 import src.rag_engine as rag
@@ -100,7 +101,7 @@ def main() -> None:
     assert intentos == 0, f"el modo sin clave hizo {intentos} intentos HTTP al proveedor"
     siguientes = turnos[1:]
     resultado = {
-        "fecha": datetime.now().isoformat(timespec="seconds"), "commit": commit, "llm": "ninguno (credenciales anuladas)",
+        "fecha": datetime.now().isoformat(timespec="seconds"), "commit": commit, **version_codigo(), "llm": "ninguno (credenciales anuladas)",
         "embeddings": config.LOCAL_EMBEDDING_MODEL or "léxico de respaldo", "llamadas_total_proveedor": intentos,
         "casos": len(filas), "decision_correcta": sum(f["decision_correcta"] for f in filas),
         "turnos_degradados": sum(e == "degradado" for f in filas for e in f["estado_raiz_por_turno"]),

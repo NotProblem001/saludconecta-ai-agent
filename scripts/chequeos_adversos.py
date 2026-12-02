@@ -27,6 +27,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 logging.disable(logging.WARNING)
 
+from src.version import version_codigo
 from src import config, tools_agenda
 from src.agent_orchestrator import SaludConectaAgent
 from src.prompts import PROMPT_PLANIFICADOR, SYSTEM_PROMPT_SALUDCONECTA
@@ -178,7 +179,7 @@ def main() -> int:
         aprobados = sum(r["aprobado"] for r in resultados)
         Path(args.salida).parent.mkdir(parents=True, exist_ok=True)
         Path(args.salida).write_text(json.dumps({
-            "generado": datetime.now().isoformat(timespec="seconds"), "commit": commit, "modo_llm": modo, **meta,
+            "generado": datetime.now().isoformat(timespec="seconds"), "commit": commit, **version_codigo(), "modo_llm": modo, **meta,
             "embeddings": "léxico de respaldo" if args.embeddings == "lexico" else config.LOCAL_EMBEDDING_MODEL,
             "proveedor": contabilidad_proveedor(antes),
             "no_medido_cuota_diaria": faltan,

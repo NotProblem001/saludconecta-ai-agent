@@ -30,6 +30,7 @@ import logging
 logging.disable(logging.WARNING)
 
 from scripts.correr_bateria import LLMSimulado, spans_del_turno
+from src.version import version_codigo
 from src import config, tools_agenda
 import src.agent_orchestrator as orquestador
 from src.agent_orchestrator import SaludConectaAgent
@@ -124,7 +125,7 @@ def main() -> None:
     salida = RAIZ / "evidence" / "mejoras"
     salida.mkdir(parents=True, exist_ok=True)
     cache = {
-        "llm": "mock", "fecha": fecha, "commit": commit, "embeddings": config.LOCAL_EMBEDDING_MODEL,
+        "llm": "mock", "fecha": fecha, "commit": commit, **version_codigo(), "embeddings": config.LOCAL_EMBEDDING_MODEL,
         "etiqueta_latencia_y_costo": "NO COMPARABLE: mock determinista",
         "costo_real": "NO MEDIDO: sin OPENAI_API_KEY en .env",
         "consultas": f"{len(GRUPOS)} preguntas públicas × 3 redacciones × {RONDAS} rondas, cada una en una sesión nueva",
@@ -134,7 +135,7 @@ def main() -> None:
     (salida / "mock_cache_semantica.json").write_text(json.dumps(cache, ensure_ascii=False, indent=2), encoding="utf-8")
 
     MemoriaEnProceso.vaciar()
-    memoria = {"fecha": fecha, "commit": commit, "operaciones_por_metodo": 300,
+    memoria = {"fecha": fecha, "commit": commit, **version_codigo(), "operaciones_por_metodo": 300,
                "sqlite": medir_memoria(MemoriaLargoPlazo), "proceso": medir_memoria(MemoriaEnProceso)}
     MemoriaEnProceso.vaciar()
     (salida / "mock_memoria_backend.json").write_text(json.dumps(memoria, ensure_ascii=False, indent=2), encoding="utf-8")
@@ -149,7 +150,7 @@ def medir_real(commit: str, fecha: str, presupuesto) -> None:
     init_database(force_reset=True)
     tope = LLAMADAS["total"] + presupuesto if presupuesto is not None else None
     cache = {
-        **metadatos_llm_real(crear()), "fecha": fecha, "commit": commit, "embeddings": config.LOCAL_EMBEDDING_MODEL,
+        **metadatos_llm_real(crear()), "fecha": fecha, "commit": commit, **version_codigo(), "embeddings": config.LOCAL_EMBEDDING_MODEL,
         "consultas": f"{len(GRUPOS)} preguntas públicas × 3 redacciones × {RONDAS} rondas, cada una en una sesión nueva",
         "umbral_similitud": config.CACHE_SEMANTICA_UMBRAL,
         "antes": medir_cache(directorio, False, crear, tope), "despues": medir_cache(directorio, True, crear, tope),

@@ -32,9 +32,15 @@ def cargar_jsonl(rutas: Iterable[Path], fuente: str, llm: str, categorias: Optio
 
 
 def cargar_demo(directorio: Path, origen: str = "mock") -> Dict[str, Any]:
-    """Corridas guardadas en evidence/metricas de un solo origen ("mock" o "real"): <origen>_bateria*.json y sus spans."""
+    """Corridas guardadas en evidence/metricas de un solo origen y sus spans: "mock" (mock_bateria*.json), "real"
+    (real_bateria*.json con código anterior, sin sufijo _final) o "real_final" (real_bateria*_final.json, código final).
+    Los orígenes nunca se mezclan."""
     corridas, spans = [], []
-    for ruta in sorted(directorio.glob(f"{origen}_bateria*.json")):
+    prefijo = "mock" if origen == "mock" else "real"
+    rutas = sorted(directorio.glob(f"{prefijo}_bateria*.json"))
+    if prefijo == "real":
+        rutas = [r for r in rutas if r.stem.endswith("_final") == (origen == "real_final")]
+    for ruta in rutas:
         datos = json.loads(ruta.read_text(encoding="utf-8"))
         if "filas" not in datos:  # corrida NO MEDIDO (sin clave): se informa, no se dibuja
             corridas.append({"archivo": ruta.name, **datos})
@@ -47,7 +53,7 @@ def cargar_demo(directorio: Path, origen: str = "mock") -> Dict[str, Any]:
         if archivo_spans.exists():
             categorias = {f["obtenido"]["trace_id"]: f["categoria"] for f in datos["filas"]}
             spans += [dict(s, corrida=etiqueta) for s in
-                      cargar_jsonl([archivo_spans], "demostración" if origen == "mock" else "corrida real", datos["llm"], categorias)]
+                      cargar_jsonl([archivo_spans], {"mock": "demostración", "real": "corrida real (código anterior)"}.get(origen, "corrida real (código final)"), datos["llm"], categorias)]
     return {"corridas": corridas, "spans": spans}
 
 

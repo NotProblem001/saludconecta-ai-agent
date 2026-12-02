@@ -50,12 +50,15 @@ def cargar_demo(origen: str):
 st.title("Observabilidad del agente")
 st.caption("Trazas con PII enmascarada y sesiones pseudonimizadas. Fuente de cada cifra: spans de `src/observabilidad`.")
 
-izquierda, derecha, _ = st.columns([1, 1, 2])
+izquierda, centro, derecha = st.columns(3)
 if izquierda.button("Cargar datos de demostración (mock)", icon=":material/dataset:",
                     help="Corridas con LLM simulado guardadas en evidence/metricas (mock_*); no requiere internet ni clave"):
     st.session_state.demo = "mock"
-if derecha.button("Cargar datos reales", icon=":material/cloud_done:",
-                  help="Corridas con el LLM real guardadas en evidence/metricas (real_*); no requiere internet ni clave"):
+if centro.button("Cargar datos reales (código final)", icon=":material/cloud_done:",
+                 help="Corridas con el LLM real y el código final (real_*_final); no requiere internet ni clave"):
+    st.session_state.demo = "real_final"
+if derecha.button("Cargar datos reales (código anterior)", icon=":material/history:",
+                  help="Corridas con el LLM real anteriores al código final (real_* sin _final); no requiere internet ni clave"):
     st.session_state.demo = "real"
 demo = st.session_state.get("demo")
 
@@ -65,7 +68,7 @@ if demo:
     corridas = [c for c in datos["corridas"] if "filas" in c]
     no_medidas = [c for c in datos["corridas"] if "filas" not in c]
     if not corridas:
-        st.info(f"No hay corridas {demo}_* en evidence/metricas. Ejecute `python scripts/correr_bateria.py --llm {demo}`.")
+        st.info(f"No hay corridas de la fuente «{demo}» en evidence/metricas. Ver `docs/CIERRE.md` §6 para generarlas.")
         st.stop()
     etiquetas = [c["etiqueta"] for c in corridas]
     elegida = st.selectbox("Corrida de la batería", etiquetas, index=etiquetas.index("mock_r10") if "mock_r10" in etiquetas else 0)
@@ -75,6 +78,8 @@ if demo:
     es_mock = corrida["llm"] == "mock"
     st.caption(f"LLM: **{corrida['llm']}** · fecha {corrida['fecha']} · embeddings {corrida['embeddings']} · "
                f"{corrida['consultas']} consultas × {corrida['repeticiones']} repeticiones · commit {corrida['commit']}")
+    if corrida.get("nota_version"):
+        st.caption(f"Versión: {corrida['nota_version']}")
     for c in no_medidas:
         st.warning(f"{c['archivo']}: {c.get('llm')} — {c.get('motivo', '')}", icon=":material/block:")
 else:

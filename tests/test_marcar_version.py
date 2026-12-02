@@ -1,0 +1,18 @@
+"""
+marcar_version_evidencia: completa la versión sin tocar lo que ya la trae y etiqueta lo anterior a las invariantes.
+"""
+
+from scripts.marcar_version_evidencia import INVARIANTES, anterior_a, marcar
+
+
+def test_marca_corridas_reales_anteriores_y_no_toca_las_marcadas():
+    real = marcar({"commit": "c9ef908", "x": 1}, "real_bateria.json")
+    assert real["codigo_commit"] == "c9ef908" and real["codigo_sucio"] is None and INVARIANTES in real["nota_version"]
+    otro = marcar({"commit": None}, "retriever_aislado.json")
+    assert "código anterior al código final" in otro["nota_version"]
+    ya = {"codigo_commit": "abc", "codigo_sucio": False}
+    assert marcar(ya, "mock_bateria.json") is ya
+
+
+def test_anterior_a_es_estricto():
+    assert anterior_a("c9ef908") and not anterior_a(INVARIANTES) and anterior_a(None)

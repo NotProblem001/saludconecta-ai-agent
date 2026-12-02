@@ -27,6 +27,7 @@ sys.path.insert(0, str(RAIZ))
 os.environ.setdefault("OBS_DIR", tempfile.mkdtemp(prefix="saludconecta_rag_fresca_"))
 
 from scripts.retriever_aislado import MINILM, puntuar_consultas
+from src.version import version_codigo
 from src import config
 from src.metricas import percentil
 from src.rag_engine import DeterministicFallbackEmbeddings, LocalSemanticEmbeddings
@@ -91,7 +92,7 @@ def main() -> None:
     aislado = json.loads((RAIZ / "evidence" / "metricas" / "retriever_aislado.json").read_text(encoding="utf-8"))
     umbral_minilm = next(m["umbral"] for m in aislado["modos"] if m["embeddings"] == MINILM)
     resultado = {
-        "fecha": datetime.now().isoformat(timespec="seconds"), "commit": commit, "llamadas_llm": 0,
+        "fecha": datetime.now().isoformat(timespec="seconds"), "commit": commit, **version_codigo(), "llamadas_llm": 0,
         "flujo": "paso 1: escribir las preguntas y marcar esperado = responder | abstenerse (se mide la decisión); "
                  "paso 2: completar seccion_esperada en las que deben responderse (se mide además la sección).",
         "criterio": "decisión del retriever = responder si el top-1 >= umbral; FP = responde debiendo abstenerse; FN = se "

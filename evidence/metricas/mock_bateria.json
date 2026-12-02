@@ -2387,5 +2387,9 @@
         "formato_salida": "etiquetas"
       }
     }
-  ]
+  ],
+  "codigo_commit": "bbf6750",
+  "codigo_sucio": null,
+  "codigo_sucio_nota": "no registrado al generarse",
+  "nota_version": "generado con código anterior al código final (commit bbf6750)"
 }

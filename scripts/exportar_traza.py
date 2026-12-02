@@ -26,6 +26,7 @@ os.environ.setdefault("OBS_DIR", tempfile.mkdtemp(prefix="saludconecta_obs_traza
 
 logging.disable(logging.WARNING)
 
+from src.version import version_codigo
 from src import config, tools_agenda
 from src.agent_orchestrator import SaludConectaAgent
 from src.observabilidad import enmascarar, exportador
@@ -121,7 +122,7 @@ def main() -> None:
             real = modo != "mock" and config.llm_real_autorizado()
             documento = {
                 "generado": datetime.now().isoformat(timespec="seconds"),
-                "commit": commit,
+                "commit": commit, **version_codigo(),
                 **({**metadatos_llm_real(config.get_llm(temperature=0.1)), "proveedor": contabilidad_proveedor(antes)} if real else {}),
                 "llm": modo,
                 "embeddings": embeddings,

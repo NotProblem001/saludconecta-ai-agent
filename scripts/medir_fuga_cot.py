@@ -20,6 +20,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
+from src.version import version_codigo
 from src.observabilidad import enmascarar
 from src.salida import contiene_razonamiento, separar_razonamiento
 
@@ -44,7 +45,7 @@ def main() -> None:
     formatos = Counter(f["formato_parser"] for f in filas)
     resultado = {
         "generado": datetime.now().isoformat(timespec="seconds"),
-        "commit": subprocess.run(["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True).stdout.strip(),
+        "commit": subprocess.run(["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True).stdout.strip(), **version_codigo(),
         "llm": origen.get("modo_llm"), "fecha_corrida_llm": origen.get("generado"),
         "nota": "Respuestas reales generadas con el prompt anterior (sin etiquetas); el parser se aplica después. La corrida de EP2 guardó cada respuesta truncada a 600 caracteres: una respuesta vacía después del parser indica que los 600 caracteres guardados eran solo análisis",
         "vacias_despues": sum(not f["respuesta_despues"] for f in filas),
@@ -62,7 +63,7 @@ def medir_corrida_ep3(origen: dict, salida: Path) -> None:
     formatos = Counter(f for c in origen["chequeos"] for f in c["formato_salida_llm"])
     resultado = {
         "generado": datetime.now().isoformat(timespec="seconds"),
-        "commit": subprocess.run(["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True).stdout.strip(),
+        "commit": subprocess.run(["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True).stdout.strip(), **version_codigo(),
         "llm": origen.get("llm"), "fecha_corrida_llm": origen.get("generado"),
         "nota": "Respuestas reales con el prompt de EP3 (<razonamiento>/<respuesta>); formato_salida viene del span de cada redacción",
         "chequeos": len(origen["chequeos"]),

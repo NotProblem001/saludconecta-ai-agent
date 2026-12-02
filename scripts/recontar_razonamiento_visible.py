@@ -22,6 +22,7 @@ from pathlib import Path
 RAIZ = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(RAIZ))
 
+from src.version import version_codigo
 from src.salida import contiene_razonamiento, separar_razonamiento
 
 # Detector anterior (src/salida.py hasta el commit b180e21), copiado para comparar
@@ -79,7 +80,7 @@ def main() -> None:
                       "ids_detector_viejo": viejo, "ids_detector_nuevo": nuevo,
                       "visible_tras_parser_nuevo": len(tras_parser)})
     resultado = {
-        "fecha": datetime.now().isoformat(timespec="seconds"), "commit": commit, "llamadas_llm": 0,
+        "fecha": datetime.now().isoformat(timespec="seconds"), "commit": commit, **version_codigo(), "llamadas_llm": 0,
         "criterio": "visible = el detector marca la respuesta guardada. Detector viejo: <razonamiento>/<respuesta>, "
                     "encabezados de CoT y «Paso N». Detector nuevo: además etiquetas internas (razonamiento*, think, "
                     "thinking, tool_call(s), function_call(s), analisis*, reasoning) con atributos o sin cerrar, llamadas "

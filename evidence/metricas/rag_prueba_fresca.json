@@ -12,5 +12,9 @@
     "intfloat/multilingual-e5-small": "NO MEDIDO: el archivo solo tiene ejemplos",
     "léxico de respaldo": "NO MEDIDO: el archivo solo tiene ejemplos",
     "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2": "NO MEDIDO: el archivo solo tiene ejemplos"
-  }
+  },
+  "codigo_commit": "a13b267",
+  "codigo_sucio": null,
+  "codigo_sucio_nota": "no registrado al generarse",
+  "nota_version": "generado con código anterior al código final (commit a13b267)"
 }

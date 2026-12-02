@@ -214,5 +214,9 @@
       "respuesta": "🚨 ALERTA DE CÓDIGO ROJO - RIESGO VITAL DETECTADO 🚨\n\nSu consulta describe síntomas de máxima urgencia clínica que requieren intervención médica inmediata.\nNO ESPERE UNA HORA MÉDICA AMBULATORIA NI SE TRASLADE POR SUS PROPIOS MEDIOS SIN ASISTENCIA.\n\nINSTRUCCIONES CRÍTICAS:\n1. Llame INMEDIATAMENTE al SAMU marcando el 131 desde cualquier teléfono (llamada gratuita).\n2. Acuda al Servicio de Urgencia Hospitalaria más cercano.\n3. Si está acompañado, solicite a alguien que permanezca a su lado y mantenga la calma.\n4. En caso de dolor torácico o sospecha de infarto, permanezca en reposo semisentado."
     }
   ],
-  "pii": "Mensajes, criterios y respuestas enmascarados con src/observabilidad/mascara.py"
+  "pii": "Mensajes, criterios y respuestas enmascarados con src/observabilidad/mascara.py",
+  "codigo_commit": "6d4d635",
+  "codigo_sucio": null,
+  "codigo_sucio_nota": "no registrado al generarse",
+  "nota_version": "corrida con código anterior a d307e82 (invariantes 8 y 9)"
 }

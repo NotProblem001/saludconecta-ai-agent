@@ -22,6 +22,7 @@ sys.path.insert(0, str(RAIZ))
 
 from langchain_core.messages import HumanMessage, SystemMessage
 
+from src.version import version_codigo
 from src import config
 from src.observabilidad.llm import _codigo_cuota, _cuota_diaria, metadatos_llm_real
 from src.prompts import SYSTEM_PROMPT_SALUDCONECTA, format_user_prompt
@@ -39,7 +40,7 @@ def escribir(salida: Path, llm, commit: str, filas: list) -> dict:
     intentos = sum(1 for f in filas if "latencia_ms" in f)
     medidas = [f for f in filas if f["estado"] in ("ok", "timeout")]
     resultado = {
-        **metadatos_llm_real(llm), "fecha": datetime.now().isoformat(timespec="seconds"), "commit": commit,
+        **metadatos_llm_real(llm), "fecha": datetime.now().isoformat(timespec="seconds"), "commit": commit, **version_codigo(),
         "timeout_s": llm.request_timeout, "intentos_http": intentos, "filas": filas,
         "consultas_planificadas": len(CONSULTAS), "consultas_completadas": len(medidas),
         "consultas_faltantes": len(CONSULTAS) - len(medidas),

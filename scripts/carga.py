@@ -32,6 +32,7 @@ logging.disable(logging.WARNING)
 import psutil
 
 from scripts.correr_bateria import LLMSimulado, Muestreo
+from src.version import version_codigo
 from src import config, tools_agenda
 import src.agent_orchestrator as orquestador
 from src.agent_orchestrator import SaludConectaAgent
@@ -142,7 +143,7 @@ def main() -> int:
     resultado = {
         "llm": "mock" if args.llm == "mock" else getattr(llm, "model_name", "?"),
         "fecha": datetime.now().isoformat(timespec="seconds"),
-        "commit": subprocess.run(["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True, cwd=RAIZ).stdout.strip(),
+        "commit": subprocess.run(["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True, cwd=RAIZ).stdout.strip(), **version_codigo(),
         "embeddings": config.LOCAL_EMBEDDING_MODEL or "léxico de respaldo",
         "etiqueta": "NO COMPARABLE: mock determinista" if args.llm == "mock" else (
             "limitado_por_cuota_proveedor" if any(n["limitado_por_cuota_proveedor"] for n in niveles) else ""),

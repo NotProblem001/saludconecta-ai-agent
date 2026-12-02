@@ -2429,5 +2429,9 @@
       }
     }
   ],
-  "nota_recalculo": "recursos recalculados desde real_spans.jsonl tras corregir recursos_llm (las llamadas fallidas no traen tokens)"
+  "nota_recalculo": "recursos recalculados desde real_spans.jsonl tras corregir recursos_llm (las llamadas fallidas no traen tokens)",
+  "codigo_commit": "0b30785",
+  "codigo_sucio": null,
+  "codigo_sucio_nota": "no registrado al generarse",
+  "nota_version": "corrida con código anterior a d307e82 (invariantes 8 y 9)"
 }

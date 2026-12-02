@@ -37,5 +37,9 @@
       "p50_ms": 0.0119,
       "p95_ms": 0.0221
     }
-  }
+  },
+  "codigo_commit": "01331b6",
+  "codigo_sucio": null,
+  "codigo_sucio_nota": "no registrado al generarse",
+  "nota_version": "generado con código anterior al código final (commit 01331b6)"
 }

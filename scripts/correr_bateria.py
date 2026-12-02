@@ -38,6 +38,7 @@ logging.disable(logging.WARNING)
 import psutil
 from langchain_core.messages import AIMessage
 
+from src.version import version_codigo
 from src import config, tools_agenda
 import src.agent_orchestrator as orquestador
 from src.agent_orchestrator import SaludConectaAgent
@@ -201,7 +202,7 @@ def main() -> int:
     llm_real, modelo = None, "mock"
     if args.llm == "real":
         if not config.llm_real_autorizado():
-            doc = {"llm": "NO MEDIDO", "fecha": fecha, "commit": commit,
+            doc = {"llm": "NO MEDIDO", "fecha": fecha, "commit": commit, **version_codigo(),
                    "motivo": "Sin OPENAI_API_KEY en .env: no hay LLM real autorizado para EP3"}
             (salida / archivo_bateria).write_text(json.dumps(doc, ensure_ascii=False, indent=2), encoding="utf-8")
             print(doc["motivo"])
@@ -274,7 +275,7 @@ def main() -> int:
 
     es_mock = args.llm == "mock"
     resultado = {
-        "llm": modelo, "fecha": fecha, "commit": commit,
+        "llm": modelo, "fecha": fecha, "commit": commit, **version_codigo(),
         "embeddings": "léxico de respaldo" if args.embeddings == "lexico" else config.LOCAL_EMBEDDING_MODEL,
         "repeticiones": args.repeticiones, "consultas": len(casos), "turnos": turnos, "duracion_s": round(duracion_s, 1),
         # La caché semántica reutiliza respuestas: activa, la consistencia entre repeticiones no es válida

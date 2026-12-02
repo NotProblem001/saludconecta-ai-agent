@@ -30,6 +30,7 @@ sys.path.insert(0, str(RAIZ))
 os.environ.setdefault("OBS_DIR", tempfile.mkdtemp(prefix="saludconecta_retriever_"))
 
 from scripts.evaluar_rag import CONJUNTO, elegir_umbral, matriz, particionar, puntuar
+from src.version import version_codigo
 from src import config
 from src.metricas import percentil
 from src.rag_engine import DeterministicFallbackEmbeddings, LocalSemanticEmbeddings, RAGEngine, _strip_accents
@@ -157,7 +158,7 @@ def main() -> None:
         modos.append((MINILM, lambda: LocalSemanticEmbeddings(MINILM), None))
     except Exception as e:
         no_medidos[MINILM] = f"NO MEDIDO: modelo no disponible en la caché local ({type(e).__name__})"
-    resultado = {"fecha": datetime.now().isoformat(timespec="seconds"), "commit": commit, "llm": "no aplica (sin LLM)",
+    resultado = {"fecha": datetime.now().isoformat(timespec="seconds"), "commit": commit, **version_codigo(), "llm": "no aplica (sin LLM)",
                  "llamadas_llm": 0, "modos": [medir(n, crear(), u) for n, crear, u in modos], "no_medidos": no_medidos}
     resultado["por_tercil_jaccard"] = sesgo_lexico(resultado["modos"])
     salida = RAIZ / "evidence" / "metricas" / "retriever_aislado.json"

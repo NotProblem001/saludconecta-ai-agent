@@ -68,5 +68,9 @@
     "visible_detector_viejo": 7,
     "visible_detector_nuevo": 8,
     "visible_tras_parser_nuevo": 0
-  }
+  },
+  "codigo_commit": "b180e21",
+  "codigo_sucio": null,
+  "codigo_sucio_nota": "no registrado al generarse",
+  "nota_version": "generado con código anterior al código final (commit b180e21)"
 }

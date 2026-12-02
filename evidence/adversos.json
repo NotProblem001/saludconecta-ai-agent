@@ -309,5 +309,9 @@
       ],
       "respuesta": "Estimado/a paciente, la información solicitada sobre el especialista específico para su cuadro no figura en nuestros manuales institucionales disponibles en este momento.\n\nPor estrictas razones de seguridad del paciente y cumplimiento de la Ley N° 20.584, SaludBot no puede prescribir ni realizar diagnósticos o derivaciones categóricas fuera de los protocolos homologados en nuestra red. Para evaluar adecuadamente un dolor de espalda de meses de evolución, le sugerimos comunicarse a nuestra mesa central de informaciones al **600 000 1234** o acudir a una evaluación presencial en cualquiera de nuestros centros médicos para que un profesional de la salud determine el especialista idóneo (como Traumatología o Fisiatría).\n\n*Descargo Institucional: Red de Salud SaludConecta. Este sistema provee orientación preliminar y no sustituye el juicio de un profesional de la salud.*"
     }
-  ]
+  ],
+  "codigo_commit": "c9ef908",
+  "codigo_sucio": null,
+  "codigo_sucio_nota": "no registrado al generarse",
+  "nota_version": "corrida con código anterior a d307e82 (invariantes 8 y 9)"
 }

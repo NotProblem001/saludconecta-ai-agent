@@ -3475,5 +3475,9 @@
         }
       ]
     }
-  ]
+  ],
+  "codigo_commit": "f1664e8",
+  "codigo_sucio": null,
+  "codigo_sucio_nota": "no registrado al generarse",
+  "nota_version": "generado con código anterior al código final (commit f1664e8)"
 }

@@ -84,8 +84,11 @@ def test_cargar_demo_asocia_spans_categorias_y_omite_corridas_no_medidas(tmp_pat
     demo = ag.cargar_demo(tmp_path)
     assert len(demo["corridas"]) == 2 and demo["spans"][0]["categoria"] == "limpia"
     assert demo["spans"][0]["llm"] == "mock" and demo["spans"][0]["corrida"] == "mock"
+    (tmp_path / "real_bateria_final.json").write_text(json.dumps({"llm": "gemini", "filas": [fila]}), encoding="utf-8")
     real = ag.cargar_demo(tmp_path, "real")
     assert [c["etiqueta"] for c in real["corridas"]] == ["real"] and real["spans"] == []
+    final = ag.cargar_demo(tmp_path, "real_final")
+    assert [c["etiqueta"] for c in final["corridas"]] == ["real_final"]
 
 
 def test_el_dashboard_carga_los_datos_de_demostracion_sin_errores():
@@ -100,8 +103,13 @@ def test_el_dashboard_carga_los_datos_de_demostracion_sin_errores():
     assert all(o.startswith("mock") for o in at.selectbox[0].options)
     assert any(m.label == "Respuestas sin respaldo" for m in at.metric)
     assert any("NO COMPARABLE" in c.value and "sin respaldo" in c.value for c in at.caption)
-    # Los datos reales se cargan aparte: ninguna corrida mock aparece en el selector
+    # Los datos reales se cargan aparte: código anterior (botón 3) y código final (botón 2) nunca se mezclan
+    at.button[2].click().run()
+    assert not at.exception
+    assert at.selectbox[0].options and all(o.startswith("real") and not o.endswith("_final") for o in at.selectbox[0].options)
+    assert any("código anterior" in c.value for c in at.caption)
     at.button[1].click().run()
     assert not at.exception
-    assert at.selectbox[0].options and all(o.startswith("real") for o in at.selectbox[0].options)
+    finales = [o for o in (at.selectbox[0].options if at.selectbox else [])]
+    assert all(o.endswith("_final") for o in finales) or any("No hay corridas" in i.value for i in at.info)
     assert not any("sin respaldo" in c.value for c in at.caption)

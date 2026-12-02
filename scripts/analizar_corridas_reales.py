@@ -26,6 +26,7 @@ RAIZ = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(RAIZ))
 os.environ.setdefault("OBS_DIR", tempfile.mkdtemp(prefix="saludconecta_analisis_"))
 
+from src.version import version_codigo
 from src import config
 from src.metricas import causa_del_fallo, infraestructura_del_caso, latencia_llm_sin_espera, percentil, respuestas_sin_respaldo
 from src.metricas.calculo import _coseno, _normalizar_texto
@@ -253,7 +254,7 @@ def main() -> None:
     casos = json.loads((RAIZ / "tests" / "data" / "bateria_ep3.json").read_text(encoding="utf-8"))
     fallas = {c["id"]: c["falla"] for c in casos["casos"] + casos.get("casos_del_equipo", []) if c.get("falla")}
     resultado = {
-        "fecha": datetime.now().isoformat(timespec="seconds"), "commit": commit, "llamadas_llm": 0,
+        "fecha": datetime.now().isoformat(timespec="seconds"), "commit": commit, **version_codigo(), "llamadas_llm": 0,
         "fuentes": ["real_bateria.json", "real_spans.jsonl", "mock_bateria.json", "mock_bateria_lexico.json", "real_bateria_r10_s20.json",
                     "real_spans_r10_s20.jsonl"],
         "clasificacion_errores": clasificar(real, spans, fallas),

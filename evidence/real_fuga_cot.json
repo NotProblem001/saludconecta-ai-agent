@@ -11,5 +11,9 @@
     "respaldo": 0,
     "sin_razonamiento": 0
   },
-  "respuestas_al_usuario_con_razonamiento": 0
+  "respuestas_al_usuario_con_razonamiento": 0,
+  "codigo_commit": "c9ef908",
+  "codigo_sucio": null,
+  "codigo_sucio_nota": "no registrado al generarse",
+  "nota_version": "corrida con código anterior a d307e82 (invariantes 8 y 9)"
 }

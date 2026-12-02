@@ -24,5 +24,9 @@
     "n_abstenerse": 4
   },
   "exactitud_prueba": 0.6,
-  "nota_cache": "tamaño del modelo en disco: medir en C:\\Users\\Matias\\.cache"
+  "nota_cache": "tamaño del modelo en disco: medir en C:\\Users\\Matias\\.cache",
+  "codigo_commit": null,
+  "codigo_sucio": null,
+  "codigo_sucio_nota": "no registrado al generarse",
+  "nota_version": "generado con código anterior al código final (commit no registrado)"
 }
