@@ -7,7 +7,7 @@ Cada turno incluye los eventos de decisión y los spans de observabilidad (src/o
 Usa el LLM real si hay credenciales configuradas en .env; si no, el planificador por reglas.
 
 Uso:
-    python scripts/exportar_traza.py [--embeddings defecto|lexico] [--salida evidence]
+    python scripts/exportar_traza.py [--embeddings defecto|lexico] [--salida evidence] [--sufijo _final]
 """
 
 import argparse
@@ -110,6 +110,7 @@ def main() -> None:
     parser.add_argument("--embeddings", choices=["defecto", "lexico"], default="defecto",
                         help="defecto: el modelo de src/config.py; lexico: respaldo sin descarga")
     parser.add_argument("--salida", default=str(RAIZ / "evidence"))
+    parser.add_argument("--sufijo", default="", help="se agrega al nombre de archivo (p. ej. _final) para no sobrescribir")
     args = parser.parse_args()
 
     commit = subprocess.run(["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True, cwd=RAIZ).stdout.strip()
@@ -131,7 +132,7 @@ def main() -> None:
                 "pii": "Todo el documento pasa por src/observabilidad/mascara.py antes de escribirse",
                 "sesiones": datos,
             }
-            ruta = Path(args.salida) / f"traza_planificador_{clave}.json"
+            ruta = Path(args.salida) / f"traza_planificador_{clave}{args.sufijo}.json"
             ruta.parent.mkdir(parents=True, exist_ok=True)
             # Los spans ya pasaron por el enmascarador central al exportarse; enmascarar() de nuevo borraría su
             # campo "nombre" (clave sensible para pacientes) y la traza perdería el nombre de cada span
