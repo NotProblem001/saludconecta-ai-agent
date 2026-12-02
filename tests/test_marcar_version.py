@@ -2,9 +2,15 @@
 marcar_version_evidencia: completa la versión sin tocar lo que ya la trae y etiqueta lo anterior a las invariantes.
 """
 
-from scripts.marcar_version_evidencia import INVARIANTES, anterior_a, marcar
+import pytest
+
+from scripts.marcar_version_evidencia import INVARIANTES, RAIZ, anterior_a, marcar
+
+# Comparan commits del historial: en una copia sin .git (git archive) no hay historial que consultar
+con_historial = pytest.mark.skipif(not (RAIZ / ".git").exists(), reason="requiere el historial de git del repositorio")
 
 
+@con_historial
 def test_marca_corridas_reales_anteriores_y_no_toca_las_marcadas():
     real = marcar({"commit": "c9ef908", "x": 1}, "real_bateria.json")
     assert real["codigo_commit"] == "c9ef908" and real["codigo_sucio"] is None and INVARIANTES in real["nota_version"]
@@ -14,6 +20,7 @@ def test_marca_corridas_reales_anteriores_y_no_toca_las_marcadas():
     assert marcar(ya, "mock_bateria.json") is ya
 
 
+@con_historial
 def test_anterior_a_es_estricto():
     assert anterior_a("c9ef908") and not anterior_a(INVARIANTES) and anterior_a(None)
 
