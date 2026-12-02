@@ -50,6 +50,7 @@ GUION = [
 
 
 TOPE = {"intentos": None}  # presupuesto de intentos HTTP con LLM real (None: sin tope)
+PARCIAL = {"ruta": None, "lock": threading.Lock()}  # cada turno medido se agrega al terminar; se borra con el JSON final
 
 
 def usuario(indice: int, turnos: int, directorio: Path, llm):
@@ -68,6 +69,10 @@ def usuario(indice: int, turnos: int, directorio: Path, llm):
         except Exception as e:  # una excepción hacia el usuario es justamente lo que se mide
             error = type(e).__name__
         resultados.append(((time.perf_counter() - inicio) * 1000, error))
+        if PARCIAL["ruta"]:
+            with PARCIAL["lock"], open(PARCIAL["ruta"], "a", encoding="utf-8") as f:
+                f.write(json.dumps({"usuario": indice, "turno": t + 1, "latencia_ms": round(resultados[-1][0], 1),
+                                    "error": error}) + "\n")
     return resultados
 
 
@@ -84,6 +89,7 @@ def nivel(n: int, turnos: int, directorio: Path, llm) -> dict:
     proveedor = contabilidad_proveedor(antes)
     return {
         "usuarios": n, "turnos": len(filas), "duracion_s": round(total_s, 2),
+        "turnos_planificados": n * turnos, "turnos_completados": len(filas), "turnos_faltantes": n * turnos - len(filas),
         **({"turnos_no_medidos": {e: no_medidos.count(e) for e in set(no_medidos)}} if no_medidos else {}),
         "proveedor": proveedor,
         # Con 429 la latencia incluye esperas impuestas por la cuota del proveedor, no un límite del agente
@@ -121,6 +127,9 @@ def main() -> int:
     init_database(force_reset=True)
     SaludConectaAgent(llm=llm, persist_directory=str(directorio / "chroma"))  # índice y modelo listos antes de medir
     rss_reposo = psutil.Process().memory_info().rss / 2**20
+    PARCIAL["ruta"] = Path(args.salida + ".parcial.jsonl")
+    PARCIAL["ruta"].parent.mkdir(parents=True, exist_ok=True)
+    PARCIAL["ruta"].unlink(missing_ok=True)
     try:
         if args.presupuesto is not None:
             TOPE["intentos"] = LLAMADAS["total"] + args.presupuesto
@@ -145,6 +154,7 @@ def main() -> int:
     }
     Path(args.salida).parent.mkdir(parents=True, exist_ok=True)
     Path(args.salida).write_text(json.dumps(resultado, ensure_ascii=False, indent=2), encoding="utf-8")
+    PARCIAL["ruta"].unlink(missing_ok=True)
     print(json.dumps(resultado, ensure_ascii=False, indent=1))
     return 0
 

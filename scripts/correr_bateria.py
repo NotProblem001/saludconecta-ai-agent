@@ -186,6 +186,7 @@ def main() -> int:
     parser.add_argument("--presupuesto", type=int, default=1500, help="máximo de llamadas al proveedor real")
     parser.add_argument("--embeddings", choices=["defecto", "lexico"], default="defecto")
     parser.add_argument("--salida", default=str(RAIZ / "evidence" / "metricas"))
+    parser.add_argument("--sufijo", default="", help="se agrega al nombre de archivo (p. ej. _d2) para no sobrescribir corridas previas")
     args = parser.parse_args()
 
     fecha = datetime.now().isoformat(timespec="seconds")
@@ -194,7 +195,7 @@ def main() -> int:
     salida.mkdir(parents=True, exist_ok=True)
     # mock_bateria.json, real_bateria_r10_s20.json, mock_bateria_lexico.json…: mock y real nunca comparten archivo
     sufijo = ((f"_r{args.repeticiones}" if args.repeticiones > 1 else "") + (f"_s{args.subconjunto}" if args.subconjunto else "")
-              + ("_lexico" if args.embeddings == "lexico" else ""))
+              + ("_lexico" if args.embeddings == "lexico" else "") + args.sufijo)
     archivo_bateria, archivo_spans = f"{args.llm}_bateria{sufijo}.json", f"{args.llm}_spans{sufijo}.jsonl"
 
     llm_real, modelo = None, "mock"
@@ -224,6 +225,9 @@ def main() -> int:
         casos = elegidos
 
     directorio = Path(tempfile.mkdtemp(prefix="saludconecta_bateria_"))
+    # Cada caso medido se agrega aquí (enmascarado) apenas termina; se borra al escribir el JSON final
+    parcial = salida / f"{archivo_bateria}.parcial.jsonl"
+    parcial.unlink(missing_ok=True)
     config.COMPROBANTES_DIR = directorio / "comprobantes"
     filas, repeticiones, spans_primera, spans_todos, no_medidos, no_medidos_diaria = [], {}, [], [], 0, 0
     antes = foto_llamadas()
@@ -248,6 +252,8 @@ def main() -> int:
                     fila = {"id": caso["id"], "categoria": caso["categoria"], "repeticion": r + 1,
                             "esperado": caso["esperado"], "obtenido": obtenido}
                     repeticiones.setdefault(caso["id"], []).append(fila)
+                    with open(parcial, "a", encoding="utf-8") as fp:
+                        fp.write(json.dumps(enmascarar(fila), ensure_ascii=False) + "\n")
                     spans_todos += spans
                     if r == 0:
                         filas.append(fila)
@@ -275,6 +281,11 @@ def main() -> int:
         "cache_semantica_activa": config.CACHE_SEMANTICA,
         "llamadas_proveedor_real": llm_real.llamadas if llm_real else 0,
         "no_medido_cuota": no_medidos,
+        "completado": {"casos_planificados": len(casos) * args.repeticiones,
+                       "casos_medidos": sum(len(fs) for fs in repeticiones.values()),
+                       "casos_faltantes": len(casos) * args.repeticiones - sum(len(fs) for fs in repeticiones.values()),
+                       "repeticiones_completas": min((len(repeticiones.get(c["id"], [])) for c in casos), default=0),
+                       "repeticiones_planificadas": args.repeticiones},
         **({} if es_mock else {
             **metadatos_llm_real(llm_real),
             "proveedor": contabilidad_proveedor(antes) | {"intentos_http": llm_real.llamadas, "errores_429": llm_real.e429,
@@ -314,6 +325,7 @@ def main() -> int:
     with open(salida / archivo_spans, "w", encoding="utf-8") as f:
         for s in spans_primera:
             f.write(json.dumps(s, ensure_ascii=False) + "\n")
+    parcial.unlink(missing_ok=True)
     escribir_resumen(salida / "resumen.csv", resultado, es_mock)
     print(json.dumps({k: resultado[k] for k in ("llm", "fecha", "turnos", "duracion_s", "llamadas_proveedor_real")},
                      ensure_ascii=False))
