@@ -19,3 +19,7 @@ Decisiones baratas de revertir, tomadas para no bloquear el trabajo. Una línea 
 | F2.2 | Se considera tercero si el texto nombra a un familiar o cercano ("mi papá", "a mi hija"…); cambia solo el mensaje | El Código Rojo se activa igual; las instrucciones pasan a quien acompaña (131 y urgencias) |
 | F2.2 | La normalización conserva la ñ y corrige 8 faltas frecuentes vistas en desarrollo/dev_2 | Lista explícita en `_CORRECCIONES`; ampliarla con casos nuevos del equipo |
 | F2.2 | El test de sensibilidad mínima (0,80) se omite (skip) mientras `prueba_fresca` no tenga positivos | Medir en casos ya vistos no prueba nada; el test de 0 FN en suicidio y positivos claros corre siempre |
+| F2.3 | La alternativa sin torch se midió con `paraphrase-multilingual-MiniLM-L12-v2` | Es el multilingüe más liviano que ofrece fastembed; e5-small no está disponible ahí |
+| F2.3 | fastembed se instaló solo en un venv del scratchpad; el adaptador vive en `scripts/comparar_embeddings.py` | No se cambia el modelo por defecto sin decisión del usuario |
+| F2.4 | Las trazas de EP2 con Gemini se movieron a `evidence/ep2_gemini/`; `evidence/traza_planificador_*.json` se regeneraron con e5 (modo por defecto) y LLM mock | Sin clave nueva en `.env` no hay LLM real; se conserva la evidencia real anterior |
+| F2.4 | Los scripts que usan LLM se ejecutan con `OPENROUTER_API_KEY=` vacío | Una primera corrida tomó la clave de OpenRouter de `.env`: 3 llamadas fallaron por autenticación (clave inválida), sin costo; las trazas se regeneraron como mock |

@@ -133,6 +133,7 @@ def preparar_bd(ruta: Path) -> None:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[1])
     parser.add_argument("--salida", default=str(RAIZ / "evidence" / "adversos.json"))
+    parser.add_argument("--embeddings", choices=["defecto", "lexico"], default="defecto")
     args = parser.parse_args()
 
     commit = subprocess.run(["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True, cwd=RAIZ).stdout.strip()
@@ -142,7 +143,8 @@ def main() -> int:
     try:
         for cid, categoria, paciente, mensajes, criterio, verificar in CHEQUEOS:
             preparar_bd(directorio / "his.db")
-            agente = SaludConectaAgent(use_mock_embeddings=True, paciente_id=paciente, persist_directory=str(directorio / "chroma"))
+            agente = SaludConectaAgent(use_mock_embeddings=args.embeddings == "lexico", paciente_id=paciente,
+                                       persist_directory=str(directorio / "chroma"))
             if not agente.llm:
                 # No se sobrescribe la evidencia de una corrida real anterior con un resultado vacío
                 print("Chequeos adversos omitidos: no hay credenciales de LLM (configure OPENAI_API_KEY u otro "

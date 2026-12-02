@@ -144,3 +144,33 @@ def test_sin_modelo_semantico_cae_al_lexico_con_aviso(monkeypatch, tmp_path):
     assert isinstance(engine.embeddings, rag.DeterministicFallbackEmbeddings)
     assert engine.threshold == rag.UMBRAL_LEXICO
     assert "modo léxico de respaldo" in engine.aviso_embeddings
+
+
+def test_e5_usa_prefijos_query_y_passage(monkeypatch):
+    """La familia E5 se entrenó con prefijos: sin ellos los puntajes pierden separación."""
+    import sys
+    import types
+
+    import numpy as np
+
+    from src.rag_engine import LocalSemanticEmbeddings
+
+    recibido = []
+
+    class Modelo:
+        def __init__(self, nombre):
+            pass
+
+        def encode(self, textos, normalize_embeddings):
+            recibido.extend(textos)
+            return np.ones((len(textos), 3))
+
+    monkeypatch.setitem(sys.modules, "sentence_transformers", types.SimpleNamespace(SentenceTransformer=Modelo))
+    e5 = LocalSemanticEmbeddings("intfloat/multilingual-e5-small")
+    e5.embed_query("ayuno para hemograma")
+    e5.embed_documents(["## LAB-002"])
+    assert recibido == ["query: ayuno para hemograma", "passage: ## LAB-002"]
+
+    recibido.clear()
+    LocalSemanticEmbeddings("paraphrase-multilingual-MiniLM-L12-v2").embed_query("hola")
+    assert recibido == ["hola"]

@@ -3,16 +3,17 @@ Exporta la traza real de decisiones del planificador a evidence/ en JSON, con PI
 
 Escenarios: PAC-001 en dos sesiones (agendamiento con conflicto y reprogramación al volver)
 y PAC-002 con replanificación por falta de cupos. Trabaja sobre una BD temporal.
-Usa el LLM real si hay credenciales configuradas (OPENAI_API_KEY u otro proveedor de .env); si no, el planificador por reglas.
+Cada turno incluye los eventos de decisión y los spans de observabilidad (src/observabilidad) del mismo turno.
+Usa el LLM real si hay credenciales configuradas en .env; si no, el planificador por reglas.
 
 Uso:
-    python scripts/exportar_traza.py [--salida evidence]
+    python scripts/exportar_traza.py [--embeddings defecto|lexico] [--salida evidence]
 """
 
 import argparse
-import csv
 import json
 import logging
+import os
 import shutil
 import subprocess
 import sys
@@ -21,12 +22,13 @@ from datetime import datetime
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+os.environ.setdefault("OBS_DIR", tempfile.mkdtemp(prefix="saludconecta_obs_traza_"))
 
 logging.disable(logging.WARNING)
 
 from src import config, tools_agenda
 from src.agent_orchestrator import SaludConectaAgent
-from src.security_guardrails import PIIAnonymizer
+from src.observabilidad import enmascarar, exportador
 from src.tools_agenda import init_database
 
 RAIZ = Path(__file__).resolve().parent.parent
@@ -52,80 +54,78 @@ ESCENARIOS = {
 }
 
 
-def enmascarar(texto: str, nombres) -> str:
-    """Quita RUT, teléfonos y correos con el anonimizador del agente, y los nombres de la ficha."""
-    texto = PIIAnonymizer().anonymize(texto or "").sanitized_text
-    for nombre in nombres:
-        texto = texto.replace(nombre, "[NOMBRE_PROTEGIDO]").replace(nombre.split()[0], "[NOMBRE_PROTEGIDO]")
-    return texto
-
-
 def modo_llm(agente: SaludConectaAgent) -> str:
     if not agente.llm:
-        return "mock: sin credenciales, planificador por reglas"
+        return "mock"
     _, base_url = config.get_llm_credentials()
-    return f"real: {getattr(agente.llm, 'model_name', '?')} vía {base_url}"
+    return f"{getattr(agente.llm, 'model_name', '?')} vía {base_url}"
 
 
-def ejecutar(paciente: str, sesiones, directorio: Path, nombres):
+def spans_del_ultimo_turno():
+    exportador.vaciar()
+    raiz = next(s for s in reversed(exportador.RECIENTES) if s["parent_span_id"] is None and s["nombre"] == "turno")
+    return [s for s in exportador.RECIENTES if s["trace_id"] == raiz["trace_id"]]
+
+
+def ejecutar(paciente: str, sesiones, directorio: Path, lexico: bool):
     tools_agenda.DB_PATH = directorio / "his.db"
     init_database(force_reset=True)
-    salida, modo = [], None
+    salida, modo, embeddings = [], None, None
     for mensajes in sesiones:
         # Un agente nuevo por sesión: la memoria de corto plazo empieza vacía y la de largo plazo persiste
-        agente = SaludConectaAgent(use_mock_embeddings=True, paciente_id=paciente, persist_directory=str(directorio / "chroma"))
+        agente = SaludConectaAgent(use_mock_embeddings=lexico, paciente_id=paciente,
+                                   persist_directory=str(directorio / "chroma"))
         modo = modo or modo_llm(agente)
+        embeddings = getattr(agente.rag_engine.embeddings, "model_name", "léxico de respaldo")
         recordatorio = agente.iniciar_sesion(paciente)
         turnos = []
         for mensaje in mensajes:
             r = agente.process_message(mensaje)
             plan = r["plan"] or {}
             turnos.append({
-                "mensaje": enmascarar(r["sanitized_input"], nombres),
-                "respuesta": enmascarar(r["response"], nombres),
+                "mensaje": r["sanitized_input"],
+                "respuesta": r["response"],
                 "codigo_rojo": r["bypass_activated"],
                 "grounding_found": r["grounding_found"],
                 "plan": {
                     "origen": plan.get("origen"), "version": plan.get("version"), "intencion": plan.get("intencion"),
                     "pasos": [{"herramienta": p["herramienta"], "estado": p.get("estado")} for p in plan.get("pasos", [])],
                 } if plan else None,
-                "eventos": [
-                    {k: (enmascarar(v, nombres) if isinstance(v, str) else v) for k, v in e.items() if k != "ts"}
-                    for e in r["traza"]
-                ],
+                "eventos": [{k: v for k, v in e.items() if k != "ts"} for e in r["traza"]],
+                "spans": spans_del_ultimo_turno(),
             })
-        salida.append({"session_id": agente.traza.session_id, "recordatorio_inicial": enmascarar(recordatorio or "", nombres),
+        salida.append({"session_id": agente.traza.session_id, "recordatorio_inicial": recordatorio or "",
                        "turnos": turnos})
-    return modo, salida
+    return modo, embeddings, salida
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[1])
+    parser.add_argument("--embeddings", choices=["defecto", "lexico"], default="defecto",
+                        help="defecto: el modelo de src/config.py; lexico: respaldo sin descarga")
     parser.add_argument("--salida", default=str(RAIZ / "evidence"))
     args = parser.parse_args()
 
-    with open(config.PACIENTES_CSV_PATH, encoding="utf-8") as f:
-        nombres = [fila["nombre"] for fila in csv.DictReader(f)]
     commit = subprocess.run(["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True, cwd=RAIZ).stdout.strip()
-
     directorio = Path(tempfile.mkdtemp(prefix="saludconecta_traza_"))
     config.COMPROBANTES_DIR = directorio / "comprobantes"
     try:
         for clave, (paciente, sesiones) in ESCENARIOS.items():
-            modo, datos = ejecutar(paciente, sesiones, directorio, nombres)
+            modo, embeddings, datos = ejecutar(paciente, sesiones, directorio, args.embeddings == "lexico")
             documento = {
                 "generado": datetime.now().isoformat(timespec="seconds"),
                 "commit": commit,
-                "modo_llm": modo,
+                "llm": modo,
+                "embeddings": embeddings,
                 "paciente": paciente,
                 "invariantes_aplicadas_a_todo_plan": INVARIANTES,
-                "pii": "RUT, teléfono, correo y nombre enmascarados; los argumentos de la traza ya excluyen campos personales",
+                "pii": "Todo el documento pasa por src/observabilidad/mascara.py antes de escribirse",
                 "sesiones": datos,
             }
             ruta = Path(args.salida) / f"traza_planificador_{clave}.json"
             ruta.parent.mkdir(parents=True, exist_ok=True)
-            ruta.write_text(json.dumps(documento, ensure_ascii=False, indent=2), encoding="utf-8")
-            print(f"{ruta} | {modo} | {sum(len(s['turnos']) for s in datos)} turnos")
+            ruta.write_text(json.dumps(enmascarar(documento), ensure_ascii=False, indent=2), encoding="utf-8")
+            print(f"{ruta} | llm: {modo} | embeddings: {embeddings} | {sum(len(s['turnos']) for s in datos)} turnos")
     finally:
         shutil.rmtree(directorio, ignore_errors=True)
 

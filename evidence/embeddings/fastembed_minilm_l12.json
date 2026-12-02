@@ -1,0 +1,28 @@
+{
+  "generado": "2026-12-02T04:52:53",
+  "llm": "no aplica (solo embeddings)",
+  "backend": "fastembed",
+  "modelo": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+  "carga_modelo_s": 8.79,
+  "rss_mb_proceso_base": 77.6,
+  "rss_mb_reposo_con_indice": 1134.9,
+  "rss_mb_tras_consultas": 1135.8,
+  "cabe_en_512_mb": false,
+  "latencia_retriever_ms": {
+    "n": 26,
+    "p50": 4.87,
+    "p95": 5.82
+  },
+  "umbral_calibrado": 0.51,
+  "prueba": {
+    "responde_bien": 3,
+    "abstiene_bien": 4,
+    "fp_fuera_corpus": 0,
+    "fp_seccion_erronea": 0,
+    "fn": 3,
+    "n_responder": 6,
+    "n_abstenerse": 4
+  },
+  "exactitud_prueba": 0.7,
+  "nota_cache": "tamaño del modelo en disco: medir en C:\\Users\\Matias\\.cache"
+}
