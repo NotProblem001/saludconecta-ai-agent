@@ -45,7 +45,12 @@ CHROMA_PERSIST_DIR = Path(os.getenv("CHROMA_PERSIST_DIRECTORY", str(BASE_DIR / "
 # ------------------------------------------------------------------------------
 DEFAULT_MODEL_NAME = os.getenv("MODEL_NAME", "gpt-4o-mini")
 DEFAULT_EMBEDDING_MODEL = os.getenv("EMBEDDING_MODEL_NAME", "text-embedding-3-small")
-RAG_SIMILARITY_THRESHOLD = float(os.getenv("RAG_SIMILARITY_THRESHOLD", "0.75"))
+# Modelo sentence-transformers local (ej: paraphrase-multilingual-MiniLM-L12-v2); vacío = no se usa
+LOCAL_EMBEDDING_MODEL = os.getenv("LOCAL_EMBEDDING_MODEL", "").strip()
+# 0.75 está calibrado para los embeddings léxicos de respaldo; 0.52 calibrado para el modelo local (tests/RAG_EVAL.md)
+RAG_SIMILARITY_THRESHOLD = float(
+    os.getenv("RAG_SIMILARITY_THRESHOLD", "0.52" if LOCAL_EMBEDDING_MODEL else "0.75")
+)
 
 # Tokens y URLs (Prioridad: OpenRouter -> OpenAI directo -> GitHub Models -> Groq)
 OPENROUTER_API_KEY = os.getenv("OPENROUTER_API_KEY")

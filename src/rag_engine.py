@@ -36,6 +36,7 @@ from src.config import (
     CATALOGO_PATH,
     CHROMA_PERSIST_DIR,
     RAG_SIMILARITY_THRESHOLD,
+    LOCAL_EMBEDDING_MODEL,
     get_embeddings,
     get_llm_credentials,
 )
@@ -105,6 +106,23 @@ class DeterministicFallbackEmbeddings:
 
     def embed_query(self, text: str) -> List[float]:
         return self._embed_text(text, is_doc=False)
+
+
+class LocalSemanticEmbeddings:
+    """
+    Embeddings semánticos reales ejecutados localmente con sentence-transformers.
+    Sin red ni API key tras la primera descarga del modelo; vectores normalizados para coseno.
+    """
+    def __init__(self, model_name: str):
+        from sentence_transformers import SentenceTransformer  # dependencia opcional: requirements-rag-local.txt
+        self.model_name = model_name
+        self.model = SentenceTransformer(model_name)
+
+    def embed_documents(self, texts: List[str]) -> List[List[float]]:
+        return self.model.encode(texts, normalize_embeddings=True).tolist()
+
+    def embed_query(self, text: str) -> List[float]:
+        return self.model.encode([text], normalize_embeddings=True)[0].tolist()
 
 
 class ResilientEmbeddings:
@@ -207,14 +225,19 @@ class RAGEngine:
         self,
         persist_directory: Optional[str] = None,
         force_reindex: bool = False,
-        use_mock_embeddings: bool = False
+        use_mock_embeddings: bool = False,
+        embeddings: Optional[Any] = None,
     ):
         self.persist_directory = persist_directory or str(CHROMA_PERSIST_DIR)
         self.use_mock_embeddings = use_mock_embeddings
 
         # Selección de cliente de embeddings con resiliencia
         api_key, _ = get_llm_credentials()
-        if (
+        if embeddings is not None:
+            self.embeddings = embeddings
+        elif LOCAL_EMBEDDING_MODEL and not use_mock_embeddings:
+            self.embeddings = LocalSemanticEmbeddings(LOCAL_EMBEDDING_MODEL)
+        elif (
             use_mock_embeddings
             or not api_key
             or api_key == "mock-token"
@@ -229,6 +252,10 @@ class RAGEngine:
             except Exception:
                 self.embeddings = DeterministicFallbackEmbeddings()
 
+        # Cada familia de embeddings tiene otra dimensión: no pueden compartir colección
+        self.collection_name = self.COLLECTION_NAME + (
+            "_local" if isinstance(self.embeddings, LocalSemanticEmbeddings) else ""
+        )
         self.vector_store: Optional[Chroma] = None
         self._initialize_vector_store(force_reindex=force_reindex)
 
@@ -283,7 +310,7 @@ class RAGEngine:
         if force_reindex:
             try:
                 temp_store = Chroma(
-                    collection_name=self.COLLECTION_NAME,
+                    collection_name=self.collection_name,
                     embedding_function=self.embeddings,
                     persist_directory=self.persist_directory,
                 )
@@ -293,7 +320,7 @@ class RAGEngine:
 
         try:
             self.vector_store = Chroma(
-                collection_name=self.COLLECTION_NAME,
+                collection_name=self.collection_name,
                 embedding_function=self.embeddings,
                 persist_directory=self.persist_directory,
                 collection_metadata={"hnsw:space": "cosine"}
@@ -308,7 +335,7 @@ class RAGEngine:
                 self.vector_store = Chroma.from_documents(
                     documents=docs,
                     embedding=self.embeddings,
-                    collection_name=self.COLLECTION_NAME,
+                    collection_name=self.collection_name,
                     persist_directory=self.persist_directory,
                     collection_metadata={"hnsw:space": "cosine"}
                 )

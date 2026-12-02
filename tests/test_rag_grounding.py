@@ -96,3 +96,18 @@ def test_rag_abstention_on_unknown_procedure(temp_rag_engine):
     assert len(result["documents"]) == 0
     assert "REGLA DE ABSTENCIÓN ACTIVA" in result["context_text"]
     assert "600 000 1234" in result["context_text"]
+
+
+def test_evaluar_rag_calibracion_y_conjunto(temp_rag_engine):
+    """El conjunto etiquetado apunta a secciones reales y la calibración prefiere abstenerse ante empate."""
+    from scripts.evaluar_rag import CONJUNTO, elegir_umbral, es_correcta
+
+    secciones = {d.metadata.get("Seccion", "") for d in temp_rag_engine._load_and_chunk_corpus()}
+    for _, esperada in CONJUNTO:
+        if esperada is not None:
+            assert any(esperada in s for s in secciones), esperada
+
+    filas = [("q1", "LAB-001", [("1. Examen ... (LAB-001)", 0.80)]), ("q2", None, [("x", 0.60)])]
+    assert es_correcta("LAB-001", filas[0][2], 0.75) and not es_correcta("LAB-001", filas[0][2], 0.85)
+    umbral, aciertos = elegir_umbral(filas)
+    assert aciertos == 2 and umbral == 0.80
