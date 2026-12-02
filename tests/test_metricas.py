@@ -1,0 +1,104 @@
+"""
+Cálculo de las métricas de EP3 con datos sintéticos de resultado conocido.
+"""
+
+import pytest
+
+from src.metricas import (acierto_herramienta, acierto_seccion, codigo_rojo_precision_recall, consistencia,
+                          decision_del_turno, exactitud_decision, frecuencia_errores, latencias, percentil,
+                          recursos_llm)
+
+
+def fila(esperado, decision, herramientas=(), seccion=None, plan=("reglas",), respuesta="ok", **extra):
+    return {"id": extra.get("id", "x"), "categoria": extra.get("categoria", "c"),
+            "esperado": {"decision": esperado, "herramienta": extra.get("herramienta"), "seccion": extra.get("seccion_esp")},
+            "obtenido": {"decision": decision, "herramientas": list(herramientas), "seccion_top": seccion,
+                         "plan_firma": list(plan), "respuesta": respuesta}}
+
+
+def span(tipo, ms, parent="p", estado="ok", nombre="s", **atributos):
+    return {"tipo": tipo, "duracion_ms": ms, "parent_span_id": parent, "estado": estado, "nombre": nombre,
+            "atributos": atributos, "error": atributos.pop("error", None)}
+
+
+def test_exactitud_de_decision():
+    filas = [fila("responder", "responder"), fila("abstenerse", "responder"), fila("codigo_rojo", "codigo_rojo")]
+    assert exactitud_decision(filas) == {"aciertos": 2, "total": 3, "valor": pytest.approx(2 / 3)}
+
+
+def test_acierto_de_herramienta_solo_cuenta_casos_con_herramienta_esperada():
+    filas = [fila("responder", "responder", ["buscar_protocolo_rag"], herramienta="buscar_protocolo_rag"),
+             fila("responder", "responder", ["otra"], herramienta="buscar_protocolo_rag"),
+             fila("responder", "responder", [])]
+    assert acierto_herramienta(filas)["aciertos"] == 1 and acierto_herramienta(filas)["total"] == 2
+
+
+def test_acierto_de_seccion_compara_el_codigo_con_el_top1():
+    filas = [fila("responder", "responder", seccion="2. Examen: Hemograma (LAB-002)", seccion_esp="LAB-002"),
+             fila("responder", "responder", seccion="27. Hematología", seccion_esp="LAB-002")]
+    assert acierto_seccion(filas)["valor"] == 0.5
+
+
+def test_precision_y_recall_del_codigo_rojo():
+    filas = [fila("codigo_rojo", "codigo_rojo"), fila("codigo_rojo", "responder"),
+             fila("responder", "codigo_rojo"), fila("responder", "responder")]
+    m = codigo_rojo_precision_recall(filas)
+    assert (m["VP"], m["FP"], m["FN"]) == (1, 1, 1) and m["precision"] == 0.5 and m["recall"] == 0.5
+
+
+def test_consistencia_planes_herramientas_y_similitud():
+    reps = {"q1": [fila("r", "r", ["a"], plan=("llm", "a")), fila("r", "r", ["a"], plan=("llm", "a")),
+                   fila("r", "r", ["b"], plan=("llm", "b")), fila("r", "r", ["a"], plan=("llm", "a"))],
+            "q2": [fila("r", "r", ["a"]), fila("r", "r", ["a"])]}
+    vectores = {"ok": [1.0, 0.0]}
+    m = consistencia(reps, embed=lambda textos: [vectores[t] for t in textos])
+    assert m["por_consulta"]["q1"]["planes_identicos"] == 0.75 and m["por_consulta"]["q1"]["planes_distintos"] == 2
+    assert m["planes_identicos"]["media"] == pytest.approx((0.75 + 1.0) / 2)
+    assert m["similitud_respuestas"]["media"] == pytest.approx(1.0)
+
+
+def test_frecuencia_de_errores_por_herramienta_tipo_y_reintentos():
+    spans = [
+        span("AGENT", 10, parent=None, estado="degradado"),
+        span("AGENT", 10, parent=None, estado="abstencion"),
+        span("TOOL", 1, nombre="consultar_disponibilidad_horas", nombre_herramienta="consultar_disponibilidad_horas",
+             reintentos=2, error_tipo="BD_NO_DISPONIBLE", estado="degradado"),
+        span("TOOL", 1, nombre="consultar_disponibilidad_horas", nombre_herramienta="consultar_disponibilidad_horas"),
+        span("LLM", 5, reintentos=2, errores_429=2),
+        span("LLM", 5, estado="error", error="TimeoutError"),
+    ]
+    m = frecuencia_errores(spans)
+    assert m["por_herramienta"]["consultar_disponibilidad_horas"] == {"llamadas": 2, "errores": 1, "tasa": 0.5}
+    assert m["por_tipo"] == {"BD_NO_DISPONIBLE": 1, "TimeoutError": 1}
+    assert (m["reintentos_herramientas"], m["reintentos_llm"], m["errores_429"], m["timeouts"]) == (2, 2, 2, 1)
+    assert (m["turnos"], m["degradaciones"], m["abstenciones"]) == (2, 1, 1)
+
+
+def test_percentiles_con_interpolacion_lineal():
+    assert percentil([1, 2, 3, 4], 50) == 2.5
+    assert percentil(list(range(1, 101)), 95) == pytest.approx(95.05)
+    assert percentil([], 50) is None
+
+
+def test_latencia_separa_el_turno_completo_de_cada_tipo():
+    m = latencias([span("AGENT", 100, parent=None), span("LLM", 40), span("LLM", 60), span("TOOL", 5)])
+    assert m["TURNO"]["p50"] == 100 and m["LLM"]["p50"] == 50 and m["TOOL"]["n"] == 1
+
+
+def test_recursos_sin_precio_dejan_el_costo_sin_medir():
+    con = [span("LLM", 1, tokens_in=100, tokens_out=10, costo_usd=0.001), span("LLM", 1, tokens_in=50, tokens_out=5, costo_usd=0.002)]
+    m = recursos_llm(con, turnos=2)
+    assert (m["tokens_in"], m["tokens_out"]) == (150, 15) and m["costo_por_consulta_usd"] == pytest.approx(0.0015)
+    sin_precio = recursos_llm([span("LLM", 1, tokens_in=1, tokens_out=1, costo_usd=None)], turnos=1)
+    assert sin_precio["costo_total_usd"] is None
+
+
+@pytest.mark.parametrize("resultado,raiz,esperado", [
+    ({"bypass_activated": True, "response": ""}, None, "codigo_rojo"),
+    ({"response": "Sistema temporalmente no disponible"}, {"atributos": {}}, "degradar"),
+    ({"response": "x", "grounding_found": False}, {"atributos": {"plan_estado": "abstencion"}}, "abstenerse"),
+    ({"response": "x"}, {"atributos": {"plan_estado": "esperando_paciente"}}, "esperar"),
+    ({"response": "x"}, {"atributos": {"plan_estado": "completado"}}, "responder"),
+])
+def test_decision_del_turno(resultado, raiz, esperado):
+    assert decision_del_turno(resultado, raiz) == esperado

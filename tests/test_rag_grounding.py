@@ -165,7 +165,10 @@ def test_e5_usa_prefijos_query_y_passage(monkeypatch):
             recibido.extend(textos)
             return np.ones((len(textos), 3))
 
+    from src.rag_engine import _modelo_local
+
     monkeypatch.setitem(sys.modules, "sentence_transformers", types.SimpleNamespace(SentenceTransformer=Modelo))
+    _modelo_local.cache_clear()
     e5 = LocalSemanticEmbeddings("intfloat/multilingual-e5-small")
     e5.embed_query("ayuno para hemograma")
     e5.embed_documents(["## LAB-002"])
@@ -174,3 +177,4 @@ def test_e5_usa_prefijos_query_y_passage(monkeypatch):
     recibido.clear()
     LocalSemanticEmbeddings("paraphrase-multilingual-MiniLM-L12-v2").embed_query("hola")
     assert recibido == ["hola"]
+    _modelo_local.cache_clear()  # no dejar el modelo falso en caché para otros tests
