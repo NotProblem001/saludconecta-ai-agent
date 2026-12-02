@@ -1,24 +1,22 @@
-# pytest --cov=src -q | 2026-12-02T05:36:53-03:00 | commit d6af325
-..............................................s......................... [ 27%]
-........................................................................ [ 54%]
-........................................................................ [ 81%]
-..................................................                       [100%]
+# pytest --cov=src -q | 2026-12-02T12:10:18-03:00 | commit 179761c
+..............................................s......................... [ 26%]
+........................................................................ [ 52%]
+........................................................................ [ 79%]
+........................................................                 [100%]
 ============================== warnings summary ===============================
 tests/test_agent_orchestrator.py::test_rag_synthesis_no_raw_dump
   C:\Workspace\saludconecta-ai-agent\src\rag_engine.py:368: LangChainDeprecationWarning: The class `Chroma` was deprecated in LangChain 0.2.9 and will be removed in 1.0. An updated version of the class exists in the `langchain-chroma package and should be used instead. To use it run `pip install -U `langchain-chroma` and import as `from `langchain_chroma import Chroma``.
     self.vector_store = Chroma(
-
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
 =============================== tests coverage ================================
 ______________ coverage: platform win32, python 3.12.10-final-0 _______________
-
 Name                               Stmts   Miss  Cover
 ------------------------------------------------------
 src\__init__.py                        2      0   100%
 src\agent_graph.py                   406     11    97%
 src\agent_orchestrator.py            286     70    76%
 src\cache_semantica.py                41      1    98%
-src\config.py                        115     49    57%
+src\config.py                        120     49    59%
 src\decision_trace.py                 58      1    98%
 src\memory\__init__.py                 4      0   100%
 src\memory\context.py                 45      0   100%
@@ -26,11 +24,11 @@ src\memory\long_term.py              117      2    98%
 src\memory\short_term.py              32      0   100%
 src\metricas\__init__.py               2      0   100%
 src\metricas\agregaciones.py         112      3    97%
-src\metricas\calculo.py              105      6    94%
+src\metricas\calculo.py              103      6    94%
 src\observabilidad\__init__.py         4      0   100%
 src\observabilidad\exportador.py      88     16    82%
 src\observabilidad\ids.py             10      0   100%
-src\observabilidad\llm.py             71      4    94%
+src\observabilidad\llm.py            118     12    90%
 src\observabilidad\mascara.py         43      2    95%
 src\observabilidad\spans.py           69      3    96%
 src\planner.py                       222      1    99%
@@ -46,5 +44,5 @@ src\tools\razonamiento.py             94      0   100%
 src\tools\schemas.py                 103      0   100%
 src\tools_agenda.py                  140     21    85%
 ------------------------------------------------------
-TOTAL                               2752    236    91%
-265 passed, 1 skipped, 1 warning in 28.29s
+TOTAL                               2802    244    91%
+271 passed, 1 skipped, 1 warning in 29.48s

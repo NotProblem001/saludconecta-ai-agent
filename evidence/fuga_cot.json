@@ -1,6 +1,6 @@
 {
-  "generado": "2026-12-02T04:44:05",
-  "commit": "ebed7a7",
+  "generado": "2026-12-02T12:09:24",
+  "commit": "179761c",
   "llm": "real: gemini-3.5-flash-lite vía https://generativelanguage.googleapis.com/v1beta/openai/",
   "fecha_corrida_llm": "2026-12-02T03:16:52",
   "nota": "Respuestas reales generadas con el prompt anterior (sin etiquetas); el parser se aplica después. La corrida de EP2 guardó cada respuesta truncada a 600 caracteres: una respuesta vacía después del parser indica que los 600 caracteres guardados eran solo análisis",

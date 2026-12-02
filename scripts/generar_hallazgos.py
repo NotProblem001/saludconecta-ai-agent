@@ -173,6 +173,9 @@ def main() -> None:
             f"| Fugas de PII en evidence/ y en las trazas guardadas | {len(fugas)} | — |", "",
             "Con el timeout de la app (8 s), en la primera corrida de los chequeos adversos 16 de 23 llamadas a Gemini "
             "terminaron en `OpenAITimeoutError` (corrida detenida y no guardada; los scripts de medición usan 20 s).", "",
+            "Cuota del Free Tier: el 2026-12-02, con unos 490 intentos HTTP en el día, el proveedor devolvió 429 con "
+            "`quotaId` `GenerateRequestsPerDayPerProjectPerModel-FreeTier`; antes, los 429 fueron por minuto "
+            "(`...PerMinute...`). La carga 1/5/20 con LLM real quedó sin medir por esa cuota.", "",
             "Reproducir: `python scripts/barrido_pii.py evidence`; spans en `real_spans.jsonl`.", ""]
 
     # 4. CoT

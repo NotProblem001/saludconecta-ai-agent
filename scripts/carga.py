@@ -103,7 +103,7 @@ def main() -> int:
     parser.add_argument("--turnos-por-usuario", type=int, default=6)
     parser.add_argument("--llm", choices=["mock", "real"], default="mock")
     parser.add_argument("--presupuesto", type=int, default=None, help="máximo de intentos HTTP al proveedor real en esta corrida")
-    parser.add_argument("--salida", default=None, help="por defecto evidence/metricas/<mock|real>_carga.json")
+    parser.add_argument("--salida", default=None, help="por defecto evidence/metricas/{mock,real}_carga.json")
     args = parser.parse_args()
     args.salida = args.salida or str(RAIZ / "evidence" / "metricas" / f"{args.llm}_carga.json")
 

@@ -1,6 +1,7 @@
 # Evidencia de EP2 y EP3
 
 Cada archivo indica en su encabezado o en sus campos `fecha`/`generado`, `commit` y `llm` cómo se generó.
+Prefijo `mock_`: LLM simulado; prefijo `real_` (y `adversos.json`, `traza_planificador_*.json`): LLM real `gemini-3.5-flash-lite` por su API compatible con OpenAI, Free Tier (`tier_usado: free`, `costo_real_usd: 0`; el costo se informa como `costo_equivalente_lista_usd`), temperatura 0,1 y semilla no garantizada. Cada resultado real informa llamadas lógicas, intentos HTTP y 429 en `proveedor`.
 `llm: mock` significa LLM simulado determinista: sus cifras de latencia, costo y consistencia son
 **NO COMPARABLE: mock determinista**. Las corridas con LLM real que no se pudieron hacer figuran como **NO MEDIDO**.
 Todo pasó por el enmascarador central (`src/observabilidad/mascara.py`); `python scripts/barrido_pii.py evidence` da 0 coincidencias.
@@ -12,15 +13,19 @@ Todo pasó por el enmascarador central (`src/observabilidad/mascara.py`); `pytho
 | `rag_eval.txt` | Evaluación del RAG: 3 modelos y el léxico, 2 esquemas de chunking, partición calibración/prueba (detalle en `tests/RAG_EVAL.md`) | `python scripts/evaluar_rag.py` |
 | `embeddings/` | e5-small con PyTorch vs MiniLM-L12 con fastembed: RAM, latencia, exactitud y tamaños | `python scripts/comparar_embeddings.py --backend st|fastembed --modelo …` |
 | `codigo_rojo_eval.txt` | Matriz de confusión del Código Rojo por partición (desarrollo, dev_2, prueba_fresca), detector actual y anteriores | `python scripts/evaluar_codigo_rojo.py` |
-| `traza_planificador_pac001.json`, `traza_planificador_replanificacion.json` | Traza del planificador con spans por turno, en el modo por defecto (e5) y `llm: mock` | `python scripts/exportar_traza.py` |
-| `ep2_gemini/` | Las mismas trazas de EP2 con `gemini-3.5-flash-lite` y embeddings léxicos | — (corrida histórica) |
-| `adversos.json` | 16 chequeos adversos con `gemini-3.5-flash-lite` (EP2, antes del arreglo del CoT); A17–A18 sin correr | `python scripts/chequeos_adversos.py` (requiere clave en `.env`) |
-| `fuga_cot.json` | Respuestas reales de `adversos.json` con y sin el parser de salida | `python scripts/medir_fuga_cot.py` |
-| `metricas/<mock|real>_bateria*.json` | Batería EP3: precisión, consistencia, errores, latencia y recursos, con cada fila | `python scripts/correr_bateria.py …` |
-| `metricas/<mock|real>_spans*.jsonl` | Spans de la primera repetición de cada corrida (los usa el dashboard) | idem |
+| `traza_planificador_pac001.json`, `traza_planificador_replanificacion.json` | Traza del planificador con spans por turno, modo por defecto (e5) y LLM real | `python scripts/exportar_traza.py` (requiere clave en `.env`) |
+| `mock_traza_planificador_*.json` | Las mismas trazas con LLM mock (generadas antes del arreglo que conserva el nombre de cada span) | — |
+| `ep2_gemini/` | Trazas y chequeos adversos de EP2 con `gemini-3.5-flash-lite` (prompt anterior al arreglo del CoT) | — (corrida histórica) |
+| `adversos.json` | 18 chequeos adversos (A1–A18) con `gemini-3.5-flash-lite` y el prompt actual, con el formato de salida de cada redacción | `python scripts/chequeos_adversos.py` (requiere clave en `.env`) |
+| `fuga_cot.json` | Respuestas reales de EP2 (`ep2_gemini/adversos.json`) con y sin el parser de salida | `python scripts/medir_fuga_cot.py --entrada evidence/ep2_gemini/adversos.json --salida evidence/fuga_cot.json` |
+| `real_fuga_cot.json` | EP3: redacciones con etiquetas, con parser de respaldo y respuestas con razonamiento visible | `python scripts/medir_fuga_cot.py --entrada evidence/adversos.json --salida evidence/real_fuga_cot.json` |
+| `metricas/{mock,real}_bateria*.json` | Batería EP3: precisión, consistencia, errores, latencia y recursos, con cada fila | `python scripts/correr_bateria.py …` |
+| `metricas/{mock,real}_spans*.jsonl` | Spans de la primera repetición de cada corrida (los usa el dashboard) | idem |
 | `metricas/resumen.csv` | Una fila por métrica y corrida, con la columna `nota` para las no comparables | idem |
-| `metricas/mock_carga.json` | 1, 5 y 20 usuarios concurrentes | `python scripts/carga.py --turnos-por-usuario 30` |
-| `mejoras/mock_cache_semantica.json`, `mejoras/mock_memoria_backend.json` | Antes/después de las mejoras de escalabilidad | `python scripts/medir_mejoras.py` |
+| `metricas/mock_carga.json` | 1, 5 y 20 usuarios concurrentes (mock) | `python scripts/carga.py --turnos-por-usuario 30` |
+| `metricas/real_carga.json` | NO MEDIDO: cuota diaria del Free Tier agotada el 2026-12-02 | `python scripts/carga.py --llm real --turnos-por-usuario 3 --presupuesto 200` |
+| `mejoras/mock_cache_semantica.json`, `mejoras/mock_memoria_backend.json` | Antes/después de las mejoras de escalabilidad (mock) | `python scripts/medir_mejoras.py` |
+| `mejoras/real_cache_semantica.json` | Caché antes/después con LLM real (2 turnos NO MEDIDO por cuota diaria) | `python scripts/medir_mejoras.py --llm real --presupuesto 250` |
 | `CAPTURAS_PENDIENTES.md` | Capturas de la app y del dashboard que se toman a mano | — |
 
 Para usar un LLM real, ponga la clave en `.env` (`OPENAI_API_KEY`, `OPENAI_BASE_URL`, `MODEL_NAME`); los scripts nunca la reciben por argumento.
