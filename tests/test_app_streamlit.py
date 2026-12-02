@@ -13,6 +13,8 @@ RUTA_APP = Path(__file__).resolve().parent.parent / "app.py"
 @pytest.fixture
 def app(entorno, monkeypatch, chroma_compartido):
     monkeypatch.setattr("src.rag_engine.CHROMA_PERSIST_DIR", chroma_compartido)
+    # La UI no prueba el RAG: sin esto, la primera carga del modelo semántico supera el timeout en un venv nuevo
+    monkeypatch.setattr("src.rag_engine.LOCAL_EMBEDDING_MODEL", "")
     prueba = AppTest.from_file(str(RUTA_APP), default_timeout=30).run()
     assert not prueba.exception
     return prueba
