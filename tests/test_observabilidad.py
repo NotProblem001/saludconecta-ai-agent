@@ -115,6 +115,46 @@ def test_reintenta_ante_429_con_espera_y_lo_registra():
     assert s["atributos"]["reintentos"] == 2 and s["atributos"]["errores_429"] == 2 and s["estado"] == "ok"
 
 
+def test_cuota_diaria_no_se_reintenta_y_corta_las_llamadas_siguientes(monkeypatch):
+    from src.observabilidad import llm as mod
+
+    monkeypatch.setattr(mod, "LLAMADAS", {"total": 0, "logicas": 0, "errores_429": 0, "errores_503": 0, "cuota_diaria": False})
+
+    class Diaria:
+        intentos = 0
+
+        def invoke(self, messages):
+            self.intentos += 1
+            raise RuntimeError("Error code: 429 - quotaId GenerateRequestsPerDayPerProjectPerModel-FreeTier")
+
+    modelo = Diaria()
+    for _ in range(2):
+        with pytest.raises(mod.CuotaDiariaAgotada):
+            LLMObservado(modelo, espera_base_s=0).invoke(["hola"])
+    assert modelo.intentos == 1 and mod.LLAMADAS["total"] == 1 and mod.LLAMADAS["errores_429"] == 1
+    assert ultimo_span()["atributos"]["cuota_diaria"] is True
+
+
+def test_429_por_minuto_baja_el_ritmo_y_respeta_la_espera_pedida(monkeypatch):
+    from src.observabilidad import llm as mod
+
+    monkeypatch.setattr(mod, "_RITMO", {"intervalo_s": 0.0, "proximo": 0.0})
+    esperas = []
+    monkeypatch.setattr(mod.time, "sleep", esperas.append)
+
+    class Minuto:
+        fallas = 1
+
+        def invoke(self, messages):
+            if self.fallas:
+                self.fallas -= 1
+                raise RuntimeError("Error code: 429 - Please retry in 7s")
+            return AIMessage(content="ok")
+
+    LLMObservado(Minuto(), espera_base_s=1).invoke(["hola"])
+    assert 7.0 in esperas and mod._RITMO["intervalo_s"] == pytest.approx(0.9)
+
+
 def test_otros_errores_del_llm_no_se_reintentan():
     class Roto:
         def invoke(self, messages):

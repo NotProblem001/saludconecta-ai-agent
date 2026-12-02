@@ -29,6 +29,7 @@ logging.disable(logging.WARNING)
 from src import config, tools_agenda
 from src.agent_orchestrator import SaludConectaAgent
 from src.observabilidad import enmascarar, exportador
+from src.observabilidad.llm import contabilidad_proveedor, foto_llamadas, metadatos_llm_real
 from src.tools_agenda import init_database
 
 RAIZ = Path(__file__).resolve().parent.parent
@@ -75,6 +76,10 @@ def ejecutar(paciente: str, sesiones, directorio: Path, lexico: bool):
         # Un agente nuevo por sesión: la memoria de corto plazo empieza vacía y la de largo plazo persiste
         agente = SaludConectaAgent(use_mock_embeddings=lexico, paciente_id=paciente,
                                    persist_directory=str(directorio / "chroma"))
+        if agente.llm is not None and config.llm_real_autorizado():
+            # Mismo timeout de medición que la batería (20 s; la app usa 8 s)
+            agente.llm = config.get_llm(temperature=0.1, max_tokens=600, timeout=20.0)
+            agente.llm.espera_base_s = 2.0
         modo = modo or modo_llm(agente)
         embeddings = getattr(agente.rag_engine.embeddings, "model_name", "léxico de respaldo")
         recordatorio = agente.iniciar_sesion(paciente)
@@ -111,10 +116,13 @@ def main() -> None:
     config.COMPROBANTES_DIR = directorio / "comprobantes"
     try:
         for clave, (paciente, sesiones) in ESCENARIOS.items():
+            antes = foto_llamadas()
             modo, embeddings, datos = ejecutar(paciente, sesiones, directorio, args.embeddings == "lexico")
+            real = modo != "mock" and config.llm_real_autorizado()
             documento = {
                 "generado": datetime.now().isoformat(timespec="seconds"),
                 "commit": commit,
+                **({**metadatos_llm_real(config.get_llm(temperature=0.1)), "proveedor": contabilidad_proveedor(antes)} if real else {}),
                 "llm": modo,
                 "embeddings": embeddings,
                 "paciente": paciente,

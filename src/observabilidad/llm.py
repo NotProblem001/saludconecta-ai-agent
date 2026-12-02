@@ -1,8 +1,11 @@
 """
 Envoltorio del LLM: cada llamada es un span LLM con modelo, tokens, costo estimado y reintentos.
-Ante 429/503 reintenta con espera exponencial (máximo 5); el resto de los errores se propaga igual que antes.
+Ante 429/503 reintenta con espera exponencial (máximo 5) y baja el ritmo de envío del proceso; si el 429 es por
+cuota DIARIA no reintenta: marca LLAMADAS["cuota_diaria"] y falla rápido en adelante. El resto de los errores se
+propaga igual que antes.
 """
 
+import re
 import threading
 import time
 from collections import deque
@@ -15,11 +18,50 @@ from src.observabilidad.spans import span
 class LimiteTokensExcedido(RuntimeError):
     """La sesión superó su presupuesto de tokens por sesión o por minuto."""
 
+
+class CuotaDiariaAgotada(RuntimeError):
+    """El proveedor informó la cuota diaria agotada: reintentar no sirve hasta el día siguiente."""
+
 MAX_REINTENTOS_CUOTA = 5
 ESPERA_BASE_S = 1.0
 
 _lock = threading.Lock()
-LLAMADAS = {"total": 0, "errores_429": 0, "errores_503": 0}
+# total = intentos (cada reintento cuenta); logicas = invocaciones del agente
+LLAMADAS = {"total": 0, "logicas": 0, "errores_429": 0, "errores_503": 0, "cuota_diaria": False}
+# Ritmo compartido por el proceso: tras un 429 se separan los envíos para no encadenar más 429
+_RITMO = {"intervalo_s": 0.0, "proximo": 0.0}
+MAX_INTERVALO_S = 20.0
+
+
+def _esperar_turno() -> None:
+    with _lock:
+        ahora = time.monotonic()
+        espera = max(0.0, _RITMO["proximo"] - ahora)
+        _RITMO["proximo"] = max(ahora, _RITMO["proximo"]) + _RITMO["intervalo_s"]
+    if espera:
+        time.sleep(espera)
+
+
+def _bajar_ritmo(base_s: float) -> None:
+    with _lock:
+        _RITMO["intervalo_s"] = min(max(_RITMO["intervalo_s"] * 2, base_s), MAX_INTERVALO_S, base_s * 16)
+
+
+def _recuperar_ritmo() -> None:
+    """Cada respuesta exitosa acorta la separación un 10 %; bajo 50 ms se elimina."""
+    with _lock:
+        _RITMO["intervalo_s"] = _RITMO["intervalo_s"] * 0.9 if _RITMO["intervalo_s"] > 0.05 else 0.0
+
+
+def _cuota_diaria(e: Exception) -> bool:
+    texto = str(e)
+    return "PerDay" in texto or re.search(r"per[ _-]?day|daily", texto, re.IGNORECASE) is not None
+
+
+def _espera_sugerida(e: Exception) -> float:
+    """Segundos que el proveedor pide esperar ("retry in 23s" / retryDelay "23s"); 0 si no lo dice."""
+    m = re.search(r"retry(?:Delay)?\D{0,12}?(\d+(?:\.\d+)?)\s*s", str(e), re.IGNORECASE)
+    return min(float(m.group(1)), 90.0) if m else 0.0
 
 
 def _codigo_cuota(e: Exception) -> Optional[int]:
@@ -35,8 +77,10 @@ def _tokens(respuesta: Any) -> tuple:
     uso = getattr(respuesta, "usage_metadata", None) or {}
     if not uso:
         uso = (getattr(respuesta, "response_metadata", None) or {}).get("token_usage") or {}
-        return uso.get("prompt_tokens"), uso.get("completion_tokens")
-    return uso.get("input_tokens"), uso.get("output_tokens")
+        detalle = uso.get("completion_tokens_details") or {}
+        return uso.get("prompt_tokens"), uso.get("completion_tokens"), detalle.get("reasoning_tokens")
+    # Con la API compatible de OpenAI, output_tokens ya incluye los de razonamiento (reasoning) si el proveedor los informa
+    return uso.get("input_tokens"), uso.get("output_tokens"), (uso.get("output_token_details") or {}).get("reasoning")
 
 
 class LLMObservado:
@@ -71,30 +115,69 @@ class LLMObservado:
                 s.estado = "degradado"
             raise LimiteTokensExcedido(limite)
         with span("llm.invoke", "LLM", modelo=self.modelo) as s:
+            if LLAMADAS["cuota_diaria"]:
+                s.atributos["cuota_diaria"] = True
+                raise CuotaDiariaAgotada("cuota diaria del proveedor agotada")
+            with _lock:
+                LLAMADAS["logicas"] += 1
             for intento in range(MAX_REINTENTOS_CUOTA + 1):
+                _esperar_turno()
                 with _lock:
                     LLAMADAS["total"] += 1
                 try:
                     respuesta = self.llm.invoke(messages, *args, **kwargs)
+                    _recuperar_ritmo()
                     break
                 except Exception as e:
                     codigo = _codigo_cuota(e)
+                    if codigo is not None:
+                        with _lock:
+                            LLAMADAS[f"errores_{codigo}"] += 1
+                        s.atributos[f"errores_{codigo}"] = s.atributos.get(f"errores_{codigo}", 0) + 1
+                    if codigo == 429 and _cuota_diaria(e):
+                        LLAMADAS["cuota_diaria"] = True
+                        s.atributos["cuota_diaria"] = True
+                        raise CuotaDiariaAgotada("cuota diaria del proveedor agotada") from e
                     if codigo is None or intento == MAX_REINTENTOS_CUOTA:
                         raise
-                    with _lock:
-                        LLAMADAS[f"errores_{codigo}"] += 1
-                    s.atributos[f"errores_{codigo}"] = s.atributos.get(f"errores_{codigo}", 0) + 1
                     s.atributos["reintentos"] = intento + 1
-                    time.sleep(self.espera_base_s * 2 ** intento)
-            tokens_in, tokens_out = _tokens(respuesta)
+                    _bajar_ritmo(self.espera_base_s)
+                    time.sleep(max(self.espera_base_s * 2 ** intento, _espera_sugerida(e)))
+            tokens_in, tokens_out, tokens_razonamiento = _tokens(respuesta)
             consumidos = (tokens_in or 0) + (tokens_out or 0)
             self.tokens_sesion += consumidos
             self._ventana.append((time.time(), consumidos))
             s.atributos.update(
-                tokens_in=tokens_in, tokens_out=tokens_out,
+                tokens_in=tokens_in, tokens_out=tokens_out, tokens_razonamiento=tokens_razonamiento,
                 costo_usd=costo_estimado_usd(self.modelo, tokens_in, tokens_out),
             )
             return respuesta
 
     def __getattr__(self, nombre: str) -> Any:
         return getattr(self.llm, nombre)
+
+
+def foto_llamadas() -> dict:
+    with _lock:
+        return dict(LLAMADAS)
+
+
+def contabilidad_proveedor(antes: dict) -> dict:
+    """Llamadas lógicas, intentos HTTP (incluye reintentos y 429) y 429 desde la foto `antes`."""
+    ahora = foto_llamadas()
+    intentos = ahora["total"] - antes["total"]
+    e429 = ahora["errores_429"] - antes["errores_429"]
+    return {"llamadas_logicas": ahora["logicas"] - antes["logicas"], "intentos_http": intentos, "errores_429": e429,
+            "errores_503": ahora["errores_503"] - antes["errores_503"],
+            "tasa_429": round(e429 / intentos, 4) if intentos else 0.0, "cuota_diaria_agotada": ahora["cuota_diaria"]}
+
+
+def metadatos_llm_real(llm: Any) -> dict:
+    """Campos que acompañan cada resultado con LLM real (Free Tier: el costo es equivalente a precio de lista)."""
+    return {
+        "llm": getattr(llm, "model_name", None) or type(llm).__name__,
+        "temperatura": getattr(llm, "temperature", None),
+        "semilla": "no garantizada: no se envía semilla al endpoint compatible",
+        "nota_consistencia": "medida a temperatura 0,1",
+        "tier_usado": "free", "costo_real_usd": 0,
+    }

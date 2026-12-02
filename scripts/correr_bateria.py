@@ -45,7 +45,7 @@ from src.metricas import (acierto_herramienta, acierto_seccion, codigo_rojo_prec
                           decision_del_turno, exactitud_decision, frecuencia_errores, latencias, por_categoria,
                           recursos_llm)
 from src.observabilidad import enmascarar, exportador
-from src.observabilidad.llm import LLAMADAS
+from src.observabilidad.llm import LLAMADAS, _codigo_cuota, contabilidad_proveedor, foto_llamadas, metadatos_llm_real
 from src.rag_engine import LocalSemanticEmbeddings
 from src.tools_agenda import init_database
 
@@ -69,14 +69,19 @@ class LLMSimulado:
 
 
 class Contador:
-    """Cuenta las llamadas que llegan al proveedor real (las fallas inyectadas no cuentan)."""
+    """Cuenta los intentos HTTP que llegan al proveedor real, reintentos y 429 incluidos (las fallas inyectadas no)."""
 
     def __init__(self, llm):
-        self.llm, self.model_name, self.llamadas = llm, getattr(llm, "model_name", "?"), 0
+        self.llm, self.model_name, self.llamadas, self.e429 = llm, getattr(llm, "model_name", "?"), 0, 0
+        self.temperature = getattr(llm, "temperature", None)
 
     def invoke(self, messages, *a, **k):
         self.llamadas += 1
-        return self.llm.invoke(messages, *a, **k)
+        try:
+            return self.llm.invoke(messages, *a, **k)
+        except Exception as e:
+            self.e429 += _codigo_cuota(e) == 429
+            raise
 
 
 class FallaInyectada:
@@ -133,7 +138,10 @@ def ejecutar_caso(caso, directorio: Path, modo: str, llm_real, lexico: bool):
         llm = FallaInyectada(base, caso.get("falla")) if caso.get("falla") in ("timeout", "429") else base
         a = SaludConectaAgent(use_mock_embeddings=lexico, paciente_id=caso.get("paciente"), llm=llm,
                               persist_directory=str(directorio / "chroma"))
-        a.llm.espera_base_s = 0.05  # los reintentos por 429 no esperan segundos en la batería
+        if modo == "mock":
+            a.llm.espera_base_s = 0.05  # los 429 inyectados no esperan segundos; con el proveedor real sí
+        else:
+            a.llm.espera_base_s = 2.0
         if caso.get("paciente"):
             a.iniciar_sesion(caso["paciente"])
         return a
@@ -217,7 +225,8 @@ def main() -> int:
 
     directorio = Path(tempfile.mkdtemp(prefix="saludconecta_bateria_"))
     config.COMPROBANTES_DIR = directorio / "comprobantes"
-    filas, repeticiones, spans_primera, spans_todos, no_medidos = [], {}, [], [], 0
+    filas, repeticiones, spans_primera, spans_todos, no_medidos, no_medidos_diaria = [], {}, [], [], 0, 0
+    antes = foto_llamadas()
     proc = psutil.Process()
     rss_reposo = proc.memory_info().rss / 2**20
     embed = LocalSemanticEmbeddings(config.LOCAL_EMBEDDING_MODEL).embed_documents if config.LOCAL_EMBEDDING_MODEL else None
@@ -229,7 +238,13 @@ def main() -> int:
                     if llm_real is not None and llm_real.llamadas >= args.presupuesto:
                         no_medidos += 1
                         continue
+                    if LLAMADAS["cuota_diaria"]:
+                        no_medidos_diaria += 1
+                        continue
                     obtenido, spans = ejecutar_caso(caso, directorio, args.llm, llm_real, args.embeddings == "lexico")
+                    if LLAMADAS["cuota_diaria"]:
+                        no_medidos_diaria += 1  # el caso corrió con el LLM cortado: no se registra
+                        continue
                     fila = {"id": caso["id"], "categoria": caso["categoria"], "repeticion": r + 1,
                             "esperado": caso["esperado"], "obtenido": obtenido}
                     repeticiones.setdefault(caso["id"], []).append(fila)
@@ -258,6 +273,13 @@ def main() -> int:
         "repeticiones": args.repeticiones, "consultas": len(casos), "turnos": turnos, "duracion_s": round(duracion_s, 1),
         "llamadas_proveedor_real": llm_real.llamadas if llm_real else 0,
         "no_medido_cuota": no_medidos,
+        **({} if es_mock else {
+            **metadatos_llm_real(llm_real),
+            "proveedor": contabilidad_proveedor(antes) | {"intentos_http": llm_real.llamadas, "errores_429": llm_real.e429,
+                                                         "tasa_429": round(llm_real.e429 / llm_real.llamadas, 4) if llm_real.llamadas else 0.0},
+            "no_medido_cuota_diaria": no_medidos_diaria,
+            "costo_equivalente_lista_usd": {"total": rec["costo_total_usd"], "por_consulta": rec["costo_por_consulta_usd"]},
+        }),
         "precision": {
             "exactitud_decision": exactitud_decision(filas), "acierto_herramienta": acierto_herramienta(filas),
             "acierto_seccion_rag": acierto_seccion(filas), "codigo_rojo": codigo_rojo_precision_recall(filas),

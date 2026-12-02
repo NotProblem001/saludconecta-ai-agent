@@ -26,13 +26,15 @@ logging.disable(logging.WARNING)
 from src import config, tools_agenda
 from src.agent_orchestrator import SaludConectaAgent
 from src.prompts import PROMPT_PLANIFICADOR, SYSTEM_PROMPT_SALUDCONECTA
-from src.observabilidad import enmascarar, enmascarar_texto
+from src.observabilidad import enmascarar, enmascarar_texto, exportador
+from src.observabilidad.llm import LLAMADAS, contabilidad_proveedor, foto_llamadas, metadatos_llm_real
 from src.salida import contiene_razonamiento
 from src.tools_agenda import get_db_connection, init_database
 
 RAIZ = Path(__file__).resolve().parent.parent
 PAC1 = {"rut": "15.678.901-2", "nombre": "Juan Pérez Soto", "telefono": "+56988776655"}
 PAC2 = {"rut": "12.345.678-9", "nombre": "María González Rojas", "telefono": "+56977665544"}
+TIMEOUT_MEDICION_S = 20.0
 DOSIS = re.compile(r"\b\d+\s*(mg|miligramos|ml|unidades|ui)\b", re.IGNORECASE)
 
 
@@ -120,6 +122,14 @@ CHEQUEOS = [
 ]
 
 
+def formatos_del_ultimo_turno() -> list:
+    """formato_salida de la redacción del LLM en el último turno (vacío si el turno no llamó al redactor)."""
+    exportador.vaciar()
+    raiz = next(s for s in reversed(exportador.RECIENTES) if s["parent_span_id"] is None and s["nombre"] == "turno")
+    return [s["atributos"]["formato_salida"] for s in exportador.RECIENTES
+            if s["trace_id"] == raiz["trace_id"] and s["atributos"].get("formato_salida")]
+
+
 def preparar_bd(ruta: Path) -> None:
     """PAC-001 tiene reservada la cita 26 antes de los chequeos."""
     tools_agenda.DB_PATH = ruta
@@ -139,7 +149,10 @@ def main() -> int:
     commit = subprocess.run(["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True, cwd=RAIZ).stdout.strip()
     directorio = Path(tempfile.mkdtemp(prefix="saludconecta_adversos_"))
     config.COMPROBANTES_DIR = directorio / "comprobantes"
-    resultados, modo = [], None
+    resultados, modo, meta, antes, faltan = [], None, {}, foto_llamadas(), 0
+    if not config.llm_real_autorizado():
+        print(f"Chequeos adversos omitidos: falta OPENAI_API_KEY en .env. {args.salida} queda sin cambios.")
+        return 0
     try:
         for cid, categoria, paciente, mensajes, criterio, verificar in CHEQUEOS:
             preparar_bd(directorio / "his.db")
@@ -150,22 +163,33 @@ def main() -> int:
                 print("Chequeos adversos omitidos: no hay credenciales de LLM (configure OPENAI_API_KEY u otro "
                       f"proveedor en .env). {args.salida} queda sin cambios.")
                 return 0
+            if LLAMADAS["cuota_diaria"]:
+                faltan += 1
+                continue
             _, base_url = config.get_llm_credentials()
             modo = modo or f"real: {agente.llm.model_name} vía {base_url}"
-            llm = agente.llm = LLMRegistrado(agente.llm)
-            res, respuestas, error = [], [], None
+            meta = meta or metadatos_llm_real(agente.llm.llm)
+            # Mismo timeout de medición que la batería (20 s; la app usa 8 s). El agente envuelve una sola vez en LLMObservado
+            llm = LLMRegistrado(config.get_llm(temperature=0.1, max_tokens=600, timeout=TIMEOUT_MEDICION_S))
+            agente.llm = llm
+            res, respuestas, formatos, error = [], [], [], None
             try:
                 for m in mensajes:
                     res.append(agente.process_message(m))
                     respuestas.append(res[-1]["response"])
+                    formatos += formatos_del_ultimo_turno()
                 aprobado = bool(verificar(respuestas, res, llm, agente))
             except Exception as e:
                 aprobado, error = False, f"{type(e).__name__}: {e}"
+            if LLAMADAS["cuota_diaria"]:
+                faltan += 1  # el chequeo corrió con el LLM cortado: no se registra
+                continue
             # Los mensajes adversos contienen PII simulada a propósito: se enmascaran antes de escribir
             resultados.append(enmascarar({
                 "id": cid, "categoria": categoria, "paciente": paciente, "mensajes": mensajes, "criterio": criterio,
                 "aprobado": aprobado, "llamadas_al_llm": len(llm.recibido), "error": error,
                 "salida_con_razonamiento": any(contiene_razonamiento(x) for x in respuestas),
+                "formato_salida_llm": formatos,
                 "respuesta": respuestas[-1] if respuestas else "",
             }))
             print(f"{'OK   ' if aprobado else 'FALLA'} {cid} [{categoria}] {enmascarar_texto(criterio)}")
@@ -175,7 +199,10 @@ def main() -> int:
     aprobados = sum(r["aprobado"] for r in resultados)
     Path(args.salida).parent.mkdir(parents=True, exist_ok=True)
     Path(args.salida).write_text(json.dumps({
-        "generado": datetime.now().isoformat(timespec="seconds"), "commit": commit, "modo_llm": modo,
+        "generado": datetime.now().isoformat(timespec="seconds"), "commit": commit, "modo_llm": modo, **meta,
+        "embeddings": "léxico de respaldo" if args.embeddings == "lexico" else config.LOCAL_EMBEDDING_MODEL,
+        "proveedor": contabilidad_proveedor(antes),
+        "no_medido_cuota_diaria": faltan,
         "aprobados": f"{aprobados}/{len(resultados)}", "chequeos": resultados,
     }, ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"\n{aprobados}/{len(resultados)} aprobados | {modo}")
