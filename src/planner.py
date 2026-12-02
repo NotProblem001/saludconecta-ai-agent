@@ -263,6 +263,9 @@ def asegurar_invariantes(
             _exigir_antes(plan, "solicitar_datos", "validar_reglas")
     if plan.indice("cancelar_cita_medica") is not None:
         _exigir_antes(plan, "solicitar_datos", "cancelar_cita_medica")
+    # Invariante 7: el plan del LLM concuerda con la intención reconocida (el plan por reglas la deriva de ella)
+    if plan.origen == "llm" and not _concuerda_con_reglas(plan, clasificacion, datos or {}):
+        raise PlanInvalido(f"Intención {plan.intencion} sin respaldo en el mensaje")
     return plan
 
 
@@ -314,8 +317,6 @@ def crear_plan(
     if llm is not None:
         try:
             plan = asegurar_invariantes(plan_por_llm(llm, sanitizado, contexto_paciente), clasificacion, paciente_id, datos)
-            if not _concuerda_con_reglas(plan, clasificacion, datos):
-                raise PlanInvalido(f"Intención {plan.intencion} sin respaldo en el mensaje")
             return plan, None
         except Exception as e:
             aviso = f"Plan LLM descartado ({type(e).__name__}); se usa plan por reglas"
