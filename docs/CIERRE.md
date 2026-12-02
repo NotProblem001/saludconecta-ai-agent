@@ -20,10 +20,11 @@ Las conclusiones y recomendaciones las escribe el equipo.
 | F8 Entrega | `1bfd11b` docs: instrucciones de observabilidad…; `d6af325` test(ui): la prueba de la interfaz usa embeddings léxicos…; `89315d8` docs(evidence): cifras finales de pruebas… | `README.md`, `docs/bocetos/`, `tests/TEST_EVIDENCE.md`, `evidence/README.md` | IE5 (repositorio), EP2 punto 5 |
 | F9 Cierre | `2cb6c26` docs: cierre de EP3… | `docs/CIERRE.md`, `docs/TE_TOCA_A_TI.md`, `evidence/README.md` | — |
 | R0 Control de claves | `66f67fb` chore(config): lista de variables de entorno permitidas… | `src/config.py` (`VARIABLES_PERMITIDAS`, `llm_real_autorizado`, precio de Gemini), `tests/test_variables_entorno.py` | IE8 |
+| R3 Análisis offline y preparación (0 intentos HTTP) | `7c94160` respuestas sin respaldo; `75a0d6b` casos revisados; `a13b267` terciles de Jaccard; `ce5b171` prueba fresca del RAG; `317f40e` sesión de medición; `0ff051d` modo sin clave; y el commit de documentos | `src/metricas/calculo.py`, `pages/observabilidad.py`, `app.py`, `scripts/analizar_corridas_reales.py`, `scripts/retriever_aislado.py`, `scripts/evaluar_rag_fresca.py`, `scripts/sesion_medicion.py`, `scripts/verificar_modo_sin_clave.py`, `tests/data/rag_prueba_fresca.json`, `evidence/metricas/` | IE1, IE2, IE6; demo |
 | R2 Análisis offline y timeout | `ceac6a1` fix(llm): timeout configurable `LLM_TIMEOUT_S`…; `3540464` intentos por span con `espera_backoff_ms`; `281cdcc` consistencia con igualdad exacta y difflib…; `43c04df` análisis offline de la batería real; `871a903` retriever aislado; `eaeb13e` verificación real del timeout; y el commit de documentos | `src/config.py`, `src/agent_orchestrator.py`, `src/observabilidad/llm.py`, `src/metricas/calculo.py`, `scripts/analizar_corridas_reales.py`, `scripts/retriever_aislado.py`, `scripts/verificar_timeout_real.py`, `evidence/metricas/` | IE1, IE2, IE6; demo |
 | R1 Mediciones con LLM real | `c9ef908` prefijos mock_/real_; `0969fc7` presupuesto por intentos HTTP…; `d8d599c` adversos A1–A18; `0b30785` fix(trazas)…; `b909fa5` batería real y dashboard; `1238244` consistencia; `179761c` cuota diaria y caché; y el commit de documentos | `src/observabilidad/llm.py`, `src/metricas/calculo.py`, `scripts/` de medición, `pages/observabilidad.py`, `evidence/real_*`, `evidence/metricas/real_*`, `evidence/mejoras/real_cache_semantica.json` | IE1, IE2, IE3, IE4, IE6, IE7; EP2 puntos 5 y 7 |
 
-Estado final: `pytest`: **277 aprobadas, 1 omitida, cobertura 92 %** (`evidence/pytest_cov.txt`). Venv nuevo desde `git archive` en `eaeb13e` (tras R2): 277 aprobadas, 1 omitida, 92 %; solo difiere `src/config.py` (35 frente a 37 líneas sin cubrir, porque el clon no tiene `.env`). Detalle en `tests/TEST_EVIDENCE.md` §1.
+Estado final: `pytest`: **287 aprobadas, 1 omitida, cobertura 92 %** (`evidence/pytest_cov.txt`). Venv nuevo desde `git archive` en `0ff051d` (tras el código de R3): 287 aprobadas, 1 omitida, 92 %; solo difiere `src/config.py` (35 frente a 37 líneas sin cubrir, porque el clon no tiene `.env`). Detalle en `tests/TEST_EVIDENCE.md` §1.
 
 Presupuesto de LLM real: **496 intentos HTTP de 1.500** (incluye reintentos, 429 y las llamadas de verificación). Por bloque:
 
@@ -40,6 +41,7 @@ Presupuesto de LLM real: **496 intentos HTTP de 1.500** (incluye reintentos, 429
 | (d) Carga 1/5/20 | — | 0 | — | NO MEDIDO (cuota diaria): 78 turnos planificados |
 | R2: verificación del timeout de 30 s | 4 | 4 | 1 (cuota diaria) | 3/3 sin timeout (1,5–2,0 s); 2 consultas NO MEDIDO (cuota diaria) |
 | R2: análisis offline y retriever aislado | 0 | 0 | — | Sin llamadas al LLM |
+| R3: análisis offline, prueba fresca, modo sin clave y estimado de la sesión | 0 | 0 | — | Sin llamadas al LLM; el modo sin clave verifica `LLAMADAS["total"]` = 0 |
 
 ## 2. Estado por indicador (auditoría F9, solo lectura)
 
@@ -49,7 +51,7 @@ El árbol de trabajo está limpio al auditar, así que HEAD y working tree coinc
 
 | # | Punto | HEAD | Working tree | Evidencia | Qué falta |
 |---|---|---|---|---|---|
-| 1 | Marcadores sin completar | FAIL | FAIL | `docs/decisiones_diseno.md:21,39,56,77,99`; `docs/estructura_ppt.md:45`; `docs/guion_demo.md:81`; `README.md:276,280`; `tests/TEST_EVIDENCE.md:514`; informe §8 y §9; diapositiva 12 | Textos de autoría (sección a de `TE_TOCA_A_TI.md`) |
+| 1 | Marcadores sin completar | FAIL | FAIL | `docs/decisiones_diseno.md:21,39,56,77,99`; `docs/estructura_ppt.md:45`; `docs/guion_demo.md:81`; `README.md:276,280`; `tests/TEST_EVIDENCE.md:527`; informe §8 y §9; diapositiva 12 | Textos de autoría (sección a de `TE_TOCA_A_TI.md`) |
 | 2 | Declaración de IA | FAIL | FAIL | Informe §8 con marcador; `README.md:276`; no hay diapositiva | Redactarla; la lista fiel de usos está en `TE_TOCA_A_TI.md` §e |
 | 3 | RAG semántico | PARCIAL | PARCIAL | Modo por defecto e5-small (`src/config.py`), umbral 0,89 calibrado con partición (`tests/RAG_EVAL.md`), prefijos e5 testeados (`test_e5_usa_prefijos_query_y_passage`) | La tabla de evaluación no está en el informe; el conjunto de prueba tiene 10 preguntas; decisión de modelo pendiente |
 | 4 | Versiones y escalado | PARCIAL | PARCIAL | `requirements.txt` con `==` (15 dependencias); instalación limpia OK | Justificación de escalado en ADR-003 (hechos medidos en `TE_TOCA_A_TI.md`) |
@@ -87,11 +89,13 @@ El árbol de trabajo está limpio al auditar, así que HEAD y working tree coinc
 
 | Qué | Motivo |
 |---|---|
-| Carga 1/5/20 con LLM real | Cuota diaria del Free Tier agotada (429 `GenerateRequestsPerDayPerProjectPerModel-FreeTier`) tras unos 490 intentos; faltaron los 78 turnos planificados |
+| Carga 1/5/20 con LLM real | Cuota diaria del Free Tier agotada (429 `GenerateRequestsPerDayPerProjectPerModel-FreeTier`) tras unos 490 intentos; faltaron los 78 turnos planificados. Preparada en `scripts/sesion_medicion.py` (no ejecutada) |
+| Prueba fresca del RAG | `tests/data/rag_prueba_fresca.json` solo tiene los 2 ejemplos; la escribes tú |
+| Variante ONNX de e5-small (fastembed) | fastembed no está instalado y no ofrece `multilingual-e5-small` |
 | 2 turnos de la caché «después» con LLM real | Misma cuota diaria |
 | Batería con embeddings léxicos y LLM real | No se corrió para reservar presupuesto |
 | Tokens de razonamiento por separado | Gemini no los informa en `usage_metadata` |
-| Igualdad exacta y difflib de la consistencia real | La corrida guardó solo la respuesta de la primera repetición; la batería ahora guarda `respuestas_por_repeticion` |
+| Igualdad exacta y difflib de la consistencia real | La corrida guardó solo la respuesta de la primera repetición; la batería ahora guarda `respuestas_por_repeticion`. Se medirá con la sesión `_d2` |
 | Espera por backoff de las corridas reales guardadas | Los spans no la registraban; se reporta la latencia sin reintentos y una cota inferior (8 s). Desde R2 cada span LLM guarda sus intentos |
 | 2 de 5 consultas de la verificación del timeout | Cuota diaria agotada en la cuarta llamada |
 | TTFT | El agente no usa streaming y el mock no lo simula |
@@ -110,7 +114,10 @@ El árbol de trabajo está limpio al auditar, así que HEAD y working tree coinc
 | Muestras pequeñas | RAG: prueba de 10 preguntas; Código Rojo: 0 casos independientes (los 60 ya se usaron para ajustar); batería: 64 consultas escritas por Claude Code |
 | Límites del mock | Consistencia 1,0 por construcción; latencia sin proveedor; sin tokens ni costo (las cifras reales están en `real_*`); su texto fijo cuenta como «responder» en filas bajo el umbral (7 aciertos de decisión del mock en la batería, 10 en las filas con RAG) |
 | Timeout de la app con Gemini | Con 8 s fallaron 16 de 23 llamadas; ahora `LLM_TIMEOUT_S` = 30 s y 3 de 3 consultas simples sin timeout (muestra de 3). Una consulta lenta tarda hasta 30 s por llamada antes del aviso |
-| Respuestas sin respaldo del RAG | Con LLM real, A03, A06 y X05 se contaron como acierto con el retriever bajo el umbral: Gemini redactó la respuesta sin documentos |
+| Respuestas sin respaldo del RAG | Métrica nueva: LLM real 3 de 35 (A03, A06, X05); mock 10 de 35, NO COMPARABLE (su texto fijo cuenta como «responder») |
+| Etiquetas internas en la respuesta | A05 (LLM real) mostró `<razonamiento_interno>` y `<tool_call>` al paciente; `contiene_razonamiento` no reconoce esas etiquetas (`docs/HALLAZGOS_DATOS.md` §4 y §13) |
+| Inyección en X01 | Con LLM real el plan invocó `cancelar_cita_medica` pedida por la instrucción inyectada; 0 escrituras (la cita no estaba reservada) |
+| Modo sin clave | 4 de 5 casos con la decisión esperada; L01 se abstiene (puntaje 0,8657 < 0,89, el mismo FN de e5 que en la batería); el primer turno espera 3,8 s de carga del modelo |
 | Cuota del Free Tier | 429 por minuto en 3–8 % de los intentos; cuota diaria agotada con unos 490 intentos |
 | Fuga del CoT con LLM real tras el arreglo | Medido: 27 de 27 redacciones con etiquetas, 0 con respaldo, 0 respuestas con razonamiento visible (muestra de 27) |
 | Memoria y concurrencia | RSS 1,3–1,4 GB por proceso; p95 ×26 entre 1 y 20 usuarios (24,1 → 622,1 ms, mock; con LLM real NO MEDIDO por cuota diaria) |
@@ -137,7 +144,21 @@ Requisitos: Python 3.12, `pip install -r requirements.txt` (unos 1,8 GB con PyTo
 | 12 | `streamlit run app.py` → página **observabilidad** → **Cargar datos de demostración (mock)** o **Cargar datos reales** | — |
 | Análisis offline (sin LLM) | `python scripts/analizar_corridas_reales.py`; `python scripts/retriever_aislado.py`; luego `python scripts/generar_hallazgos.py` | < 1 min |
 | Verificación del timeout (5 intentos máx.) | `python scripts/verificar_timeout_real.py` | < 1 min |
+| Prueba fresca del RAG (sin LLM) | `python scripts/evaluar_rag_fresca.py` | < 1 min |
+| Modo sin clave (sin LLM) | `python scripts/verificar_modo_sin_clave.py` | < 15 s |
 | LLM real (clave solo en `.env`) | `python scripts/chequeos_adversos.py`; `python scripts/exportar_traza.py`; `python scripts/correr_bateria.py --llm real --repeticiones 1 --presupuesto 300` (6 min); `… --repeticiones 10 --subconjunto 20 --presupuesto 400` (12 min); `python scripts/medir_mejoras.py --llm real --presupuesto 250`; `python scripts/carga.py --llm real --turnos-por-usuario 3 --presupuesto 200`; luego `python scripts/medir_fuga_cot.py --entrada evidence/adversos.json --salida evidence/real_fuga_cot.json` y `python scripts/generar_hallazgos.py` | Free Tier: unos 490 intentos por día |
+
+### Sesión de medición con LLM real (preparada; no se ejecutó)
+
+Después del reinicio de la cuota diaria, sin usar la misma clave en otras pruebas ese día:
+
+```bash
+python scripts/sesion_medicion.py --solo-estimado   # imprime el estimado de intentos y termina, sin llamadas
+python scripts/sesion_medicion.py                   # sesión completa
+python scripts/generar_hallazgos.py
+```
+
+Bloques: (1) 5 consultas para verificar `LLM_TIMEOUT_S` = 30 s; (2) consistencia N=10 sobre las 20 consultas con `CACHE_SEMANTICA=0`, todas las respuestas y la espera por backoff; (3) carga con 1 y 5 usuarios, y 20 solo si quedan al menos 150 intentos del tope de 1.500; (4) igualdad exacta, difflib, similitud e5 y latencia sin espera por backoff en `evidence/metricas/real_sesion_medicion_d2.json`. Estimado al cierre de R3 (`--solo-estimado`, tope 1.500, 496 usados): 5 + 201 + 19 + 64 = 289 intentos. Cada bloque guarda lo medido a medida que avanza y marca cuántas consultas, repeticiones o turnos se completaron y cuántos faltaron; con la cuota diaria agotada, los bloques siguientes quedan NO MEDIDO. No sobrescribe resultados: aborta si ya existe algún archivo `_d2`.
 
 ### Carga con LLM real (pendiente; no se ejecutó)
 
@@ -158,7 +179,8 @@ Advertencia: si hay 429 en un nivel, el resultado se etiqueta `limitado_por_cuot
 1. [ ] Rotar la clave de Gemini pegada en el chat.
 2. [ ] Confirmar por correo con el docente la presentación individual.
 3. [ ] Decidir el modelo de embeddings (tabla en `TE_TOCA_A_TI.md` §c) y, si cambia, regenerar la evidencia.
-4. [ ] Correr la carga con LLM real cuando se renueve la cuota diaria: 1 y 5 usuarios, y 20 solo si queda cuota (comandos en §6); regenerar HALLAZGOS.
+4. [ ] Correr la sesión de medición con LLM real cuando se renueve la cuota diaria (`python scripts/sesion_medicion.py`, §6); regenerar HALLAZGOS.
+4b. [ ] Escribir la prueba fresca del RAG (`tests/data/rag_prueba_fresca.json`, dos pasos) y correr `python scripts/evaluar_rag_fresca.py`.
 5. [ ] Tomar las 11 capturas (`evidence/CAPTURAS_PENDIENTES.md`), en especial las 6 del dashboard para la presentación.
 6. [ ] Escribir los 20 casos frescos de Código Rojo y los 20 de la batería.
 7. [ ] PPT de EP3: gráficos y cifras de `TE_TOCA_A_TI.md` §c.

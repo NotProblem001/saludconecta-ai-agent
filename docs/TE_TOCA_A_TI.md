@@ -8,7 +8,7 @@ Rama: `feat/ep3-observabilidad` (desde `fix/feedback-ep2`), sin push.
 | Dónde | Qué falta | Datos nuevos que puedes citar (con su fuente) |
 |---|---|---|
 | Informe EP2 §8 y `README.md:276` | Declaración de uso de IA | Lista fiel de lo hecho por Claude Code en la sección **e)** |
-| Informe EP2 §9, diapositiva 12, `README.md:280`, `docs/estructura_ppt.md:45`, `tests/TEST_EVIDENCE.md:514` | Conclusiones y reflexión individual | 277 pruebas aprobadas, 1 omitida, 92 % (`evidence/pytest_cov.txt`); fuga del CoT 7/16 → 0/16 (`evidence/fuga_cot.json`); Código Rojo de terceros (`evidence/codigo_rojo_eval.txt`) |
+| Informe EP2 §9, diapositiva 12, `README.md:280`, `docs/estructura_ppt.md:45`, `tests/TEST_EVIDENCE.md:527` | Conclusiones y reflexión individual | 287 pruebas aprobadas, 1 omitida, 92 % (`evidence/pytest_cov.txt`); fuga del CoT 7/16 → 0/16 (`evidence/fuga_cot.json`); Código Rojo de terceros (`evidence/codigo_rojo_eval.txt`) |
 | `docs/guion_demo.md:81` | Frase de cierre de la demo | — |
 | `docs/decisiones_diseno.md:21` (ADR-001), `:39` (ADR-002) | Justificación crítica | Sin datos nuevos |
 | `docs/decisiones_diseno.md:56` (ADR-003) | Justificación, incluido el escalado de la persistencia | Hechos medidos: hoy un solo archivo SQLite guarda HIS, memoria y traza (`get_db_connection` en `src/tools_agenda.py`); el estado de la sesión (`EstadoTarea`, `MemoriaVentana`) vive en la memoria del proceso; no hay checkpointer de LangGraph. Nueva interfaz `AlmacenMemoria` (`src/memory/long_term.py`) con SQLite y un almacén en proceso (`MEMORIA_BACKEND=proceso`): escritura de preferencia p50 1,644 ms en SQLite vs 0,0004 ms en proceso; lectura 0,308 vs 0,0004 ms (`evidence/mejoras/mock_memoria_backend.json`). Carga: p95 por turno 24,1 / 151,7 / 622,1 ms con 1 / 5 / 20 usuarios, 0 % de error, RSS máx. 1403 MB, degrada desde 5 usuarios (`evidence/metricas/mock_carga.json`, mock) |
@@ -20,11 +20,11 @@ Rama: `feat/ep3-observabilidad` (desde `fix/feedback-ep2`), sin push.
 
 | Ubicación | Dato actual | Dato nuevo |
 |---|---|---|
-| Informe §6, primer párrafo | "198 pruebas en 61 s con 90 %"; "planificación 47, guardrails 25, otras 31" | 277 aprobadas y 1 omitida en 35 s, 92 % (igual en un venv limpio desde `git archive` en el commit `eaeb13e`). Por módulo: `evidence/pytest_cov.txt` y `tests/TEST_EVIDENCE.md` §1 |
+| Informe §6, primer párrafo | "198 pruebas en 61 s con 90 %"; "planificación 47, guardrails 25, otras 31" | 287 aprobadas y 1 omitida en 42 s, 92 % (igual en un venv limpio desde `git archive` en el commit `0ff051d`). Por módulo: `evidence/pytest_cov.txt` y `tests/TEST_EVIDENCE.md` §1 |
 | Informe §6, chequeos adversos | "16 de 16 con gemini-3.5-flash-lite" | Se mantiene para esa corrida; agregar que la corrida es anterior al arreglo del CoT y que 7 de sus 16 respuestas mostraban razonamiento (0 tras el parser, `evidence/fuga_cot.json`). Corrida nueva de EP3 con el prompt actual (2026-12-02): 18 de 18, incluidos A17–A18, y 0 respuestas con razonamiento visible (`evidence/adversos.json`, `evidence/real_fuga_cot.json`); la de EP2 queda en `evidence/ep2_gemini/adversos.json` |
 | Informe §7, viñeta de Código Rojo | "En 24 casos de prueba no usados para ajustarlo … 54,5 % y 100 %" | Esos 24 casos se usaron después para ajustar (ahora `dev_2`, 100 % / 100 %, no independiente). Prueba independiente: pendiente de tus 20 casos. Las emergencias de terceros activan Código Rojo con instrucciones para quien acompaña |
 | Informe §3 y §7 (RAG) | e5-small, umbral 0,89 | Sin cambio de modelo (decisión pendiente, abajo). Dato nuevo (sin LLM): retriever aislado sobre las 29 consultas de la batería que dependen del RAG: e5 58,6 % (0 FP, 12 FN), léxico 72,4 % (0 FP, 8 FN), MiniLM 58,6 % (6 FP, 6 FN). Las cifras anteriores de la batería (mock 76,6 % e5 vs 84,4 % léxico) mezclan retriever y redacción: con el mock, 10 filas bajo el umbral cuentan como acierto por el texto fijo del simulador (`docs/HALLAZGOS_DATOS.md` §8) |
-| Diapositiva 10 | "198 pruebas aprobadas en 61 s" | "277 pruebas aprobadas en 35 s" (1 omitida) |
+| Diapositiva 10 | "198 pruebas aprobadas en 61 s" | "287 pruebas aprobadas en 42 s" (1 omitida) |
 | Diapositiva 11, tarjeta "Código Rojo por regex" | "Sensibilidad 54,5 % y especificidad 100 % en 24 casos de prueba" | "dev_2: 100 % / 100 % (ya vista); prueba independiente pendiente" |
 | Nueva diapositiva (sugerida después de la 11) | No existe | Declaración de uso de IA, con tu texto |
 | I1/I2 y "[NOMBRE INTEGRANTE 2]" | Ya eliminados en `fix/feedback-ep2` (commit `7b30fc8`) | — |
@@ -57,7 +57,14 @@ El modelo por defecto **no se cambió**. Datos medidos el 2026-12-02 (`evidence/
 - fastembed no ofrece `multilingual-e5-small`; su único e5 multilingüe es `e5-large` (2,24 GB).
 - Ninguno cabe en 512 MB: el proceso completo (Chroma, LangChain y el modelo) supera 1,1 GB.
 - La diferencia de exactitud (6 vs 7 aciertos de 10) es de una pregunta: la muestra es muy pequeña para distinguirlos. Retriever aislado sobre las 29 consultas de la batería que dependen del RAG (sin LLM): e5 58,6 % (0 FP, 12 FN), léxico 72,4 % (0 FP, 8 FN), MiniLM 58,6 % con umbral 0,51 (6 FP, 6 FN). Las cifras de decisión de la batería (84,4 % / 76,6 % con mock) incluyen aciertos del texto fijo del simulador. Tabla única en `docs/HALLAZGOS_DATOS.md` §8.
-- **Recomendación de Claude Code (tú decides):** fastembed con MiniLM-L12, por el venv de la mitad de tamaño, la mitad de latencia y la carga 2 veces más rápida, con exactitud igual o mejor en la prueba de 10 preguntas. Dato nuevo en contra: en el retriever aislado de la batería, MiniLM responde 6 veces cuando debía abstenerse o con la sección equivocada (e5: 0). El cambio implica reemplazar `sentence-transformers` por `fastembed` en `requirements.txt`, llevar el adaptador `FastEmbedEmbeddings` de `scripts/comparar_embeddings.py` a `src/rag_engine.py` y fijar el umbral en 0,51.
+- Se retira la recomendación anterior de Claude Code (fastembed con MiniLM-L12). Solo datos; la decisión del modelo es tuya:
+  - Prueba de 10 preguntas: MiniLM 7/10 (0 FP, 3 FN), e5 6/10 (0 FP, 4 FN); diferencia de una pregunta.
+  - Retriever aislado sobre las 29 consultas de la batería que dependen del RAG: MiniLM 17/29 (6 FP, 6 FN), e5 17/29 (0 FP, 12 FN). Los 6 FP de MiniLM: 2 consultas fuera del corpus respondidas (F03, F07) y 4 respuestas con la sección equivocada.
+  - Por terciles de solapamiento léxico consulta–sección (21 consultas a responder, n = 7 por tercil): aciertos e5 1 / 4 / 4, léxico 4 / 5 / 4, MiniLM 0 / 6 / 5 (`docs/HALLAZGOS_DATOS.md` §8.5). Diferencias menores a 2 casos no se interpretan.
+  - Recursos (tabla de arriba): venv 823 vs 1805 MB, carga 8,8 vs 18,8 s, latencia del retriever p50 4,87 vs 9,67 ms (MiniLM con fastembed vs e5 con PyTorch).
+  - La variante ONNX de e5-small queda NO MEDIDO: fastembed no está instalado en este venv y no ofrece `multilingual-e5-small`.
+  - Prueba fresca del RAG: NO MEDIDO hasta que escribas los casos (abajo, sección d).
+  - Si cambias a MiniLM con fastembed: reemplazar `sentence-transformers` por `fastembed` en `requirements.txt`, llevar el adaptador `FastEmbedEmbeddings` de `scripts/comparar_embeddings.py` a `src/rag_engine.py` y fijar el umbral en 0,51.
 
 Si cambias el modelo, regenera la evidencia en este orden:
 
@@ -77,6 +84,7 @@ python scripts/generar_hallazgos.py
 - [ ] **20 casos de Código Rojo** en `tests/data/codigo_rojo_prueba_fresca.json` (esquema y 2 ejemplos en el archivo; mezcla positivos claros, terceros, negaciones, antecedentes, coloquiales y faltas). Sin mirar el detector. Luego `python scripts/evaluar_codigo_rojo.py`: el test de sensibilidad mínima (0,80) deja de omitirse.
 - [ ] **20 consultas de la batería** en `casos_del_equipo` de `tests/data/bateria_ep3.json` (mismo formato que `casos`). Luego regenerar la batería.
 - [ ] **11 capturas** listadas en `evidence/CAPTURAS_PENDIENTES.md` (5 de la app, 6 del dashboard).
+- [ ] **Prueba fresca del RAG** en `tests/data/rag_prueba_fresca.json`, en dos pasos: (1) escribe las preguntas y marca `esperado` = responder o abstenerse, y corre `python scripts/evaluar_rag_fresca.py` (mide la decisión con e5, léxico y MiniLM, con los umbrales ya calibrados); (2) completa `seccion_esperada` en las que deben responderse y córrelo otra vez (mide además la sección). Sin mirar el retriever.
 
 ## e) Para la declaración de IA: lo que Claude Code escribió o generó
 
@@ -119,13 +127,20 @@ python scripts/generar_hallazgos.py
 - Registro de intentos con `intento_n` y `espera_backoff_ms` en `src/observabilidad/llm.py`; `latencia_llm_sin_espera`, `comparar_respuestas`, `causa_del_fallo` en `src/metricas/calculo.py`.
 - `scripts/analizar_corridas_reales.py`, `scripts/retriever_aislado.py`, `scripts/verificar_timeout_real.py` y sus salidas en `evidence/metricas/`.
 
+### Ronda R3 (sin LLM)
+- `respuestas_sin_respaldo` en `src/metricas/calculo.py`, la salida de la batería y el dashboard (pestaña RAG).
+- Casos revisados y respuestas sin respaldo en `scripts/analizar_corridas_reales.py`; terciles de Jaccard en `scripts/retriever_aislado.py`.
+- `tests/data/rag_prueba_fresca.json` (esquema y 2 ejemplos) y `scripts/evaluar_rag_fresca.py`.
+- `scripts/sesion_medicion.py`, `--sufijo` en `correr_bateria.py`, `--salida` en `verificar_timeout_real.py` y guardado incremental en la batería y la carga.
+- `scripts/verificar_modo_sin_clave.py`, el aviso «Modo sin LLM» en la barra lateral de `app.py` y su AppTest.
+
 ### Fases 8 y 9
 - Secciones de observabilidad del README, `docs/bocetos/*.mmd`, `evidence/README.md`, cifras de `tests/TEST_EVIDENCE.md`, `docs/DECISIONES_FASE.md`, este archivo y `docs/CIERRE.md`; auditoría final.
 
 ## f) Pendientes administrativos
 
 - [ ] **Rotar la clave de Gemini** que se pegó en el chat el 2026-12-02 (sigue válida hasta que la revoques).
-- [ ] Carga con LLM real: NO MEDIDO porque se agotó la cuota diaria del Free Tier (unos 490 intentos el 2026-12-02; volvió a estar agotada en la verificación del timeout). Comandos exactos en `docs/CIERRE.md` §6: primero 1 y 5 usuarios; 20 solo si queda cuota. Con 429 el resultado se etiqueta `limitado_por_cuota_proveedor` y no es un límite del agente.
+- [ ] Sesión de medición con LLM real (timeout, consistencia N=10 sin caché con todas las respuestas, carga 1/5 y 20 si quedan 150 intentos): NO ejecutada. Tras el reinicio de la cuota diaria y sin usar la clave en otras pruebas ese día: `python scripts/sesion_medicion.py --solo-estimado` y luego `python scripts/sesion_medicion.py` (detalle en `docs/CIERRE.md` §6). Con 429 la carga se etiqueta `limitado_por_cuota_proveedor` y no es un límite del agente.
 - [ ] La `OPENROUTER_API_KEY` de `.env` es inválida (3 llamadas fallaron por autenticación el 2026-12-02): bórrala o renuévala.
 - [ ] Decidir el modelo de embeddings (tabla de la sección c).
 - [ ] Confirmar por correo con el docente la presentación individual.

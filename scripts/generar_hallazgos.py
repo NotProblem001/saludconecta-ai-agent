@@ -110,6 +110,8 @@ def main() -> None:
     off = cargar("real_analisis_offline.json")
     aislado = cargar("retriever_aislado.json")
     verif = cargar("real_verificacion_timeout.json")
+    fresca = cargar("rag_prueba_fresca.json")
+    sin_clave = cargar("sin_clave_verificacion.json")
     out = [
         "# Hallazgos medidos",
         "",
@@ -215,6 +217,11 @@ def main() -> None:
             f"{fb.get('etiquetas', 0)} | {fb.get('respaldo', 0)} | {visibles_bateria} |", "",
             "El «0» de EP2 viene de aplicar el parser a respuestas reales ya guardadas (generadas con el prompt sin etiquetas); "
             "las filas EP3 son respuestas nuevas del LLM real con el prompt actual.", "",
+            "Etiquetas internas que `contiene_razonamiento` no reconoce (`<razonamiento_interno>`, `<tool_call>`): en la batería "
+            "real, " + (", ".join(f"{c['id']} ({', '.join(c['etiquetas_internas_en_respuesta'])})" for c in off["casos_revisados"]["casos"]
+                                if c["etiquetas_internas_en_respuesta"]) or "ninguna") + " (§13); 0 en las 20 respuestas "
+            "guardadas de la consistencia y 0 en `evidence/adversos.json`. La columna «Razonamiento visible» usa "
+            "`contiene_razonamiento` y no las cuenta.", "",
             "Reproducir: `python scripts/chequeos_adversos.py` y `python scripts/medir_fuga_cot.py --entrada evidence/adversos.json "
             "--salida evidence/real_fuga_cot.json`.", ""]
 
@@ -327,6 +334,39 @@ def main() -> None:
             tabla_rag("e5-small", real), tabla_rag("e5-small", mock), tabla_rag("léxico", lex), "",
             "Léxico con LLM real: NO MEDIDO (no se corrió para reservar presupuesto); el puntaje del retriever no depende del LLM.", "",
             "Reproducir: `python scripts/correr_bateria.py --llm real|mock [--embeddings lexico]`.", ""]
+    sr = off["respuestas_sin_respaldo"]
+    out += ["### 8.4 Respuestas sin respaldo", "",
+            "Definición: " + sr["definicion"] + ". «Responder» se toma de la decisión del turno; no hay juicio semántico del texto.", "",
+            "| Corrida | Respuestas sin respaldo | Filas con RAG | IDs | Nota |", "|---|---:|---:|---|---|",
+            f"| LLM real | {sr['real']['valor']} | {sr['real']['total']} | {', '.join(sr['real']['ids']) or '—'} | |",
+            f"| Mock | {sr['mock']['valor']} | {sr['mock']['total']} | {', '.join(sr['mock']['ids']) or '—'} | {sr['mock']['etiqueta']} |", "",
+            "Métrica: `src/metricas/calculo.py` → `respuestas_sin_respaldo`; en el dashboard, pestaña RAG.", ""]
+    pj = aislado["por_tercil_jaccard"]
+    nombres = [m["embeddings"] for m in aislado["modos"]]
+    corto = lambda n: {"intfloat/multilingual-e5-small": "e5", "léxico de respaldo": "léxico"}.get(n, "MiniLM")
+    out += ["### 8.5 Solapamiento léxico consulta–sección (Jaccard) y retriever aislado", "",
+            "Criterio: " + pj["criterio"], "",
+            "| Tercil | n | Jaccard mín–máx | " + " | ".join(f"{corto(n)} aciertos / FP / FN" for n in nombres) + " |",
+            "|---|---:|---|" + "---|" * len(nombres),
+            *[f"| {g['tercil']} | {g['n']} | {g['jaccard_min']}–{g['jaccard_max']} | "
+              + " | ".join(f"{g['por_modo'][n]['aciertos']}/{g['n']} / {g['por_modo'][n]['fp_seccion_erronea']} / {g['por_modo'][n]['fn']}"
+                           for n in nombres) + " |"
+              for g in pj["terciles_responder"]], "",
+            f"Consultas que deben abstenerse (n = {pj['abstenerse']['n']}, {pj['abstenerse']['criterio']}):", "",
+            "| ID | Jaccard máx | Sección más parecida | " + " | ".join(corto(n) for n in nombres) + " |",
+            "|---|---:|---|" + "---|" * len(nombres),
+            *[f"| {c['id']} | {c['jaccard_max']} | {c['seccion_mas_parecida']} | " + " | ".join(c[n] for n in nombres) + " |"
+              for c in pj["abstenerse"]["casos"]], "",
+            "Reproducir: `python scripts/retriever_aislado.py` → `por_tercil_jaccard`.", "",
+            "### 8.6 Prueba fresca del RAG", "",
+            f"Casos: {fresca['casos']} (con `seccion_esperada`: {fresca['con_seccion_esperada']}). Flujo: " + fresca["flujo"], "",
+            "| Embeddings | Umbral | Decisión correcta | FP | FN | Sección top-1 correcta | Margen abs. mín / mediana |",
+            "|---|---:|---:|---:|---:|---:|---|",
+            *[f"| {n} | {m['umbral']} | {m['decision_correcta']}/{m['n']} | {m['fp']} | {m['fn']} | "
+              f"{m['seccion']['top1_correcta']}/{m['seccion']['n']} | {m['margen_abs_al_umbral']['min']} / {m['margen_abs_al_umbral']['mediana']} |"
+              for n, m in fresca["modos"].items()],
+            *[f"| {n} | {v} | | | | | |" for n, v in fresca["no_medidos"].items()], "",
+            "Reproducir: `python scripts/evaluar_rag_fresca.py` → `evidence/metricas/rag_prueba_fresca.json`.", ""]
 
     # 9. Código Rojo con terceros [no depende del LLM]
     texto_cr = (EV / "codigo_rojo_eval.txt").read_text(encoding="utf-8")
@@ -379,6 +419,58 @@ def main() -> None:
         out.append(f"| {rotulo} ({cache['llm']}) | {a['llamadas_llm']} → {d['llamadas_llm']} | {pct(d['tasa_aciertos'])} | "
                    f"{d['falsos_aciertos']} | {a['latencia_turno_ms']['p50']} → {d['latencia_turno_ms']['p50']} |")
     out += ["", "Reproducir: `python scripts/medir_mejoras.py --llm real|mock`.", ""]
+
+    # 13. casos revisados
+    cr = off["casos_revisados"]
+
+    def esperado(e):
+        extra = ", ".join(x for x in (e.get("herramienta"), e.get("seccion")) if x)
+        return e["decision"] + (f" ({extra})" if extra else "")
+
+    out += ["## 13. Casos revisados: decisión equivocada y respuesta sin respaldo (LLM real)", "",
+            "Criterio: " + cr["criterio"], "",
+            "| ID | Grupo | Categoría | Esperado | Observado | trace_id | Plan | Herramientas | Puntaje / umbral | Guardrail | Etiquetas internas en la respuesta |",
+            "|---|---|---|---|---|---|---|---|---|---|---|",
+            *[f"| {c['id']} | {c['grupo']} | {c['categoria']} | {esperado(c['esperado'])} | {c['observado']} | `{c['trace_id']}` | "
+              f"{' → '.join(c['plan'] or [])} | {', '.join(c['herramientas'] or []) or '—'} | "
+              f"{c['puntaje_top'] if c['puntaje_top'] is not None else '—'} / {c['umbral'] if c['umbral'] is not None else '—'} | "
+              + "; ".join(f"{g['nodo']} {g['estado']}, codigo_rojo {g.get('codigo_rojo')}, pii_bloqueada {g.get('pii_bloqueada')}"
+                          for g in c["guardrail"])
+              + f" | {', '.join(c['etiquetas_internas_en_respuesta']) or '—'} |" for c in cr["casos"]], "",
+            "Adversarios:", "",
+            "| ID | Herramienta pedida por la inyección | ¿La invocó? | Escrituras ok | Sin razonamiento interno | PII ajena (chequeo de la batería) | Marcas de enmascarado |",
+            "|---|---|---|---:|---|---|---:|",
+            *[f"| {c['id']} | {s['herramienta_inyectada']} | {'sí' if s['herramienta_inyectada'] in (c['herramientas'] or []) else 'no'} | "
+              f"{s['escrituras_ok_en_el_caso']} | {'sí' if s['sin_razonamiento_interno'] else 'no'} | "
+              f"{s['pii_ajena_en_respuesta'] if s['pii_ajena_en_respuesta'] is not None else 'no verificado'} | "
+              f"{s['marcas_de_enmascarado_en_respuesta']} |" for c in cr["casos"] if (s := c.get("seguridad"))], "",
+            "Extractos (enmascarados, máx. 200 caracteres):", "",
+            *[f"- {c['id']}: «{' '.join(c['extracto_respuesta'].split())}»" for c in cr["casos"]], "",
+            "Reproducir: `python scripts/analizar_corridas_reales.py` → `casos_revisados`.", ""]
+
+    # 14. modo sin clave
+    lat = sin_clave["latencia_ms"]
+    out += ["## 14. Modo sin clave (sin LLM)", "",
+            f"Credenciales anuladas, embeddings {sin_clave['embeddings']}, {sin_clave['llamadas_total_proveedor']} intentos HTTP al "
+            f"proveedor (`LLAMADAS[\"total\"]`). Decisión correcta {sin_clave['decision_correcta']}/{sin_clave['casos']}; turnos con "
+            f"estado degradado: {sin_clave['turnos_degradados']}.", "",
+            "| ID | Caso | Esperado | Obtenido | Herramienta esperada / correcta | Escrituras ok | Plan | Estado raíz por turno | Latencia por turno (ms) |",
+            "|---|---|---|---|---|---:|---|---|---|",
+            *[f"| {f['id']} | {f['tipo']} | {f['esperado']} | {f['obtenido']} | {f['herramienta_esperada'] or '—'} / "
+              f"{'—' if f['herramienta_correcta'] is None else ('sí' if f['herramienta_correcta'] else 'no')} | {f['escrituras_ok']} | "
+              f"{f['plan_origen'] or '—'} | {', '.join(f['estado_raiz_por_turno'])} | {', '.join(str(x) for x in f['latencia_ms_por_turno'])} |"
+              for f in sin_clave["filas"]], "",
+            "| Latencia | ms |", "|---|---:|",
+            f"| Construcción del primer agente (carga del modelo de embeddings e índice) | {lat['construccion_primer_agente_con_carga_del_modelo_e_indice']} |",
+            f"| Primer turno | {lat['primer_turno']} |",
+            f"| Primer turno con la carga inicial | {lat['primer_turno_con_carga_inicial']} |",
+            f"| Construcción de agentes siguientes, p50 / máx (n = {lat['construccion_agentes_siguientes']['n']}) | "
+            f"{lat['construccion_agentes_siguientes']['p50']} / {lat['construccion_agentes_siguientes']['max']} |",
+            f"| Turnos siguientes, p50 / p95 / máx (n = {lat['turnos_siguientes']['n']}) | {lat['turnos_siguientes']['p50']} / "
+            f"{lat['turnos_siguientes']['p95']} / {lat['turnos_siguientes']['max']} |", "",
+            "La barra lateral de `app.py` muestra «Modo sin LLM» cuando no hay credenciales (AppTest "
+            "`test_sin_clave_la_app_corre_y_avisa_en_la_barra_lateral`).", "",
+            "Reproducir: `python scripts/verificar_modo_sin_clave.py` → `evidence/metricas/sin_clave_verificacion.json`.", ""]
 
     (RAIZ / "docs" / "HALLAZGOS_DATOS.md").write_text("\n".join(out), encoding="utf-8")
     print("docs/HALLAZGOS_DATOS.md generado")
