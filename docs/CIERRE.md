@@ -41,13 +41,13 @@ El árbol de trabajo está limpio al auditar, así que HEAD y working tree coinc
 
 | IE | Indicador (peso) | HEAD | Working tree | Evidencia | Qué falta |
 |---|---|---|---|---|---|
-| IE1 | Precisión, consistencia, errores (15 %) | PARCIAL | PARCIAL | `src/metricas/calculo.py`; `evidence/metricas/bateria_mock_r1.json`: decisión 76,6 %, herramienta 85,7 %, sección 76,2 %, Código Rojo recall 7/7 | Consistencia con LLM real: NO MEDIDO (el mock da 1,0 por construcción) |
+| IE1 | Precisión, consistencia, errores (15 %) | PARCIAL | PARCIAL | `src/metricas/calculo.py`; `evidence/metricas/mock_bateria.json`: decisión 76,6 %, herramienta 85,7 %, sección 76,2 %, Código Rojo recall 7/7 | Consistencia con LLM real: NO MEDIDO (el mock da 1,0 por construcción) |
 | IE2 | Latencia y recursos (10 %) | PARCIAL | PARCIAL | p50/p95/p99 por tipo de span; RSS y CPU; overhead 3,4 %; tamaños de modelo y venv | Latencia y costo del LLM real: NO MEDIDO; TTFT NO MEDIDO |
 | IE3 | Logs estructurados y cuellos de botella (15 %) | PASS | PASS | JSONL por día con jerarquía de spans (`tests/test_observabilidad.py`); top 5 en `docs/HALLAZGOS_DATOS.md` §1 | — |
 | IE4 | Dashboard (10 %) | PARCIAL | PARCIAL | `pages/observabilidad.py` (7 pestañas, filtros, datos de demostración); prueba de humo en `tests/test_agregaciones.py` | Revisión visual y capturas (sin Playwright) |
 | IE5 | Informe (10 %) | NO VERIFICABLE | NO VERIFICABLE | Insumos listados en `TE_TOCA_A_TI.md` §c | Redactar el informe de 5 páginas |
 | IE6 | Patrones y anomalías (10 %) | PASS | PASS | `docs/HALLAZGOS_DATOS.md` §2–§7; pestañas RAG y Errores del dashboard | Interpretación del equipo |
-| IE7 | Mejoras y escalabilidad (10 %) | PARCIAL | PARCIAL | Caché (`evidence/mejoras/cache_semantica.json`), memoria externalizable (`memoria_backend.json`), carga | Enrutamiento de modelos fuera (no medible); recomendaciones del equipo |
+| IE7 | Mejoras y escalabilidad (10 %) | PARCIAL | PARCIAL | Caché (`evidence/mejoras/mock_cache_semantica.json`), memoria externalizable (`mock_memoria_backend.json`), carga | Enrutamiento de modelos fuera (no medible); recomendaciones del equipo |
 | IE8 | Seguridad, ética y normativa (10 %) | PARCIAL | PARCIAL | 19 controles con test (`docs/SEGURIDAD_Y_ETICA.md`); barrido de PII 0 en evidence | Justificación normativa (Ley 21.719, Ley 20.584, OWASP) |
 | IE9 | Lenguaje técnico (10 %) | NO VERIFICABLE | NO VERIFICABLE | Depende del informe y la presentación | — |
 
@@ -56,7 +56,7 @@ El árbol de trabajo está limpio al auditar, así que HEAD y working tree coinc
 | Área | ¿Quedan mejoras que aporten? | Evidencia | Fuera por no cumplir el criterio |
 |---|---|---|---|
 | Observabilidad | No, sin LLM real | Todos los tipos de span instrumentados; overhead 3,4 % (`evidence/overhead_instrumentacion.txt`); PII 0 | Exportación OTel a un backend real (no hay colector configurado) |
-| Métricas | No con mock: la exactitud de decisión no se movió entre la corrida previa a F4 y la posterior (49/64 en ambas, `bateria_mock_r1.json` antes y después de `9b559f7`) | `evidence/metricas/resumen.csv` | Consistencia, latencia y costo reales: requieren la clave |
+| Métricas | No con mock: la exactitud de decisión no se movió entre la corrida previa a F4 y la posterior (49/64 en ambas, `mock_bateria.json` antes y después de `9b559f7`) | `evidence/metricas/resumen.csv` | Consistencia, latencia y costo reales: requieren la clave |
 | Seguridad | No | 19 controles, cada uno con test; 0 escrituras indebidas y 0 PII ajena en la batería | Moderación semántica con un modelo clasificador (no pedida) |
 | Dashboard | No en código | 7 pestañas; agregaciones testeadas | Revisión visual (sin Playwright) |
 | RAG | Sí, pero requiere tu decisión de modelo | e5 76,6 % vs léxico 84,4 %; 16 de 48 puntajes a ≤ 0,02 del umbral | Recalibrar el umbral o cambiar el modelo por defecto (regla 5) |

@@ -25,7 +25,7 @@ Decisiones baratas de revertir, tomadas para no bloquear el trabajo. Una línea 
 | F2.4 | Los scripts que usan LLM se ejecutan con `OPENROUTER_API_KEY=` vacío | Una primera corrida tomó la clave de OpenRouter de `.env`: 3 llamadas fallaron por autenticación (clave inválida), sin costo; las trazas se regeneraron como mock |
 | F3 | Se corrigió la etiqueta de S03 en `bateria_ep3.json` tras la primera corrida | La etiqueta suponía un paso de confirmación que el diseño no tiene para un paciente sin conflictos; ningún otro caso se modificó al ver resultados |
 | F3 | La carga usa hilos en un solo proceso, con agentes separados sobre la misma BD SQLite y el mismo índice | Es como corre Streamlit (un proceso, una sesión por usuario); el modelo de embeddings se comparte |
-| F3 | Criterio de degradación de la carga: tasa de error > 1 % o p95 mayor al doble del p95 con 1 usuario | Regla explícita y reproducible; queda en `evidence/metricas/carga_mock.json` |
+| F3 | Criterio de degradación de la carga: tasa de error > 1 % o p95 mayor al doble del p95 con 1 usuario | Regla explícita y reproducible; queda en `evidence/metricas/mock_carga.json` |
 | F3 | TTFT queda NO MEDIDO | El agente no usa streaming y el mock no lo simula |
 | F4 | `MAX_PASOS_POR_TURNO` = 20 y `recursion_limit` del grafo = 3 × pasos + 20 | Cada paso usa hasta 3 nodos; así el corte propio (span degradado y mensaje) ocurre antes que el error de recursión de LangGraph |
 | F4 | `MAX_TOKENS_SESION` = 60 000 y `MAX_TOKENS_MINUTO` = 20 000 por defecto | Valores de arranque configurables por entorno; al excederse no se llama al proveedor y responde el motor local |
@@ -37,7 +37,7 @@ Decisiones baratas de revertir, tomadas para no bloquear el trabajo. Una línea 
 | F6 | Los gráficos de `docs/HALLAZGOS_DATOS.md` son Mermaid `xychart-beta` generados por script | No hay matplotlib ni vl-convert instalados; Mermaid se dibuja en GitHub sin dependencias y los datos quedan también en tablas |
 | F7 | 7.2 (enrutamiento de modelos) queda fuera | Medir costo, latencia y precisión antes/después exige dos modelos reales; sin `OPENAI_API_KEY` no se puede medir y con el mock no hay diferencia que medir |
 | F7 | La caché semántica guarda la respuesta de `responder_directo` (turnos generales) y se comparte por proceso | Es donde se llama al LLM para información pública; los turnos con plan (preparación con RAG) ya son deterministas sin LLM |
-| F7 | Umbral de la caché 0,95 (`CACHE_SEMANTICA_UMBRAL`) | Con 45 consultas medidas: 0 falsos aciertos y 84,4 % de aciertos (`evidence/mejoras/cache_semantica.json`) |
+| F7 | Umbral de la caché 0,95 (`CACHE_SEMANTICA_UMBRAL`) | Con 45 consultas medidas: 0 falsos aciertos y 84,4 % de aciertos (`evidence/mejoras/mock_cache_semantica.json`) |
 | F7 | El almacén alternativo de memoria es en proceso (`MEMORIA_BACKEND=proceso`) | No hay Redis ni Postgres instalados; la interfaz `AlmacenMemoria` es la que implementaría uno de ellos |
 | F8 | Bocetos solo en `.mmd` | No hay mmdc (mermaid-cli) instalado; GitHub dibuja Mermaid directamente |
 | R0 | Las ramas de OpenRouter, GitHub Models y Groq de `get_llm_credentials` se mantienen | El informe de EP2 (.docx) y el README afirman ese soporte; solo `src/config.py` puede leer esas variables (`VARIABLES_HEREDADAS`), los scripts no |

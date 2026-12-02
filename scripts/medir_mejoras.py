@@ -110,13 +110,13 @@ def main() -> None:
         "umbral_similitud": config.CACHE_SEMANTICA_UMBRAL,
         "antes": medir_cache(directorio, False), "despues": medir_cache(directorio, True),
     }
-    (salida / "cache_semantica.json").write_text(json.dumps(cache, ensure_ascii=False, indent=2), encoding="utf-8")
+    (salida / "mock_cache_semantica.json").write_text(json.dumps(cache, ensure_ascii=False, indent=2), encoding="utf-8")
 
     MemoriaEnProceso.vaciar()
     memoria = {"fecha": fecha, "commit": commit, "operaciones_por_metodo": 300,
                "sqlite": medir_memoria(MemoriaLargoPlazo), "proceso": medir_memoria(MemoriaEnProceso)}
     MemoriaEnProceso.vaciar()
-    (salida / "memoria_backend.json").write_text(json.dumps(memoria, ensure_ascii=False, indent=2), encoding="utf-8")
+    (salida / "mock_memoria_backend.json").write_text(json.dumps(memoria, ensure_ascii=False, indent=2), encoding="utf-8")
     print(json.dumps({"cache": {k: cache[k] for k in ("antes", "despues")}, "memoria": memoria}, ensure_ascii=False, indent=1))
 
 

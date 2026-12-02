@@ -86,8 +86,9 @@ def main() -> int:
     parser.add_argument("--usuarios", default="1,5,20")
     parser.add_argument("--turnos-por-usuario", type=int, default=6)
     parser.add_argument("--llm", choices=["mock", "real"], default="mock")
-    parser.add_argument("--salida", default=str(RAIZ / "evidence" / "metricas" / "carga_mock.json"))
+    parser.add_argument("--salida", default=None, help="por defecto evidence/metricas/<mock|real>_carga.json")
     args = parser.parse_args()
+    args.salida = args.salida or str(RAIZ / "evidence" / "metricas" / f"{args.llm}_carga.json")
 
     if args.llm == "real" and not config.llm_real_autorizado():
         print("NO MEDIDO: sin OPENAI_API_KEY en .env")

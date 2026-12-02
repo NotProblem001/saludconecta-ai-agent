@@ -61,11 +61,11 @@ def tabla(filas, columnas):
 
 def main() -> None:
     commit = subprocess.run(["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True, cwd=RAIZ).stdout.strip()
-    r10 = json.loads((MET / "bateria_mock_r10.json").read_text(encoding="utf-8"))
-    r1 = json.loads((MET / "bateria_mock_r1.json").read_text(encoding="utf-8"))
-    lex = json.loads((MET / "bateria_mock_r1_lexico.json").read_text(encoding="utf-8"))
-    spans = cargar_spans("spans_mock_r1.jsonl")
-    carga = json.loads((MET / "carga_mock.json").read_text(encoding="utf-8"))
+    r10 = json.loads((MET / "mock_bateria_r10.json").read_text(encoding="utf-8"))
+    r1 = json.loads((MET / "mock_bateria.json").read_text(encoding="utf-8"))
+    lex = json.loads((MET / "mock_bateria_lexico.json").read_text(encoding="utf-8"))
+    spans = cargar_spans("mock_spans.jsonl")
+    carga = json.loads((MET / "mock_carga.json").read_text(encoding="utf-8"))
     cot = json.loads((EV / "fuga_cot.json").read_text(encoding="utf-8"))
     out = [
         "# Hallazgos medidos",
@@ -91,7 +91,7 @@ def main() -> None:
             "```mermaid", "xychart-beta", '    title "Tiempo propio por span (% del total)"',
             "    x-axis [" + ", ".join(f'"{f["span"]}"' for f in top) + "]",
             '    y-axis "%" 0 --> 100', "    bar [" + ", ".join(f"{100 * f['pct']:.1f}" for f in top) + "]", "```", "",
-            "Reproducir: `python scripts/correr_bateria.py --llm mock --repeticiones 1` → `evidence/metricas/spans_mock_r1.jsonl`; "
+            "Reproducir: `python scripts/correr_bateria.py --llm mock --repeticiones 1` → `evidence/metricas/mock_spans.jsonl`; "
             "dashboard, pestaña Cascada con el trace_id indicado.", ""]
 
     # 2. anomalías por regla
@@ -104,10 +104,10 @@ def main() -> None:
     ej = lambda lista: ", ".join(f"`{s['trace_id']}`" for s in lista[:3]) or "—"
     out += ["## 2. Anomalías detectadas por regla", "",
             "| Regla | Cantidad | Ejemplos (trace_id) | Reproducir |", "|---|---:|---|---|",
-            f"| Bucle cortado por el límite de pasos (`limite = pasos_por_turno`) | {len(bucles)} | {ej(bucles)} | `spans_mock_r1.jsonl` |",
+            f"| Bucle cortado por el límite de pasos (`limite = pasos_por_turno`) | {len(bucles)} | {ej(bucles)} | `mock_spans.jsonl` |",
             f"| Reintentos repetidos (≥ 2 en un span) | {len(reint)} | {ej(reint)} | casos D01–D06 de la batería |",
             f"| Puntaje top-1 a ≤ 0,02 del umbral | {len(cerca)} de {len(retr)} consultas al RAG | {ej(cerca)} | pestaña RAG del dashboard |",
-            f"| Planes inconsistentes entre 10 repeticiones | {len(inconsistentes)} | {', '.join(inconsistentes) or '—'} | `bateria_mock_r10.json` (NO COMPARABLE: mock determinista) |",
+            f"| Planes inconsistentes entre 10 repeticiones | {len(inconsistentes)} | {', '.join(inconsistentes) or '—'} | `mock_bateria_r10.json` (NO COMPARABLE: mock determinista) |",
             f"| Fugas de PII en evidence/ y en las trazas guardadas | {len(fugas)} | — | `python scripts/barrido_pii.py evidence` |",
             ""]
 
@@ -179,7 +179,7 @@ def main() -> None:
             "```mermaid", "xychart-beta", '    title "p95 por turno según usuarios concurrentes (mock)"',
             "    x-axis [" + ", ".join(str(n["usuarios"]) for n in carga["niveles"]) + "]",
             '    y-axis "ms"', "    bar [" + ", ".join(str(n["latencia_ms"]["p95"]) for n in carga["niveles"]) + "]", "```", "",
-            "Reproducir: `python scripts/carga.py --turnos-por-usuario 30` → `evidence/metricas/carga_mock.json`.", ""]
+            "Reproducir: `python scripts/carga.py --turnos-por-usuario 30` → `evidence/metricas/mock_carga.json`.", ""]
 
     (RAIZ / "docs" / "HALLAZGOS_DATOS.md").write_text("\n".join(out), encoding="utf-8")
     print("docs/HALLAZGOS_DATOS.md generado")

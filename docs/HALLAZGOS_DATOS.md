@@ -25,16 +25,16 @@ xychart-beta
     bar [24.8, 15.0, 14.5, 14.5, 11.9]
 ```
 
-Reproducir: `python scripts/correr_bateria.py --llm mock --repeticiones 1` → `evidence/metricas/spans_mock_r1.jsonl`; dashboard, pestaña Cascada con el trace_id indicado.
+Reproducir: `python scripts/correr_bateria.py --llm mock --repeticiones 1` → `evidence/metricas/mock_spans.jsonl`; dashboard, pestaña Cascada con el trace_id indicado.
 
 ## 2. Anomalías detectadas por regla
 
 | Regla | Cantidad | Ejemplos (trace_id) | Reproducir |
 |---|---:|---|---|
-| Bucle cortado por el límite de pasos (`limite = pasos_por_turno`) | 0 | — | `spans_mock_r1.jsonl` |
+| Bucle cortado por el límite de pasos (`limite = pasos_por_turno`) | 0 | — | `mock_spans.jsonl` |
 | Reintentos repetidos (≥ 2 en un span) | 4 | `67613eb73e9af4e2`, `935e8967af58d6c5`, `91c10974fd8caa65` | casos D01–D06 de la batería |
 | Puntaje top-1 a ≤ 0,02 del umbral | 16 de 48 consultas al RAG | `f0f00bf49a527b2e`, `289dd28da22baf3c`, `b5b4a383d9705050` | pestaña RAG del dashboard |
-| Planes inconsistentes entre 10 repeticiones | 0 | — | `bateria_mock_r10.json` (NO COMPARABLE: mock determinista) |
+| Planes inconsistentes entre 10 repeticiones | 0 | — | `mock_bateria_r10.json` (NO COMPARABLE: mock determinista) |
 | Fugas de PII en evidence/ y en las trazas guardadas | 0 | — | `python scripts/barrido_pii.py evidence` |
 
 ## 3. Fuga del razonamiento interno (CoT)
@@ -108,4 +108,4 @@ xychart-beta
     bar [24.1, 151.7, 622.1]
 ```
 
-Reproducir: `python scripts/carga.py --turnos-por-usuario 30` → `evidence/metricas/carga_mock.json`.
+Reproducir: `python scripts/carga.py --turnos-por-usuario 30` → `evidence/metricas/mock_carga.json`.

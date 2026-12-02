@@ -184,15 +184,17 @@ def main() -> int:
     commit = subprocess.run(["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True, cwd=RAIZ).stdout.strip()
     salida = Path(args.salida)
     salida.mkdir(parents=True, exist_ok=True)
-    etiqueta = (f"{args.llm}_r{args.repeticiones}" + (f"_s{args.subconjunto}" if args.subconjunto else "")
-                + ("_lexico" if args.embeddings == "lexico" else ""))
+    # mock_bateria.json, real_bateria_r10_s20.json, mock_bateria_lexico.json…: mock y real nunca comparten archivo
+    sufijo = ((f"_r{args.repeticiones}" if args.repeticiones > 1 else "") + (f"_s{args.subconjunto}" if args.subconjunto else "")
+              + ("_lexico" if args.embeddings == "lexico" else ""))
+    archivo_bateria, archivo_spans = f"{args.llm}_bateria{sufijo}.json", f"{args.llm}_spans{sufijo}.jsonl"
 
     llm_real, modelo = None, "mock"
     if args.llm == "real":
         if not config.llm_real_autorizado():
             doc = {"llm": "NO MEDIDO", "fecha": fecha, "commit": commit,
                    "motivo": "Sin OPENAI_API_KEY en .env: no hay LLM real autorizado para EP3"}
-            (salida / f"bateria_{etiqueta}.json").write_text(json.dumps(doc, ensure_ascii=False, indent=2), encoding="utf-8")
+            (salida / archivo_bateria).write_text(json.dumps(doc, ensure_ascii=False, indent=2), encoding="utf-8")
             print(doc["motivo"])
             return 0
         llm_real = Contador(config.get_llm(temperature=0.1, max_tokens=600, timeout=20.0))
@@ -277,8 +279,8 @@ def main() -> int:
         "filas": filas,
     }
     resultado = enmascarar(resultado)
-    (salida / f"bateria_{etiqueta}.json").write_text(json.dumps(resultado, ensure_ascii=False, indent=2), encoding="utf-8")
-    with open(salida / f"spans_{etiqueta}.jsonl", "w", encoding="utf-8") as f:
+    (salida / archivo_bateria).write_text(json.dumps(resultado, ensure_ascii=False, indent=2), encoding="utf-8")
+    with open(salida / archivo_spans, "w", encoding="utf-8") as f:
         for s in spans_primera:
             f.write(json.dumps(s, ensure_ascii=False) + "\n")
     escribir_resumen(salida / "resumen.csv", resultado, es_mock)

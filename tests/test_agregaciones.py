@@ -77,12 +77,15 @@ def test_seguridad_cuenta_controles():
 
 def test_cargar_demo_asocia_spans_categorias_y_omite_corridas_no_medidas(tmp_path):
     fila = {"id": "L01", "categoria": "limpia", "esperado": {}, "obtenido": {"trace_id": "t1"}}
-    (tmp_path / "bateria_mock_r1.json").write_text(json.dumps({"llm": "mock", "filas": [fila]}), encoding="utf-8")
-    (tmp_path / "bateria_real_r1.json").write_text(json.dumps({"llm": "NO MEDIDO"}), encoding="utf-8")
-    (tmp_path / "spans_mock_r1.jsonl").write_text(json.dumps(SPANS[0]) + "\n", encoding="utf-8")
+    (tmp_path / "mock_bateria.json").write_text(json.dumps({"llm": "mock", "filas": [fila]}), encoding="utf-8")
+    (tmp_path / "mock_bateria_r10.json").write_text(json.dumps({"llm": "NO MEDIDO"}), encoding="utf-8")
+    (tmp_path / "mock_spans.jsonl").write_text(json.dumps(SPANS[0]) + "\n", encoding="utf-8")
+    (tmp_path / "real_bateria.json").write_text(json.dumps({"llm": "gemini", "filas": [fila]}), encoding="utf-8")
     demo = ag.cargar_demo(tmp_path)
     assert len(demo["corridas"]) == 2 and demo["spans"][0]["categoria"] == "limpia"
-    assert demo["spans"][0]["llm"] == "mock" and demo["spans"][0]["corrida"] == "mock_r1"
+    assert demo["spans"][0]["llm"] == "mock" and demo["spans"][0]["corrida"] == "mock"
+    real = ag.cargar_demo(tmp_path, "real")
+    assert [c["etiqueta"] for c in real["corridas"]] == ["real"] and real["spans"] == []
 
 
 def test_el_dashboard_carga_los_datos_de_demostracion_sin_errores():
