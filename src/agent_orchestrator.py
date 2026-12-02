@@ -416,8 +416,9 @@ class SaludConectaAgent:
         respuesta, razonamiento, formato = separar_razonamiento(texto)
         motivos = revisar_salida(respuesta)
         anotar(formato_salida=formato, razonamiento=razonamiento or None, moderacion=motivos or None)
-        if "diagnostico" in motivos or "razonamiento" in motivos:
-            # Se descarta la redacción del LLM; el motor local responde con orientación sin diagnóstico
+        if "diagnostico" in motivos or "razonamiento" in motivos or formato == "degradado":
+            # Se descarta la redacción del LLM (en "degradado" el parser ya la reemplazó por MENSAJE_SEGURO); el motor
+            # local responde con orientación sin diagnóstico ni marcado interno
             return None, None
         if "pii" in motivos:
             respuesta = enmascarar_texto(respuesta)
