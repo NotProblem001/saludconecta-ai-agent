@@ -11,6 +11,7 @@ from typing import TYPE_CHECKING, Any, Callable, Dict, List, Literal, Optional, 
 
 from langgraph.graph import END, START, StateGraph
 
+from src.config import MAX_PASOS_POR_TURNO
 from src.decision_trace import sin_pii
 from src.memory import cargar_contexto, describir_cita
 from src.observabilidad import anotar, instrumentar, registrar_nombre
@@ -44,6 +45,11 @@ MENSAJE_SIN_CUPOS = (
     "⚠️ No encontré cupos disponibles para **{especialidad}** en la red. "
     "Por favor comuníquese con la **Mesa Central al 600 000 1234** para gestionar una alternativa."
 )
+MENSAJE_LIMITE_PASOS = (
+    "⚠️ No pude completar su solicitud en este momento y la detuve para no dejarla a medias; "
+    "no se realizó ningún cambio adicional en su agenda. Intente nuevamente o comuníquese con la "
+    "**Mesa Central al 600 000 1234**."
+)
 ETIQUETA_DATO = {
     "rut": "**RUT en formato chileno válido** (ejemplo: 12.345.678-9 o 12345678-K)",
     "nombre": "**Nombre Completo**",
@@ -72,6 +78,7 @@ class EstadoTurno(TypedDict, total=False):
     grounding_found: Optional[bool]
     rag_context: Optional[str]
     api_notice: Optional[str]
+    pasos: int
 
 
 class GrafoAgente:
@@ -100,7 +107,8 @@ class GrafoAgente:
 
     def invocar(self, entrada: str) -> EstadoTurno:
         inicial: EstadoTurno = {"entrada": entrada, "tools_used": [], "avisos": []}
-        return self.grafo.invoke(inicial, {"recursion_limit": 80})
+        # Cada paso usa hasta 3 nodos (ejecutar, evaluar, replanificar): el corte por pasos llega antes que el de LangGraph
+        return self.grafo.invoke(inicial, {"recursion_limit": 3 * MAX_PASOS_POR_TURNO + 20})
 
     # --------------------------------------------------------------------------
     # Nodos de entrada
@@ -263,7 +271,7 @@ class GrafoAgente:
         if paso.herramienta in PASOS_INTERNOS:
             self._paso_interno(paso)
             traza.registrar("PASO_INTERNO", paso.descripcion, paso=paso.herramienta, estado=paso.estado)
-            return {"ultimo_paso": paso.herramienta, "salida_fallida": None}
+            return {"ultimo_paso": paso.herramienta, "salida_fallida": None, "pasos": s.get("pasos", 0) + 1}
 
         # Los argumentos salen del estado de la tarea: los del plan no deben pisar una búsqueda ya relajada
         args = self._resolver_args(paso.herramienta, s)
@@ -278,6 +286,7 @@ class GrafoAgente:
             "ultimo_paso": paso.herramienta,
             "tools_used": s["tools_used"] + [paso.herramienta],
             "salida_fallida": None if salida.ok else salida,
+            "pasos": s.get("pasos", 0) + 1,
         }
 
     def _paso_interno(self, paso: Paso) -> None:
@@ -378,6 +387,12 @@ class GrafoAgente:
         tarea, traza = self.a.tarea, self.a.traza
         plan = tarea.plan
         ultimo = s["ultimo_paso"]
+        if s.get("pasos", 0) >= MAX_PASOS_POR_TURNO:
+            # Un plan que no converge se corta antes de que el grafo agote su límite de recursión
+            plan.estado = "degradado"
+            traza.registrar("LIMITE_PASOS", f"Se alcanzó el máximo de {MAX_PASOS_POR_TURNO} pasos en el turno", paso=ultimo)
+            anotar(estado="degradado", limite="pasos_por_turno", pasos=s.get("pasos", 0))
+            return {"siguiente": "responder", "respuesta": MENSAJE_LIMITE_PASOS}
         salida = tarea.resultados.get(ultimo)
         en_espera = plan.siguiente is not None and plan.siguiente.estado == "esperando"
         observacion: Dict[str, Any] = {

@@ -12,6 +12,7 @@ import os
 import re
 import unicodedata
 import hashlib
+import json
 import logging
 import warnings
 from functools import lru_cache
@@ -110,6 +111,12 @@ class DeterministicFallbackEmbeddings:
 
     def embed_query(self, text: str) -> List[float]:
         return self._embed_text(text, is_doc=False)
+
+
+def huellas_corpus() -> Dict[str, str]:
+    """SHA-256 de cada documento del corpus RAG."""
+    return {ruta.name: hashlib.sha256(ruta.read_bytes()).hexdigest()
+            for ruta in (MANUAL_PATH, CATALOGO_PATH) if ruta.exists()}
 
 
 @lru_cache(maxsize=4)
@@ -248,6 +255,7 @@ class RAGEngine:
         self.encabezar_subfragmentos = encabezar_subfragmentos
         # Mensaje para la UI cuando el modo semántico por defecto no está disponible
         self.aviso_embeddings: Optional[str] = None
+        self.alerta_integridad: List[str] = []
 
         # Selección de cliente de embeddings con resiliencia
         api_key, _ = get_llm_credentials()
@@ -377,6 +385,33 @@ class RAGEngine:
                     persist_directory=self.persist_directory,
                     collection_metadata={"hnsw:space": "cosine"}
                 )
+                self._manifiesto().write_text(json.dumps(huellas_corpus(), indent=2), encoding="utf-8")
+        else:
+            self.verificar_integridad()
+
+    def _manifiesto(self) -> Path:
+        return Path(self.persist_directory) / f"integridad_{self.collection_name}.json"
+
+    def verificar_integridad(self) -> List[str]:
+        """
+        Compara el SHA-256 de cada documento con el registrado al indexar. Un documento cambiado o ausente
+        deja una alerta en la traza: el índice puede estar respondiendo con contenido que ya no es el oficial.
+        """
+        actuales = huellas_corpus()
+        manifiesto = self._manifiesto()
+        if not manifiesto.exists():
+            manifiesto.write_text(json.dumps(actuales, indent=2), encoding="utf-8")
+            self.alerta_integridad = []
+            return []
+        registradas = json.loads(manifiesto.read_text(encoding="utf-8"))
+        cambiados = sorted(n for n in set(actuales) | set(registradas) if actuales.get(n) != registradas.get(n))
+        self.alerta_integridad = cambiados
+        if cambiados:
+            with span("rag.integridad", "GUARDRAIL", documentos_modificados=cambiados) as s:
+                s.estado = "degradado"
+            logger.warning("Integridad del corpus RAG: documentos distintos a los indexados: %s. "
+                           "Reindexe con scripts/init_data.py --reset tras revisarlos.", cambiados)
+        return cambiados
 
     def retrieve_with_threshold(
         self,

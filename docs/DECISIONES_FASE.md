@@ -27,3 +27,7 @@ Decisiones baratas de revertir, tomadas para no bloquear el trabajo. Una línea 
 | F3 | La carga usa hilos en un solo proceso, con agentes separados sobre la misma BD SQLite y el mismo índice | Es como corre Streamlit (un proceso, una sesión por usuario); el modelo de embeddings se comparte |
 | F3 | Criterio de degradación de la carga: tasa de error > 1 % o p95 mayor al doble del p95 con 1 usuario | Regla explícita y reproducible; queda en `evidence/metricas/carga_mock.json` |
 | F3 | TTFT queda NO MEDIDO | El agente no usa streaming y el mock no lo simula |
+| F4 | `MAX_PASOS_POR_TURNO` = 20 y `recursion_limit` del grafo = 3 × pasos + 20 | Cada paso usa hasta 3 nodos; así el corte propio (span degradado y mensaje) ocurre antes que el error de recursión de LangGraph |
+| F4 | `MAX_TOKENS_SESION` = 60 000 y `MAX_TOKENS_MINUTO` = 20 000 por defecto | Valores de arranque configurables por entorno; al excederse no se llama al proveedor y responde el motor local |
+| F4 | La moderación descarta la redacción del LLM si trae razonamiento o diagnóstico categórico, y enmascara si trae PII | Las respuestas deterministas del agente (p. ej. la confirmación de reserva al propio paciente) no pasan por la moderación |
+| F4 | La purga solo borra archivos con nombre `AAAA-MM-DD.jsonl` | Evita borrar archivos ajenos en el directorio de trazas |

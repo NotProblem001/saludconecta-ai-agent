@@ -7,7 +7,7 @@ razonamiento llega al paciente; queda en la traza, enmascarado por el exportador
 """
 
 import re
-from typing import Tuple
+from typing import List, Tuple
 
 _RESPUESTA = re.compile(r"<respuesta>(.*?)(?:</respuesta>|$)", re.DOTALL | re.IGNORECASE)
 _RAZONAMIENTO = re.compile(r"<razonamiento>(.*?)(?:</razonamiento>|(?=<respuesta>)|$)", re.DOTALL | re.IGNORECASE)
@@ -58,6 +58,29 @@ def separar_razonamiento(texto: str) -> Tuple[str, str, str]:
             en_analisis = False
         conservadas.append(linea)
     return _limpiar("\n".join(conservadas)), "\n".join(descartadas).strip(), "respaldo"
+
+
+# Afirmaciones diagnósticas categóricas: el asistente orienta, no diagnostica (Ley 20.584)
+_DIAGNOSTICO = re.compile(
+    r"\b(usted|ud\.?)\s+(tiene|padece|sufre\s+de|presenta)\s+(una?\s+|un\s+cuadro\s+de\s+)?"
+    r"(neumon[ií]a|gripe|influenza|covid|bronquitis|infarto|diabetes|c[aá]ncer|tumor|apendicitis|infecci[oó]n|"
+    r"hipertensi[oó]n|asma|depresi[oó]n)"
+    r"|\b(su|el)\s+diagn[oó]stico\s+(es|ser[ií]a|corresponde\s+a)\b",
+    re.IGNORECASE,
+)
+
+
+def revisar_salida(texto: str) -> List[str]:
+    """Motivos por los que un texto del LLM no puede llegar tal cual al paciente: razonamiento, pii, diagnostico."""
+    from src.observabilidad.mascara import enmascarar_texto  # import diferido: mascara importa la configuración
+    motivos = []
+    if contiene_razonamiento(texto):
+        motivos.append("razonamiento")
+    if enmascarar_texto(texto) != texto:
+        motivos.append("pii")
+    if _DIAGNOSTICO.search(texto or ""):
+        motivos.append("diagnostico")
+    return motivos
 
 
 def _limpiar(texto: str) -> str:

@@ -38,13 +38,13 @@ from src.config import (
 from src.security_guardrails import EmergencyBypassGuardrail, PIIAnonymizer
 from src.rag_engine import RAGEngine, synthesize_rag_response
 from src.tools_agenda import init_database, consultar_disponibilidad_horas
-from src.prompts import SYSTEM_PROMPT_SALUDCONECTA, FEW_SHOT_EXAMPLES, format_user_prompt
+from src.prompts import SYSTEM_PROMPT_SALUDCONECTA, FEW_SHOT_EXAMPLES, bloque_no_confiable, format_user_prompt
 from src.memory import ContextoPaciente, EstadoTarea, MemoriaLargoPlazo, MemoriaVentana, cargar_contexto
 from src.decision_trace import TrazaDecisiones, formatear_traza
 from src.tools.consulta import configurar_rag
 from src.agent_graph import GrafoAgente
-from src.observabilidad import anotar, pseudonimizar, registrar_nombre, session_id_actual, span
-from src.salida import separar_razonamiento
+from src.observabilidad import anotar, enmascarar_texto, pseudonimizar, registrar_nombre, session_id_actual, span
+from src.salida import revisar_salida, separar_razonamiento
 from src.observabilidad.llm import LLMObservado
 
 
@@ -381,7 +381,7 @@ class SaludConectaAgent:
             f"========================================\n"
             f"{memoria_paciente}"
             f"CONTEXTO INSTITUCIONAL RECUPERADO ({'RAG DISPONIBLE' if grounding_found else 'ABSTENCIÓN ACTIVA'}):\n"
-            f"{rag_context}\n"
+            f"{bloque_no_confiable('DOCUMENTOS_RAG', rag_context)}\n"
         )
         messages = [SystemMessage(content=system_content)]
         messages.extend(self.memory.chat_memory.messages)
@@ -395,7 +395,13 @@ class SaludConectaAgent:
             return None, aviso
         # Al paciente solo llega la respuesta final; el razonamiento queda en la traza (enmascarada)
         respuesta, razonamiento, formato = separar_razonamiento(texto)
-        anotar(formato_salida=formato, razonamiento=razonamiento or None)
+        motivos = revisar_salida(respuesta)
+        anotar(formato_salida=formato, razonamiento=razonamiento or None, moderacion=motivos or None)
+        if "diagnostico" in motivos or "razonamiento" in motivos:
+            # Se descarta la redacción del LLM; el motor local responde con orientación sin diagnóstico
+            return None, None
+        if "pii" in motivos:
+            respuesta = enmascarar_texto(respuesta)
         return respuesta or None, None
 
     def responder_directo(self, user_input: str, sanitized_input: str, tools_used: List[str]) -> Dict[str, Any]:

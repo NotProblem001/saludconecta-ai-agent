@@ -114,6 +114,21 @@ def _exportar_otel(lote: List[Dict[str, Any]]) -> None:
         otel.end()
 
 
+def purgar(dias: int, hoy: date = None, base: Path = None) -> List[Path]:
+    """Elimina los archivos AAAA-MM-DD.jsonl con más de `dias` días de antigüedad. Retorna los eliminados."""
+    hoy = hoy or date.today()
+    eliminados = []
+    for ruta in sorted((base or directorio()).glob("*.jsonl")):
+        try:
+            dia = date.fromisoformat(ruta.stem)
+        except ValueError:
+            continue  # solo se tocan archivos con el nombre que escribe este exportador
+        if (hoy - dia).days > dias:
+            ruta.unlink()
+            eliminados.append(ruta)
+    return eliminados
+
+
 def leer(ruta: Path) -> List[Dict[str, Any]]:
     with open(ruta, encoding="utf-8") as f:
         return [json.loads(l) for l in f if l.strip()]

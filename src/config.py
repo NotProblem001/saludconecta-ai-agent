@@ -54,6 +54,13 @@ UMBRAL_LEXICO = 0.75
 _umbral_env = os.getenv("RAG_SIMILARITY_THRESHOLD", "").strip()
 RAG_SIMILARITY_THRESHOLD: Optional[float] = float(_umbral_env) if _umbral_env else None
 
+# Límites de ejecución: cortan bucles del planificador y consumo desbordado de tokens
+MAX_PASOS_POR_TURNO = int(os.getenv("MAX_PASOS_POR_TURNO", "20"))
+MAX_TOKENS_SESION = int(os.getenv("MAX_TOKENS_SESION", "60000"))
+MAX_TOKENS_MINUTO = int(os.getenv("MAX_TOKENS_MINUTO", "20000"))
+# Retención de trazas JSONL (scripts/purgar_logs.py)
+RETENCION_LOGS_DIAS = int(os.getenv("RETENCION_LOGS_DIAS", "30"))
+
 # Precios en USD por millón de tokens [entrada, salida]. PRECIOS_LLM (JSON) agrega o reemplaza modelos.
 # Un modelo sin precio deja el costo en None ("NO MEDIDO"): nunca se estima con el precio de otro modelo.
 PRECIOS_LLM = {"gpt-4o-mini": [0.15, 0.60], "openai/gpt-4o-mini": [0.15, 0.60]}
