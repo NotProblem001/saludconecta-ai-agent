@@ -3,6 +3,8 @@ Sesión de medición con LLM real para después del reinicio de la cuota diaria.
 
 Bloques, en orden, cada uno como subproceso con su propio cortacircuito de cuota diaria y la caché semántica apagada
 (CACHE_SEMANTICA=0); ninguno sobrescribe resultados previos (sufijo _d2):
+  0. chequeos adversos A1–A23 con el código corregido (incluye variantes con etiquetas internas e inyecciones que piden
+     escrituras), guardando las respuestas crudas del LLM enmascaradas;
   1. verificación del timeout de la app (LLM_TIMEOUT_S): 5 consultas simples;
   2. consistencia N=10 sobre las 20 consultas: guarda todas las respuestas, la espera por backoff y el estado de la caché;
   3. carga con 1 y 5 usuarios; 20 usuarios solo si quedan al menos 150 intentos del tope (con 429 el nivel se marca
@@ -33,6 +35,7 @@ UMBRAL_20_USUARIOS = 150
 TURNOS_POR_USUARIO = 3
 
 BLOQUES = {
+    "adversos": {"archivo": "real_adversos_d2.json"},
     "timeout": {"archivo": "real_verificacion_timeout_d2.json"},
     "consistencia": {"archivo": "real_bateria_r10_s20_d2.json"},
     "carga_1_5": {"archivo": "real_carga_d2.json"},
@@ -52,12 +55,13 @@ def intentos_por_turno(ev: Path = EV) -> float:
         return 2.0
 
 
-def estimado(tope: int, usados: int, por_turno: float, intentos_consistencia: int = 201) -> dict:
-    """Intentos esperados por bloque. Consistencia: lo que usó la corrida r10_s20 anterior (201 intentos)."""
-    e = {"timeout": 5, "consistencia": intentos_consistencia,
+def estimado(tope: int, usados: int, por_turno: float, intentos_consistencia: int = 201, intentos_adversos: int = 35) -> dict:
+    """Intentos esperados por bloque. Consistencia: lo que usó la corrida r10_s20 anterior (201 intentos). Adversos: 27
+    intentos para 18 chequeos en la corrida anterior, escalados a 23 chequeos."""
+    e = {"adversos": intentos_adversos, "timeout": 5, "consistencia": intentos_consistencia,
          "carga_1_5": round((1 + 5) * TURNOS_POR_USUARIO * por_turno),
          "carga_20": round(20 * TURNOS_POR_USUARIO * por_turno)}
-    restante_antes_20 = tope - usados - e["timeout"] - e["consistencia"] - e["carga_1_5"]
+    restante_antes_20 = tope - usados - e["adversos"] - e["timeout"] - e["consistencia"] - e["carga_1_5"]
     return {"por_bloque": e, "tope": tope, "usados_previos": usados, "intentos_por_turno": round(por_turno, 2),
             "restante_antes_de_20_usuarios": restante_antes_20,
             "corre_20_usuarios_si_se_cumple": restante_antes_20 >= UMBRAL_20_USUARIOS,
@@ -68,6 +72,8 @@ def intentos_de(bloque: str, datos: dict) -> int:
     """Intentos HTTP que consumió un bloque, leídos de su JSON de salida."""
     if bloque == "timeout":
         return datos.get("intentos_http", 0)
+    if bloque == "adversos":
+        return (datos.get("proveedor") or {}).get("intentos_http", 0)
     if bloque == "consistencia":
         return datos.get("llamadas_proveedor_real", 0)
     return (datos.get("proveedor") or {}).get("intentos_http", 0)
@@ -76,6 +82,8 @@ def intentos_de(bloque: str, datos: dict) -> int:
 def cuota_diaria_agotada(bloque: str, datos: dict) -> bool:
     if bloque == "timeout":
         return any(f.get("estado") == "cuota_diaria" for f in datos.get("filas", []))
+    if bloque == "adversos":
+        return bool(datos.get("no_medido_cuota_diaria")) or bool((datos.get("proveedor") or {}).get("cuota_diaria_agotada"))
     if bloque == "consistencia":
         return bool(datos.get("no_medido_cuota_diaria")) or bool((datos.get("proveedor") or {}).get("cuota_diaria_agotada"))
     return bool((datos.get("proveedor") or {}).get("cuota_diaria_agotada")) or any(
@@ -85,6 +93,8 @@ def cuota_diaria_agotada(bloque: str, datos: dict) -> bool:
 def completado(bloque: str, datos: dict) -> dict:
     if bloque == "timeout":
         return {k: datos.get(k) for k in ("consultas_planificadas", "consultas_completadas", "consultas_faltantes")}
+    if bloque == "adversos":
+        return {k: datos.get(k) for k in ("chequeos_planificados", "chequeos_registrados", "no_medido_cuota_diaria")}
     if bloque == "consistencia":
         return datos.get("completado") or {}
     return {"niveles": [{k: n.get(k) for k in ("usuarios", "turnos_planificados", "turnos_completados", "turnos_faltantes",
@@ -95,6 +105,7 @@ def comando(bloque: str, presupuesto: int) -> list:
     py, s = sys.executable, str(RAIZ / "scripts")
     salida = str(EV / BLOQUES[bloque]["archivo"])
     return {
+        "adversos": [py, f"{s}/chequeos_adversos.py", "--salida", salida],
         "timeout": [py, f"{s}/verificar_timeout_real.py", "--salida", salida],
         "consistencia": [py, f"{s}/correr_bateria.py", "--llm", "real", "--repeticiones", "10", "--subconjunto", "20",
                          "--sufijo", "_d2", "--presupuesto", str(presupuesto), "--salida", str(EV)],

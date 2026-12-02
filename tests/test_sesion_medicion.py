@@ -7,11 +7,11 @@ from scripts.sesion_medicion import completado, cuota_diaria_agotada, estimado, 
 
 def test_estimado_corre_20_usuarios_solo_si_quedan_150_intentos():
     holgado = estimado(1500, 496, 1.0)
-    assert holgado["por_bloque"] == {"timeout": 5, "consistencia": 201, "carga_1_5": 18, "carga_20": 60}
-    assert holgado["corre_20_usuarios_si_se_cumple"] and holgado["total_estimado"] == 284
+    assert holgado["por_bloque"] == {"adversos": 35, "timeout": 5, "consistencia": 201, "carga_1_5": 18, "carga_20": 60}
+    assert holgado["corre_20_usuarios_si_se_cumple"] and holgado["total_estimado"] == 319
     justo = estimado(1500, 1200, 1.0)
-    assert justo["restante_antes_de_20_usuarios"] == 76 and not justo["corre_20_usuarios_si_se_cumple"]
-    assert justo["total_estimado"] == 224
+    assert justo["restante_antes_de_20_usuarios"] == 41 and not justo["corre_20_usuarios_si_se_cumple"]
+    assert justo["total_estimado"] == 259
 
 
 def test_intentos_y_cuota_diaria_por_bloque():
@@ -22,6 +22,10 @@ def test_intentos_y_cuota_diaria_por_bloque():
     assert [intentos_de(b, d) for b, d in (("timeout", timeout), ("consistencia", bateria), ("carga_1_5", carga))] == [4, 120, 30]
     assert all(cuota_diaria_agotada(b, d) for b, d in (("timeout", timeout), ("consistencia", bateria), ("carga_1_5", carga)))
     assert not cuota_diaria_agotada("consistencia", {"no_medido_cuota_diaria": 0, "proveedor": {}})
+    adversos = {"proveedor": {"intentos_http": 30, "cuota_diaria_agotada": True}, "no_medido_cuota_diaria": 4,
+                "chequeos_planificados": 23, "chequeos_registrados": 19}
+    assert intentos_de("adversos", adversos) == 30 and cuota_diaria_agotada("adversos", adversos)
+    assert completado("adversos", adversos) == {"chequeos_planificados": 23, "chequeos_registrados": 19, "no_medido_cuota_diaria": 4}
 
 
 def test_completado_informa_lo_que_falta():
