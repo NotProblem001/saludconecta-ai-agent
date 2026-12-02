@@ -43,7 +43,8 @@ from src.memory import ContextoPaciente, EstadoTarea, MemoriaLargoPlazo, Memoria
 from src.decision_trace import TrazaDecisiones, formatear_traza
 from src.tools.consulta import configurar_rag
 from src.agent_graph import GrafoAgente
-from src.observabilidad import pseudonimizar, registrar_nombre, session_id_actual, span
+from src.observabilidad import anotar, pseudonimizar, registrar_nombre, session_id_actual, span
+from src.salida import separar_razonamiento
 from src.observabilidad.llm import LLMObservado
 
 
@@ -387,12 +388,15 @@ class SaludConectaAgent:
         messages.append(HumanMessage(content=format_user_prompt(sanitized_input)))
 
         try:
-            # Los few-shots citan la respuesta entre comillas y el modelo a veces las imita
-            return self.llm.invoke(messages).content.strip().strip('"') or None, None
+            texto = self.llm.invoke(messages).content
         except Exception as e:
             aviso = format_api_error(e)
             logger.warning("Fallo durante invocación de ChatOpenAI: %s", aviso)
             return None, aviso
+        # Al paciente solo llega la respuesta final; el razonamiento queda en la traza (enmascarada)
+        respuesta, razonamiento, formato = separar_razonamiento(texto)
+        anotar(formato_salida=formato, razonamiento=razonamiento or None)
+        return respuesta or None, None
 
     def responder_directo(self, user_input: str, sanitized_input: str, tools_used: List[str]) -> Dict[str, Any]:
         """Turnos sin plan de agenda: recupera del RAG y redacta con LLM o con el motor autónomo."""
