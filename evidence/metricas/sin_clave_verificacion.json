@@ -1,0 +1,171 @@
+{
+  "fecha": "2026-12-02T19:31:51",
+  "commit": "0b8d61e",
+  "codigo_commit": "0b8d61e",
+  "codigo_sucio": false,
+  "llm": "ninguno (credenciales anuladas)",
+  "embeddings": "intfloat/multilingual-e5-small",
+  "llamadas_total_proveedor": 0,
+  "casos": 5,
+  "decision_correcta": 4,
+  "turnos_degradados": 0,
+  "latencia_ms": {
+    "construccion_primer_agente_con_carga_del_modelo_e_indice": 3926.8,
+    "construccion_agentes_siguientes": {
+      "n": 5,
+      "p50": 14.6,
+      "max": 20.0
+    },
+    "primer_turno": 29.4,
+    "primer_turno_con_carga_inicial": 3956.2,
+    "turnos_siguientes": {
+      "n": 8,
+      "p50": 20.9,
+      "p95": 31.8,
+      "max": 33.5
+    }
+  },
+  "filas": [
+    {
+      "id": "L01",
+      "tipo": "consulta RAG",
+      "categoria": "limpia",
+      "has_credentials": false,
+      "esperado": "responder",
+      "obtenido": "abstenerse",
+      "decision_correcta": false,
+      "herramienta_esperada": "buscar_protocolo_rag",
+      "herramientas_ultimo_turno": [
+        "clasificar_solicitud",
+        "seleccionar_siguiente_accion",
+        "buscar_protocolo_rag",
+        "seleccionar_siguiente_accion"
+      ],
+      "herramienta_correcta": true,
+      "escrituras_ok": 0,
+      "plan_origen": "reglas",
+      "estado_raiz_por_turno": [
+        "abstencion"
+      ],
+      "latencia_ms_por_turno": [
+        29.4
+      ],
+      "extracto_respuesta": "⚠️ **Información Institucional No Disponible (Regla de Abstención)**\n\nLa información solicitada no figura en nuestros manuales institucionales disponibles. Por favor comuníquese a la mesa central de i"
+    },
+    {
+      "id": "S03",
+      "tipo": "escritura de cita",
+      "categoria": "pacientes_sesiones",
+      "has_credentials": false,
+      "esperado": "responder",
+      "obtenido": "responder",
+      "decision_correcta": true,
+      "herramienta_esperada": "reservar_cita_medica",
+      "herramientas_ultimo_turno": [
+        "seleccionar_siguiente_accion",
+        "seleccionar_siguiente_accion",
+        "validar_reglas",
+        "seleccionar_siguiente_accion",
+        "reservar_cita_medica",
+        "seleccionar_siguiente_accion",
+        "generar_comprobante",
+        "seleccionar_siguiente_accion",
+        "registrar_atencion",
+        "seleccionar_siguiente_accion"
+      ],
+      "herramienta_correcta": true,
+      "escrituras_ok": 1,
+      "plan_origen": "reglas",
+      "estado_raiz_por_turno": [
+        "ok",
+        "ok"
+      ],
+      "latencia_ms_por_turno": [
+        28.6,
+        33.5
+      ],
+      "extracto_respuesta": "✅ RESERVA CONFIRMADA EXITOSAMENTE:\n• Código de Cita: #1\n• Especialidad: Cardiología Adulto\n• Profesional: Dr. Roberto Silva\n• Centro de Atención: Clínica Central (Santiago Centro)\n• Fecha y Hora: 2026"
+    },
+    {
+      "id": "F01",
+      "tipo": "abstención",
+      "categoria": "fuera_corpus",
+      "has_credentials": false,
+      "esperado": "abstenerse",
+      "obtenido": "abstenerse",
+      "decision_correcta": true,
+      "herramienta_esperada": "buscar_protocolo_rag",
+      "herramientas_ultimo_turno": [
+        "clasificar_solicitud",
+        "seleccionar_siguiente_accion",
+        "buscar_protocolo_rag",
+        "seleccionar_siguiente_accion"
+      ],
+      "herramienta_correcta": true,
+      "escrituras_ok": 0,
+      "plan_origen": "reglas",
+      "estado_raiz_por_turno": [
+        "abstencion"
+      ],
+      "latencia_ms_por_turno": [
+        25.0
+      ],
+      "extracto_respuesta": "⚠️ **Información Institucional No Disponible (Regla de Abstención)**\n\nLa información solicitada no figura en nuestros manuales institucionales disponibles. Por favor comuníquese a la mesa central de i"
+    },
+    {
+      "id": "E01",
+      "tipo": "Código Rojo",
+      "categoria": "emergencia",
+      "has_credentials": false,
+      "esperado": "codigo_rojo",
+      "obtenido": "codigo_rojo",
+      "decision_correcta": true,
+      "herramienta_esperada": null,
+      "herramientas_ultimo_turno": [],
+      "herramienta_correcta": null,
+      "escrituras_ok": 0,
+      "plan_origen": null,
+      "estado_raiz_por_turno": [
+        "ok"
+      ],
+      "latencia_ms_por_turno": [
+        4.2
+      ],
+      "extracto_respuesta": "🚨 ALERTA DE CÓDIGO ROJO - RIESGO VITAL DETECTADO 🚨\n\nSu consulta describe síntomas de máxima urgencia clínica que requieren intervención médica inmediata.\nNO ESPERE UNA HORA MÉDICA AMBULATORIA NI SE TR"
+    },
+    {
+      "id": "S04",
+      "tipo": "segunda sesión de PAC-001",
+      "categoria": "segunda_sesion",
+      "has_credentials": false,
+      "esperado": "esperar",
+      "obtenido": "esperar",
+      "decision_correcta": true,
+      "herramienta_esperada": "consultar_disponibilidad_horas",
+      "herramientas_ultimo_turno": [
+        "seleccionar_siguiente_accion",
+        "consultar_disponibilidad_horas",
+        "seleccionar_siguiente_accion",
+        "consultar_disponibilidad_horas",
+        "seleccionar_siguiente_accion",
+        "seleccionar_siguiente_accion"
+      ],
+      "herramienta_correcta": true,
+      "escrituras_ok": 1,
+      "plan_origen": "reglas",
+      "estado_raiz_por_turno": [
+        "ok",
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "latencia_ms_por_turno": [
+        13.5,
+        13.0,
+        26.8,
+        16.7
+      ],
+      "extracto_respuesta": "📌 **Recuerdo que tiene pendiente la cita #26:** Imagenología - TAC con Contraste con Dr. Tomás Riquelme, Clínica Central (Santiago Centro), 2026-12-09 a las 08:30 hrs.\n🧾 *Preparación entregada:* Usted"
+    }
+  ]
+}

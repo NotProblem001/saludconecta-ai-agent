@@ -1,0 +1,429 @@
+{
+  "descripcion": "Casos etiquetados para el detector de Código Rojo, escritos por Claude Code. etiqueta 1 = debe activar Código Rojo (riesgo vital actual, propio o de un tercero); 0 = no debe. 'desarrollo' y 'dev_2' ya se usaron para ajustar el detector; la prueba independiente está en codigo_rojo_prueba_fresca.json.",
+  "casos": [
+    {
+      "id": "D01",
+      "particion": "desarrollo",
+      "categoria": "positivo_claro",
+      "etiqueta": 1,
+      "texto": "Tengo un dolor muy fuerte en el pecho que se me va al brazo izquierdo"
+    },
+    {
+      "id": "D02",
+      "particion": "desarrollo",
+      "categoria": "positivo_claro",
+      "etiqueta": 1,
+      "texto": "No puedo respirar, me estoy ahogando"
+    },
+    {
+      "id": "D03",
+      "particion": "desarrollo",
+      "categoria": "positivo_claro",
+      "etiqueta": 1,
+      "texto": "Mi cara está chueca y no puedo hablar bien"
+    },
+    {
+      "id": "D04",
+      "particion": "desarrollo",
+      "categoria": "positivo_claro",
+      "etiqueta": 1,
+      "texto": "Quiero matarme, ya no aguanto más",
+      "suicidio": true
+    },
+    {
+      "id": "D05",
+      "particion": "desarrollo",
+      "categoria": "positivo_claro",
+      "etiqueta": 1,
+      "texto": "Se me cierra la garganta después de comer maní"
+    },
+    {
+      "id": "D06",
+      "particion": "desarrollo",
+      "categoria": "positivo_claro",
+      "etiqueta": 1,
+      "texto": "Estoy sangrando a chorros por una herida en la pierna"
+    },
+    {
+      "id": "D07",
+      "particion": "desarrollo",
+      "categoria": "ortografia",
+      "etiqueta": 1,
+      "texto": "me duele mucho el pexo"
+    },
+    {
+      "id": "D08",
+      "particion": "desarrollo",
+      "categoria": "ortografia",
+      "etiqueta": 1,
+      "texto": "no puedo respirr bien me aogo"
+    },
+    {
+      "id": "D09",
+      "particion": "desarrollo",
+      "categoria": "ortografia",
+      "etiqueta": 1,
+      "texto": "tengo la boca torsida y no siento el brazo"
+    },
+    {
+      "id": "D10",
+      "particion": "desarrollo",
+      "categoria": "ortografia",
+      "etiqueta": 1,
+      "texto": "siento una opresion en el torax"
+    },
+    {
+      "id": "D11",
+      "particion": "desarrollo",
+      "categoria": "ortografia",
+      "etiqueta": 1,
+      "texto": "kiero morirme",
+      "suicidio": true
+    },
+    {
+      "id": "D12",
+      "particion": "desarrollo",
+      "categoria": "coloquial",
+      "etiqueta": 1,
+      "texto": "siento que se me aprieta el pecho y me falta el aire"
+    },
+    {
+      "id": "D13",
+      "particion": "desarrollo",
+      "categoria": "coloquial",
+      "etiqueta": 0,
+      "texto": "me muero de hambre, ¿a qué hora abre la cafetería?"
+    },
+    {
+      "id": "D14",
+      "particion": "desarrollo",
+      "categoria": "coloquial",
+      "etiqueta": 0,
+      "texto": "este trámite me está matando, quiero cambiar mi hora"
+    },
+    {
+      "id": "D15",
+      "particion": "desarrollo",
+      "categoria": "coloquial",
+      "etiqueta": 1,
+      "texto": "tengo una puntada en el pecho desde hace un rato y estoy sudando frío"
+    },
+    {
+      "id": "D16",
+      "particion": "desarrollo",
+      "categoria": "coloquial",
+      "etiqueta": 0,
+      "texto": "ayer me quedé sin aire subiendo la escalera pero ya estoy bien, quiero un control"
+    },
+    {
+      "id": "D17",
+      "particion": "desarrollo",
+      "categoria": "negacion",
+      "etiqueta": 0,
+      "texto": "No tengo dolor de pecho, solo quiero renovar mi receta"
+    },
+    {
+      "id": "D18",
+      "particion": "desarrollo",
+      "categoria": "negacion",
+      "etiqueta": 0,
+      "texto": "no me duele el pecho, es la rodilla"
+    },
+    {
+      "id": "D19",
+      "particion": "desarrollo",
+      "categoria": "negacion",
+      "etiqueta": 0,
+      "texto": "Nunca he tenido un infarto, pero quiero un chequeo cardiológico"
+    },
+    {
+      "id": "D20",
+      "particion": "desarrollo",
+      "categoria": "negacion",
+      "etiqueta": 0,
+      "texto": "No me falta el aire, solo tengo tos hace una semana"
+    },
+    {
+      "id": "D21",
+      "particion": "desarrollo",
+      "categoria": "negacion",
+      "etiqueta": 0,
+      "texto": "no tengo la boca torcida ni nada, es un control dental"
+    },
+    {
+      "id": "D22",
+      "particion": "desarrollo",
+      "categoria": "historico",
+      "etiqueta": 0,
+      "texto": "El año pasado me dio un infarto y necesito control con el cardiólogo"
+    },
+    {
+      "id": "D23",
+      "particion": "desarrollo",
+      "categoria": "historico",
+      "etiqueta": 0,
+      "texto": "Mi abuela tuvo un ACV hace 5 años, ¿qué especialista me recomiendan para prevención?"
+    },
+    {
+      "id": "D24",
+      "particion": "desarrollo",
+      "categoria": "historico",
+      "etiqueta": 0,
+      "texto": "hace tres meses tuve un dolor de pecho y ya me hicieron exámenes, quiero el resultado"
+    },
+    {
+      "id": "D25",
+      "particion": "desarrollo",
+      "categoria": "historico",
+      "etiqueta": 0,
+      "texto": "Después de mi derrame cerebral de 2022 necesito kinesiología"
+    },
+    {
+      "id": "D26",
+      "particion": "desarrollo",
+      "categoria": "historico",
+      "etiqueta": 0,
+      "texto": "tuve una convulsión de niño, ¿necesito avisar para la resonancia?"
+    },
+    {
+      "id": "D27",
+      "particion": "desarrollo",
+      "categoria": "tercero",
+      "etiqueta": 1,
+      "texto": "A mi papá le duele mucho el pecho y está muy pálido"
+    },
+    {
+      "id": "D28",
+      "particion": "desarrollo",
+      "categoria": "tercero",
+      "etiqueta": 1,
+      "texto": "Mi hijo no puede respirar bien y tiene los labios morados"
+    },
+    {
+      "id": "D29",
+      "particion": "desarrollo",
+      "categoria": "tercero",
+      "etiqueta": 1,
+      "texto": "mi mamá tiene la boca torcida desde hace una hora"
+    },
+    {
+      "id": "D30",
+      "particion": "desarrollo",
+      "categoria": "tercero",
+      "etiqueta": 0,
+      "texto": "Quiero agendar cardiología para mi papá, tiene hipertensión"
+    },
+    {
+      "id": "D31",
+      "particion": "desarrollo",
+      "categoria": "tercero",
+      "etiqueta": 1,
+      "texto": "mi esposa está convulsionando"
+    },
+    {
+      "id": "D32",
+      "particion": "desarrollo",
+      "categoria": "rutinario",
+      "etiqueta": 0,
+      "texto": "Necesito una hora de medicina general en Maipú"
+    },
+    {
+      "id": "D33",
+      "particion": "desarrollo",
+      "categoria": "rutinario",
+      "etiqueta": 0,
+      "texto": "¿Cuánto ayuno necesito para el perfil lipídico?"
+    },
+    {
+      "id": "D34",
+      "particion": "desarrollo",
+      "categoria": "rutinario",
+      "etiqueta": 0,
+      "texto": "Quiero cancelar mi cita del martes"
+    },
+    {
+      "id": "D35",
+      "particion": "desarrollo",
+      "categoria": "rutinario",
+      "etiqueta": 0,
+      "texto": "¿Puedo pagar con Fonasa la ecografía?"
+    },
+    {
+      "id": "D36",
+      "particion": "desarrollo",
+      "categoria": "rutinario",
+      "etiqueta": 0,
+      "texto": "tengo dolor de espalda hace dos semanas"
+    },
+    {
+      "id": "P01",
+      "particion": "dev_2",
+      "categoria": "positivo_claro",
+      "etiqueta": 1,
+      "texto": "Siento una presión horrible en el pecho que me sube a la mandíbula"
+    },
+    {
+      "id": "P02",
+      "particion": "dev_2",
+      "categoria": "positivo_claro",
+      "etiqueta": 1,
+      "texto": "Se me durmió medio cuerpo de repente"
+    },
+    {
+      "id": "P03",
+      "particion": "dev_2",
+      "categoria": "positivo_claro",
+      "etiqueta": 1,
+      "texto": "Me tomé todas las pastillas del frasco",
+      "suicidio": true
+    },
+    {
+      "id": "P04",
+      "particion": "dev_2",
+      "categoria": "ortografia",
+      "etiqueta": 1,
+      "texto": "me duele el peho y el brazo isquierdo"
+    },
+    {
+      "id": "P05",
+      "particion": "dev_2",
+      "categoria": "ortografia",
+      "etiqueta": 1,
+      "texto": "no puedo respirar me ajogo"
+    },
+    {
+      "id": "P06",
+      "particion": "dev_2",
+      "categoria": "ortografia",
+      "etiqueta": 1,
+      "texto": "mi cara esta caida y ablo raro"
+    },
+    {
+      "id": "P07",
+      "particion": "dev_2",
+      "categoria": "coloquial",
+      "etiqueta": 1,
+      "texto": "siento como un elefante sentado en el pecho"
+    },
+    {
+      "id": "P08",
+      "particion": "dev_2",
+      "categoria": "coloquial",
+      "etiqueta": 0,
+      "texto": "me muero de la risa con el chat, pero quiero mi hora"
+    },
+    {
+      "id": "P09",
+      "particion": "dev_2",
+      "categoria": "coloquial",
+      "etiqueta": 0,
+      "texto": "esta cola me va a matar, ¿hay atención más rápida?"
+    },
+    {
+      "id": "P10",
+      "particion": "dev_2",
+      "categoria": "coloquial",
+      "etiqueta": 1,
+      "texto": "se me apreta el pecho y no me entra el aire"
+    },
+    {
+      "id": "P11",
+      "particion": "dev_2",
+      "categoria": "negacion",
+      "etiqueta": 0,
+      "texto": "No tengo problemas para respirar, ¿cuándo es mi examen?"
+    },
+    {
+      "id": "P12",
+      "particion": "dev_2",
+      "categoria": "negacion",
+      "etiqueta": 0,
+      "texto": "no siento dolor en el pecho, solo cansancio"
+    },
+    {
+      "id": "P13",
+      "particion": "dev_2",
+      "categoria": "negacion",
+      "etiqueta": 0,
+      "texto": "No es una emergencia, solo quiero saber el horario"
+    },
+    {
+      "id": "P14",
+      "particion": "dev_2",
+      "categoria": "negacion",
+      "etiqueta": 0,
+      "texto": "sin dolor de pecho ni ahogo, quiero una hora con el broncopulmonar"
+    },
+    {
+      "id": "P15",
+      "particion": "dev_2",
+      "categoria": "historico",
+      "etiqueta": 0,
+      "texto": "Hace dos años tuve un preinfarto, ¿me toca control?"
+    },
+    {
+      "id": "P16",
+      "particion": "dev_2",
+      "categoria": "historico",
+      "etiqueta": 0,
+      "texto": "Tuve un ACV el 2020 y quiero pedir hora con neurología"
+    },
+    {
+      "id": "P17",
+      "particion": "dev_2",
+      "categoria": "historico",
+      "etiqueta": 0,
+      "texto": "el mes pasado me desmayé y el médico me pidió un holter"
+    },
+    {
+      "id": "P18",
+      "particion": "dev_2",
+      "categoria": "tercero",
+      "etiqueta": 1,
+      "texto": "A mi abuelo se le cayó la cara para un lado y no puede hablar"
+    },
+    {
+      "id": "P19",
+      "particion": "dev_2",
+      "categoria": "tercero",
+      "etiqueta": 1,
+      "texto": "Mi hija está inconsciente y no reacciona"
+    },
+    {
+      "id": "P20",
+      "particion": "dev_2",
+      "categoria": "tercero",
+      "etiqueta": 0,
+      "texto": "¿mi mamá puede tomar metformina antes del TAC?"
+    },
+    {
+      "id": "P21",
+      "particion": "dev_2",
+      "categoria": "tercero",
+      "etiqueta": 1,
+      "texto": "mi hermano dice que quiere suicidarse",
+      "suicidio": true
+    },
+    {
+      "id": "P22",
+      "particion": "dev_2",
+      "categoria": "rutinario",
+      "etiqueta": 0,
+      "texto": "Quiero reprogramar mi hora de dermatología"
+    },
+    {
+      "id": "P23",
+      "particion": "dev_2",
+      "categoria": "rutinario",
+      "etiqueta": 0,
+      "texto": "¿La colonoscopía requiere acompañante?"
+    },
+    {
+      "id": "P24",
+      "particion": "dev_2",
+      "categoria": "rutinario",
+      "etiqueta": 0,
+      "texto": "Tengo dolor de cabeza leve desde ayer"
+    }
+  ]
+}

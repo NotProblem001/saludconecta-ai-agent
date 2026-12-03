@@ -7,6 +7,7 @@ from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional
 
 from src.memory.long_term import MemoriaLargoPlazo
+from src.prompts import neutralizar_delimitadores
 
 
 @dataclass
@@ -34,7 +35,8 @@ class ContextoPaciente:
             lineas.append(f"Cita pendiente #{cita['id']}: {describir_cita(cita)}")
         for atencion in self.atenciones[:3]:
             lineas.append(f"Atención previa ({atencion['fecha'][:10]}): {atencion['resumen']}")
-        return "[MEMORIA_PACIENTE]\n" + "\n".join(lineas) + "\n[/MEMORIA_PACIENTE]"
+        # Los campos vienen de la BD y pueden traer texto escrito por terceros: no pueden cerrar el bloque
+        return "[MEMORIA_PACIENTE]\n" + neutralizar_delimitadores("\n".join(lineas)) + "\n[/MEMORIA_PACIENTE]"
 
     def recordatorio(self) -> Optional[str]:
         """Texto para el paciente con sus citas pendientes y la preparación entregada."""

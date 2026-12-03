@@ -13,6 +13,7 @@ from typing import Callable, Dict, Literal, Type
 from langchain_core.tools import StructuredTool
 from pydantic import BaseModel, ValidationError
 
+from src.observabilidad import anotar, span
 from src.tools.schemas import SalidaBase
 
 logger = logging.getLogger("saludconecta.tools")
@@ -34,10 +35,21 @@ def herramienta(categoria: Categoria, entrada: Type[BaseModel], salida: Type[Sal
 
         @wraps(fn)
         def ejecutar(**kwargs) -> SalidaBase:
+            with span(nombre, "TOOL", nombre_herramienta=nombre, categoria=categoria) as s:
+                resultado = _ejecutar(**kwargs)
+                s.atributos.update(ok=resultado.ok, error_tipo=resultado.error)
+                if resultado.error == "BD_NO_DISPONIBLE":
+                    s.estado = "degradado"
+                elif not resultado.ok:
+                    s.estado = "error"
+                return resultado
+
+        def _ejecutar(**kwargs) -> SalidaBase:
             inicio = time.perf_counter()
             datos = entrada(**kwargs)
 
             for intento in range(REINTENTOS_BD + 1):
+                anotar(reintentos=intento)
                 try:
                     resultado = fn(datos)
                     logger.info(
@@ -57,6 +69,8 @@ def herramienta(categoria: Categoria, entrada: Type[BaseModel], salida: Type[Sal
 
         def rechazar_entrada(e: ValidationError) -> SalidaBase:
             logger.warning("%s: entrada inválida (%d errores)", nombre, e.error_count())
+            with span(nombre, "TOOL", nombre_herramienta=nombre, categoria=categoria, error_tipo="ENTRADA_INVALIDA") as s:
+                s.estado = "error"
             return salida(ok=False, error="ENTRADA_INVALIDA", mensaje=f"Parámetros inválidos para {nombre}.")
 
         tool = StructuredTool.from_function(

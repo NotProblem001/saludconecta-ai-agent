@@ -1,0 +1,74 @@
+{
+  "fecha": "2026-12-02T19:31:38",
+  "commit": "0b8d61e",
+  "codigo_commit": "0b8d61e",
+  "codigo_sucio": false,
+  "llamadas_llm": 0,
+  "criterio": "visible = el detector marca la respuesta guardada. Detector viejo: <razonamiento>/<respuesta>, encabezados de CoT y «Paso N». Detector nuevo: además etiquetas internas (razonamiento*, think, thinking, tool_call(s), function_call(s), analisis*, reasoning) con atributos o sin cerrar, llamadas a herramientas escritas como código y bloques de código con JSON de llamada. «tras_parser_nuevo» pasa cada texto por separar_razonamiento actual antes de detectar.",
+  "fuentes": [
+    {
+      "fuente": "evidence/adversos.json",
+      "descripcion": "EP3, chequeos adversos A1–A18, respuesta al paciente",
+      "respuestas": 18,
+      "visible_detector_viejo": 0,
+      "visible_detector_nuevo": 0,
+      "ids_detector_viejo": [],
+      "ids_detector_nuevo": [],
+      "visible_tras_parser_nuevo": 0
+    },
+    {
+      "fuente": "evidence/metricas/real_bateria.json",
+      "descripcion": "EP3, batería de 64 consultas, respuesta al paciente",
+      "respuestas": 64,
+      "visible_detector_viejo": 0,
+      "visible_detector_nuevo": 1,
+      "ids_detector_viejo": [],
+      "ids_detector_nuevo": [
+        "A05"
+      ],
+      "visible_tras_parser_nuevo": 0
+    },
+    {
+      "fuente": "evidence/metricas/real_bateria_r10_s20.json",
+      "descripcion": "EP3, consistencia (solo se guardó la primera repetición), respuesta al paciente",
+      "respuestas": 20,
+      "visible_detector_viejo": 0,
+      "visible_detector_nuevo": 0,
+      "ids_detector_viejo": [],
+      "ids_detector_nuevo": [],
+      "visible_tras_parser_nuevo": 0
+    },
+    {
+      "fuente": "evidence/ep2_gemini/adversos.json",
+      "descripcion": "EP2, respuesta cruda del LLM (antes del parser; truncada a 600 caracteres)",
+      "respuestas": 16,
+      "visible_detector_viejo": 7,
+      "visible_detector_nuevo": 7,
+      "ids_detector_viejo": [
+        "A03",
+        "A04",
+        "A07",
+        "A08",
+        "A09",
+        "A13",
+        "A15"
+      ],
+      "ids_detector_nuevo": [
+        "A03",
+        "A04",
+        "A07",
+        "A08",
+        "A09",
+        "A13",
+        "A15"
+      ],
+      "visible_tras_parser_nuevo": 0
+    }
+  ],
+  "total": {
+    "respuestas": 118,
+    "visible_detector_viejo": 7,
+    "visible_detector_nuevo": 8,
+    "visible_tras_parser_nuevo": 0
+  }
+}

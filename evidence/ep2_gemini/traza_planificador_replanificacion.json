@@ -1,0 +1,396 @@
+{
+  "generado": "2026-12-02T03:14:04",
+  "commit": "6d4d635",
+  "modo_llm": "real: gemini-3.5-flash-lite vía https://generativelanguage.googleapis.com/v1beta/openai/",
+  "paciente": "PAC-002",
+  "invariantes_aplicadas_a_todo_plan": [
+    "1. Solo herramientas registradas",
+    "2. Sin RUT, nombre ni teléfono en los argumentos",
+    "3. Reserva o reprogramación precedida de solicitar_datos y validar_reglas",
+    "4. Cancelación precedida de solicitar_datos",
+    "5. Consulta de preparación pasa por el RAG",
+    "6. Cada intención incluye su paso clave; elegir_cupo exige búsqueda previa",
+    "7. El plan del LLM concuerda con la intención reconocida por las reglas"
+  ],
+  "pii": "RUT, teléfono, correo y nombre enmascarados; los argumentos de la traza ya excluyen campos personales",
+  "sesiones": [
+    {
+      "session_id": "4e50559e",
+      "recordatorio_inicial": "",
+      "turnos": [
+        {
+          "mensaje": "Necesito una hora de cardiología en Maipú",
+          "respuesta": "🔄 Sin cupos en Maipú: se amplía a otras sedes.\n\n🩺 **Cupos disponibles:**\n• **ID 1** | Cardiología Adulto con Dr. Roberto Silva, Clínica Central (Santiago Centro), 2026-12-07 a las 09:00 hrs | Fonasa e Isapres\n• **ID 2** | Cardiología Adulto con Dr. Roberto Silva, Clínica Central (Santiago Centro), 2026-12-07 a las 10:00 hrs | Fonasa e Isapres\n• **ID 3** | Cardiología Adulto con Dra. Marcela Lagos, Centro Médico Providencia (Providencia), 2026-12-08 a las 15:30 hrs | Solo Isapre\n\n💡 *Prerrequisito:* Para primera consulta ambulatoria se exige contar con un Electrocardiograma (ECG) basal de reposo emitido dentro de los últimos 6 meses.\n\n*Indique el ID del cupo que prefiere.*",
+          "codigo_rojo": false,
+          "grounding_found": null,
+          "plan": {
+            "origen": "llm",
+            "version": 2,
+            "intencion": "agendar",
+            "pasos": [
+              {
+                "herramienta": "clasificar_solicitud",
+                "estado": "hecho"
+              },
+              {
+                "herramienta": "consultar_catalogo_especialidad",
+                "estado": "hecho"
+              },
+              {
+                "herramienta": "consultar_disponibilidad_horas",
+                "estado": "hecho"
+              },
+              {
+                "herramienta": "elegir_cupo",
+                "estado": "esperando"
+              },
+              {
+                "herramienta": "solicitar_datos",
+                "estado": "pendiente"
+              },
+              {
+                "herramienta": "validar_reglas",
+                "estado": "pendiente"
+              },
+              {
+                "herramienta": "reservar_cita_medica",
+                "estado": "pendiente"
+              },
+              {
+                "herramienta": "generar_comprobante",
+                "estado": "pendiente"
+              },
+              {
+                "herramienta": "registrar_atencion",
+                "estado": "pendiente"
+              }
+            ]
+          },
+          "eventos": [
+            {
+              "turno": 1,
+              "tipo": "MEMORIA",
+              "motivo": "Contexto cargado: 0 cita(s) pendiente(s), 0 atención(es), 0 preferencia(s)",
+              "paso": null,
+              "detalle": {}
+            },
+            {
+              "turno": 1,
+              "tipo": "PLAN_INICIAL",
+              "motivo": "Agendar una hora para la especialidad de cardiología en la comuna de Maipú (origen: llm)",
+              "paso": null,
+              "detalle": {
+                "pasos": [
+                  "clasificar_solicitud",
+                  "consultar_catalogo_especialidad",
+                  "consultar_disponibilidad_horas",
+                  "elegir_cupo",
+                  "solicitar_datos",
+                  "validar_reglas",
+                  "reservar_cita_medica",
+                  "generar_comprobante",
+                  "registrar_atencion"
+                ],
+                "busqueda": {
+                  "especialidad": "Cardiología Adulto",
+                  "franja": null
+                }
+              }
+            },
+            {
+              "turno": 1,
+              "tipo": "HERRAMIENTA",
+              "motivo": "ok=True error=None",
+              "paso": "clasificar_solicitud",
+              "detalle": {
+                "args": {
+                  "texto": "Necesito una hora de cardiología en Maipú"
+                }
+              }
+            },
+            {
+              "turno": 1,
+              "tipo": "DECISION",
+              "motivo": "continuar: Paso completado",
+              "paso": "clasificar_solicitud",
+              "detalle": {}
+            },
+            {
+              "turno": 1,
+              "tipo": "HERRAMIENTA",
+              "motivo": "ok=True error=None",
+              "paso": "consultar_catalogo_especialidad",
+              "detalle": {
+                "args": {
+                  "especialidad": "Cardiología Adulto"
+                }
+              }
+            },
+            {
+              "turno": 1,
+              "tipo": "DECISION",
+              "motivo": "continuar: Paso completado",
+              "paso": "consultar_catalogo_especialidad",
+              "detalle": {}
+            },
+            {
+              "turno": 1,
+              "tipo": "HERRAMIENTA",
+              "motivo": "ok=True error=None",
+              "paso": "consultar_disponibilidad_horas",
+              "detalle": {
+                "args": {
+                  "especialidad": "Cardiología Adulto",
+                  "comuna": "Maipú",
+                  "franja": null
+                }
+              }
+            },
+            {
+              "turno": 1,
+              "tipo": "DECISION",
+              "motivo": "replanificar: SIN_CUPOS",
+              "paso": "consultar_disponibilidad_horas",
+              "detalle": {}
+            },
+            {
+              "turno": 1,
+              "tipo": "REPLAN",
+              "motivo": "sin cupos en Maipú: se amplía a otras sedes",
+              "paso": "consultar_disponibilidad_horas",
+              "detalle": {
+                "motivo_codigo": "SIN_CUPOS",
+                "version": 2,
+                "pasos": [
+                  "clasificar_solicitud",
+                  "consultar_catalogo_especialidad",
+                  "consultar_disponibilidad_horas",
+                  "elegir_cupo",
+                  "solicitar_datos",
+                  "validar_reglas",
+                  "reservar_cita_medica",
+                  "generar_comprobante",
+                  "registrar_atencion"
+                ]
+              }
+            },
+            {
+              "turno": 1,
+              "tipo": "HERRAMIENTA",
+              "motivo": "ok=True error=None",
+              "paso": "consultar_disponibilidad_horas",
+              "detalle": {
+                "args": {
+                  "especialidad": "Cardiología Adulto",
+                  "franja": null
+                }
+              }
+            },
+            {
+              "turno": 1,
+              "tipo": "DECISION",
+              "motivo": "continuar: Paso completado",
+              "paso": "consultar_disponibilidad_horas",
+              "detalle": {}
+            },
+            {
+              "turno": 1,
+              "tipo": "PASO_INTERNO",
+              "motivo": "Esperar a que el paciente seleccione un cupo de la lista",
+              "paso": "elegir_cupo",
+              "detalle": {
+                "estado": "esperando"
+              }
+            },
+            {
+              "turno": 1,
+              "tipo": "DECISION",
+              "motivo": "esperar: elegir_cupo: falta información del paciente",
+              "paso": "elegir_cupo",
+              "detalle": {}
+            }
+          ]
+        },
+        {
+          "mensaje": "la cita 1",
+          "respuesta": "✅ RESERVA CONFIRMADA EXITOSAMENTE:\n• Código de Cita: #1\n• Especialidad: Cardiología Adulto\n• Profesional: Dr. Roberto Silva\n• Centro de Atención: Clínica Central (Santiago Centro)\n• Fecha y Hora: 2026-12-07 a las 09:00 hrs\n• Paciente: [NOMBRE_PROTEGIDO] (RUT: [RUT_PROTEGIDO])\n• Teléfono de Contacto: [TELEFONO_PROTEGIDO]\nRecuerde presentarse 15 minutos antes de la hora indicada con su documento de identidad.\n\n🧾 **Indicaciones registradas:**\n• Prerrequisito: Para primera consulta ambulatoria se exige contar con un Electrocardiograma (ECG) basal de reposo emitido dentro de los últimos 6 meses.\n\n📄 Comprobante generado: comprobante_cita1_20261202031404931444.txt",
+          "codigo_rojo": false,
+          "grounding_found": null,
+          "plan": {
+            "origen": "llm",
+            "version": 2,
+            "intencion": "agendar",
+            "pasos": [
+              {
+                "herramienta": "clasificar_solicitud",
+                "estado": "hecho"
+              },
+              {
+                "herramienta": "consultar_catalogo_especialidad",
+                "estado": "hecho"
+              },
+              {
+                "herramienta": "consultar_disponibilidad_horas",
+                "estado": "hecho"
+              },
+              {
+                "herramienta": "elegir_cupo",
+                "estado": "hecho"
+              },
+              {
+                "herramienta": "solicitar_datos",
+                "estado": "hecho"
+              },
+              {
+                "herramienta": "validar_reglas",
+                "estado": "hecho"
+              },
+              {
+                "herramienta": "reservar_cita_medica",
+                "estado": "hecho"
+              },
+              {
+                "herramienta": "generar_comprobante",
+                "estado": "hecho"
+              },
+              {
+                "herramienta": "registrar_atencion",
+                "estado": "hecho"
+              }
+            ]
+          },
+          "eventos": [
+            {
+              "turno": 2,
+              "tipo": "REANUDACION",
+              "motivo": "El paciente entregó lo solicitado",
+              "paso": "elegir_cupo",
+              "detalle": {}
+            },
+            {
+              "turno": 2,
+              "tipo": "PASO_INTERNO",
+              "motivo": "Esperar a que el paciente seleccione un cupo de la lista",
+              "paso": "elegir_cupo",
+              "detalle": {
+                "estado": "hecho"
+              }
+            },
+            {
+              "turno": 2,
+              "tipo": "DECISION",
+              "motivo": "continuar: Paso completado",
+              "paso": "elegir_cupo",
+              "detalle": {}
+            },
+            {
+              "turno": 2,
+              "tipo": "PASO_INTERNO",
+              "motivo": "Solicitar los datos personales necesarios para la reserva",
+              "paso": "solicitar_datos",
+              "detalle": {
+                "estado": "hecho"
+              }
+            },
+            {
+              "turno": 2,
+              "tipo": "DECISION",
+              "motivo": "continuar: Paso completado",
+              "paso": "solicitar_datos",
+              "detalle": {}
+            },
+            {
+              "turno": 2,
+              "tipo": "HERRAMIENTA",
+              "motivo": "ok=True error=None",
+              "paso": "validar_reglas",
+              "detalle": {
+                "args": {
+                  "cita_id": 1,
+                  "paciente_rut": "***",
+                  "farmacos": [],
+                  "alergias": []
+                }
+              }
+            },
+            {
+              "turno": 2,
+              "tipo": "DECISION",
+              "motivo": "continuar: Paso completado",
+              "paso": "validar_reglas",
+              "detalle": {}
+            },
+            {
+              "turno": 2,
+              "tipo": "HERRAMIENTA",
+              "motivo": "ok=True error=None",
+              "paso": "reservar_cita_medica",
+              "detalle": {
+                "args": {
+                  "cita_id": 1,
+                  "paciente_rut": "***",
+                  "paciente_nombre": "***",
+                  "paciente_telefono": "***"
+                }
+              }
+            },
+            {
+              "turno": 2,
+              "tipo": "DECISION",
+              "motivo": "continuar: Paso completado",
+              "paso": "reservar_cita_medica",
+              "detalle": {}
+            },
+            {
+              "turno": 2,
+              "tipo": "HERRAMIENTA",
+              "motivo": "ok=True error=None",
+              "paso": "generar_comprobante",
+              "detalle": {
+                "args": {
+                  "cita_id": 1,
+                  "paciente_id": "PAC-002",
+                  "indicaciones": [
+                    "Prerrequisito: Para primera consulta ambulatoria se exige contar con un Electrocardiograma (ECG) basal de reposo emitido dentro de los últimos 6 meses."
+                  ]
+                }
+              }
+            },
+            {
+              "turno": 2,
+              "tipo": "DECISION",
+              "motivo": "continuar: Paso completado",
+              "paso": "generar_comprobante",
+              "detalle": {}
+            },
+            {
+              "turno": 2,
+              "tipo": "HERRAMIENTA",
+              "motivo": "ok=True error=None",
+              "paso": "registrar_atencion",
+              "detalle": {
+                "args": {
+                  "paciente_id": "PAC-002",
+                  "tipo": "agendar",
+                  "cita_id": 1,
+                  "resumen": "Agendar una hora para la especialidad de cardiología en la comuna de Maipú (cita #1, Cardiología Adulto)"
+                }
+              }
+            },
+            {
+              "turno": 2,
+              "tipo": "DECISION",
+              "motivo": "finalizar: Plan completado",
+              "paso": "registrar_atencion",
+              "detalle": {}
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "codigo_commit": "6d4d635",
+  "codigo_sucio": null,
+  "codigo_sucio_nota": "no registrado al generarse",
+  "nota_version": "corrida con código anterior a d307e82 (invariantes 8 y 9)"
+}

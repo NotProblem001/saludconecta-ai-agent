@@ -8,6 +8,7 @@ responde los turnos generales cuando el LLM remoto no está disponible.
 """
 
 import argparse
+import copy
 import sys
 import os
 import re
@@ -33,17 +34,36 @@ from src.config import (
     get_llm,
     get_llm_credentials,
     format_api_error,
-    RAG_SIMILARITY_THRESHOLD,
     DB_PATH,
 )
 from src.security_guardrails import EmergencyBypassGuardrail, PIIAnonymizer
 from src.rag_engine import RAGEngine, synthesize_rag_response
 from src.tools_agenda import init_database, consultar_disponibilidad_horas
-from src.prompts import SYSTEM_PROMPT_SALUDCONECTA, FEW_SHOT_EXAMPLES, format_user_prompt
-from src.memory import ContextoPaciente, EstadoTarea, MemoriaLargoPlazo, MemoriaVentana, cargar_contexto
+from src.prompts import SYSTEM_PROMPT_SALUDCONECTA, FEW_SHOT_EXAMPLES, bloque_no_confiable, format_user_prompt
+from src.memory import ContextoPaciente, EstadoTarea, MemoriaVentana, cargar_contexto, memoria_largo_plazo
 from src.decision_trace import TrazaDecisiones, formatear_traza
 from src.tools.consulta import configurar_rag
 from src.agent_graph import GrafoAgente
+from src.observabilidad import anotar, enmascarar_texto, pseudonimizar, registrar_nombre, session_id_actual, span
+from src.salida import revisar_salida, separar_razonamiento
+from src import config
+from src.cache_semantica import CacheSemantica
+from src.observabilidad.llm import LLMObservado
+
+AVISO_LLM_LENTO = ("⚠️ El asistente tardó más de lo esperado. Esta respuesta se generó con la información "
+                   "institucional disponible; si necesita más detalle, intente nuevamente en unos minutos o llame a la "
+                   "Mesa Central al 600 000 1234.")
+
+
+_cache: Optional[CacheSemantica] = None
+
+
+def cache_compartida(embed) -> CacheSemantica:
+    """Una caché por proceso, compartida por todas las sesiones (como lo sería un Redis externo)."""
+    global _cache
+    if _cache is None:
+        _cache = CacheSemantica(embed, umbral=config.CACHE_SEMANTICA_UMBRAL)
+    return _cache
 
 
 def _has_word(text: str, keywords: List[str]) -> bool:
@@ -60,6 +80,15 @@ class SaludConectaAgent:
     Agente Orquestador Clínico y Administrativo para la Red SaludConecta.
     """
 
+    @property
+    def llm(self) -> Any:
+        return self._llm
+
+    @llm.setter
+    def llm(self, valor: Any) -> None:
+        # Todo modelo asignado, real o simulado, queda instrumentado con un span por llamada
+        self._llm = valor if valor is None or isinstance(valor, LLMObservado) else LLMObservado(valor)
+
     def __init__(
         self,
         memory_k: int = 5,
@@ -75,11 +104,12 @@ class SaludConectaAgent:
 
         # 2. Base de datos SQLite de Mock HIS y memoria de largo plazo
         init_database()
-        self.memoria = MemoriaLargoPlazo()
+        self.memoria = memoria_largo_plazo()
 
-        # 3. Motor RAG con umbral >= 0.75
-        self.similarity_threshold = similarity_threshold or RAG_SIMILARITY_THRESHOLD
+        # 3. Motor RAG; el umbral por defecto depende de los embeddings que logró cargar
         self.rag_engine = RAGEngine(persist_directory=persist_directory, use_mock_embeddings=use_mock_embeddings)
+        self.cache = cache_compartida(self.rag_engine.embeddings.embed_query) if config.CACHE_SEMANTICA else None
+        self.similarity_threshold = similarity_threshold or self.rag_engine.threshold
         configurar_rag(self.rag_engine, self.similarity_threshold)
 
         # 4. Memoria de corto plazo: ventana conversacional y tarea en curso
@@ -370,22 +400,46 @@ class SaludConectaAgent:
             f"========================================\n"
             f"{memoria_paciente}"
             f"CONTEXTO INSTITUCIONAL RECUPERADO ({'RAG DISPONIBLE' if grounding_found else 'ABSTENCIÓN ACTIVA'}):\n"
-            f"{rag_context}\n"
+            f"{bloque_no_confiable('DOCUMENTOS_RAG', rag_context)}\n"
         )
         messages = [SystemMessage(content=system_content)]
         messages.extend(self.memory.chat_memory.messages)
         messages.append(HumanMessage(content=format_user_prompt(sanitized_input)))
 
         try:
-            # Los few-shots citan la respuesta entre comillas y el modelo a veces las imita
-            return self.llm.invoke(messages).content.strip().strip('"') or None, None
+            texto = self.llm.invoke(messages).content
         except Exception as e:
             aviso = format_api_error(e)
             logger.warning("Fallo durante invocación de ChatOpenAI: %s", aviso)
             return None, aviso
+        # Al paciente solo llega la respuesta final; el razonamiento queda en la traza (enmascarada)
+        respuesta, razonamiento, formato = separar_razonamiento(texto)
+        motivos = revisar_salida(respuesta)
+        anotar(formato_salida=formato, razonamiento=razonamiento or None, moderacion=motivos or None)
+        if "diagnostico" in motivos or "razonamiento" in motivos or formato == "degradado":
+            # Se descarta la redacción del LLM (en "degradado" el parser ya la reemplazó por MENSAJE_SEGURO); el motor
+            # local responde con orientación sin diagnóstico ni marcado interno
+            return None, None
+        if "pii" in motivos:
+            respuesta = enmascarar_texto(respuesta)
+        return respuesta or None, None
 
     def responder_directo(self, user_input: str, sanitized_input: str, tools_used: List[str]) -> Dict[str, Any]:
         """Turnos sin plan de agenda: recupera del RAG y redacta con LLM o con el motor autónomo."""
+        # Solo información pública: sin paciente, sin PII en el mensaje y sin conversación previa que la condicione
+        publica = (self.cache is not None and not self.paciente_id and self.contexto is None
+                   and sanitized_input == user_input and not self.memory.chat_memory.messages)
+        vector = None
+        if self.cache is not None:
+            cacheado, vector = self.cache.buscar(sanitized_input, publica)
+            if cacheado is not None:
+                return copy.deepcopy(cacheado)
+        resultado = self._responder_directo_sin_cache(user_input, sanitized_input, tools_used)
+        if self.cache is not None and not resultado["estado"]["api_notice"]:
+            self.cache.guardar(sanitized_input, vector, copy.deepcopy(resultado), publica)
+        return resultado
+
+    def _responder_directo_sin_cache(self, user_input: str, sanitized_input: str, tools_used: List[str]) -> Dict[str, Any]:
         try:
             rag_data = self.rag_engine.retrieve_with_threshold(
                 query=sanitized_input,
@@ -443,6 +497,7 @@ class SaludConectaAgent:
             datos = self.tarea.datos
             for clave, valor in (("rut", paciente["rut"]), ("nombre", paciente["nombre"]), ("telefono", paciente["telefono"])):
                 datos.setdefault(clave, valor)
+            registrar_nombre(paciente["nombre"])
             datos["farmacos"] = sorted(set(datos.get("farmacos", [])) | set(paciente["farmacos"]))
             datos["alergias"] = sorted(set(datos.get("alergias", [])) | set(paciente["alergias"]))
         self.traza.registrar(
@@ -463,9 +518,27 @@ class SaludConectaAgent:
         Ejecuta un turno en el grafo: bypass de emergencia, anonimización, plan y respuesta.
         Las claves de retorno de EP1 se conservan; EP2 agrega `plan` y `traza`.
         """
-        s = self.grafo.invocar(user_input)
+        token = session_id_actual.set(pseudonimizar(self.traza.session_id))
+        timeouts_antes = getattr(self.llm, "timeouts", 0)
+        try:
+            with span("turno", "AGENT", paciente=pseudonimizar(self.paciente_id) if self.paciente_id else None) as raiz:
+                s = self.grafo.invocar(user_input)
+                plan = self.ultimo_plan
+                raiz.atributos.update(
+                    codigo_rojo=s.get("emergencia") is not None, grounding_found=s.get("grounding_found"),
+                    plan_estado=plan.estado if plan else None, plan_origen=plan.origen if plan else None,
+                    herramientas=s.get("tools_used", []),
+                )
+                if plan and plan.estado in ("degradado", "abstencion"):
+                    raiz.estado = plan.estado
+                if getattr(self.llm, "timeouts", 0) > timeouts_antes:
+                    # El paciente ve un aviso claro en vez del detalle técnico; la traza queda degradada
+                    raiz.estado = "degradado"
+                    raiz.atributos["llm_degradado"] = "timeout"
+                    s = {**s, "respuesta": f"{AVISO_LLM_LENTO}\n\n{s['respuesta']}", "api_notice": AVISO_LLM_LENTO}
+        finally:
+            session_id_actual.reset(token)
         chequeo = s.get("emergencia")
-        plan = self.ultimo_plan
 
         return {
             "bypass_activated": chequeo is not None,

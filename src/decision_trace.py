@@ -10,6 +10,7 @@ from dataclasses import asdict, dataclass, field
 from datetime import datetime
 from typing import Any, Dict, List, Optional
 
+from src.observabilidad import spans
 from src.tools_agenda import get_db_connection
 
 logger = logging.getLogger("saludconecta.traza")
@@ -47,6 +48,9 @@ class TrazaDecisiones:
             motivo=motivo, paso=paso, detalle=sin_pii(detalle),
         )
         self.eventos.append(evento)
+        s = spans.actual()
+        if s is not None:
+            s.atributos.setdefault("eventos", []).append({"tipo": tipo, "paso": paso, "motivo": motivo})
         logger.info("[%s t%d] %s | %s | %s", self.session_id, self.turno, tipo, paso or "-", motivo)
 
     def del_turno(self) -> List[Dict[str, Any]]:

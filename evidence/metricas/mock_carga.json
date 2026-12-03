@@ -1,0 +1,95 @@
+{
+  "llm": "mock",
+  "fecha": "2026-12-02T19:30:54",
+  "commit": "0b8d61e",
+  "codigo_commit": "0b8d61e",
+  "codigo_sucio": false,
+  "embeddings": "intfloat/multilingual-e5-small",
+  "etiqueta": "NO COMPARABLE: mock determinista",
+  "rss_mb_reposo": 1349.0,
+  "criterio_degradacion": "primer nivel con tasa de error > 1 % o p95 mayor al doble del p95 con 1 usuario",
+  "primer_nivel_degradado": 5,
+  "niveles": [
+    {
+      "usuarios": 1,
+      "turnos": 30,
+      "duracion_s": 0.52,
+      "turnos_planificados": 30,
+      "turnos_completados": 30,
+      "turnos_faltantes": 0,
+      "proveedor": {
+        "llamadas_logicas": 21,
+        "intentos_http": 21,
+        "errores_429": 0,
+        "errores_503": 0,
+        "tasa_429": 0.0,
+        "cuota_diaria_agotada": false
+      },
+      "limitado_por_cuota_proveedor": false,
+      "turnos_por_s": 58.07,
+      "latencia_ms": {
+        "p50": 16.6,
+        "p95": 24.5,
+        "max": 29.8
+      },
+      "tasa_error": 0.0,
+      "errores": {},
+      "rss_mb_max": 1324.2,
+      "cpu_pct_media": 927.5
+    },
+    {
+      "usuarios": 5,
+      "turnos": 150,
+      "duracion_s": 2.2,
+      "turnos_planificados": 150,
+      "turnos_completados": 150,
+      "turnos_faltantes": 0,
+      "proveedor": {
+        "llamadas_logicas": 108,
+        "intentos_http": 108,
+        "errores_429": 0,
+        "errores_503": 0,
+        "tasa_429": 0.0,
+        "cuota_diaria_agotada": false
+      },
+      "limitado_por_cuota_proveedor": false,
+      "turnos_por_s": 68.03,
+      "latencia_ms": {
+        "p50": 61.3,
+        "p95": 151.5,
+        "max": 208.3
+      },
+      "tasa_error": 0.0,
+      "errores": {},
+      "rss_mb_max": 1339.9,
+      "cpu_pct_media": 1207.5
+    },
+    {
+      "usuarios": 20,
+      "turnos": 600,
+      "duracion_s": 10.01,
+      "turnos_planificados": 600,
+      "turnos_completados": 600,
+      "turnos_faltantes": 0,
+      "proveedor": {
+        "llamadas_logicas": 429,
+        "intentos_http": 429,
+        "errores_429": 0,
+        "errores_503": 0,
+        "tasa_429": 0.0,
+        "cuota_diaria_agotada": false
+      },
+      "limitado_por_cuota_proveedor": false,
+      "turnos_por_s": 59.92,
+      "latencia_ms": {
+        "p50": 123.5,
+        "p95": 842.3,
+        "max": 6246.1
+      },
+      "tasa_error": 0.0,
+      "errores": {},
+      "rss_mb_max": 1401.5,
+      "cpu_pct_media": 1135.6
+    }
+  ]
+}

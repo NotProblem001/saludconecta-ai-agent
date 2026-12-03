@@ -3,6 +3,7 @@ Módulo de Configuración y Conectividad LLM - Red SaludConecta
 Gestiona las credenciales, rutas del sistema, clientes de OpenAI/GitHub Models y parámetros de entorno.
 """
 
+import json
 import os
 import logging
 from pathlib import Path
@@ -45,7 +46,59 @@ CHROMA_PERSIST_DIR = Path(os.getenv("CHROMA_PERSIST_DIRECTORY", str(BASE_DIR / "
 # ------------------------------------------------------------------------------
 DEFAULT_MODEL_NAME = os.getenv("MODEL_NAME", "gpt-4o-mini")
 DEFAULT_EMBEDDING_MODEL = os.getenv("EMBEDDING_MODEL_NAME", "text-embedding-3-small")
-RAG_SIMILARITY_THRESHOLD = float(os.getenv("RAG_SIMILARITY_THRESHOLD", "0.75"))
+# Embeddings semánticos locales (sentence-transformers) por defecto; LOCAL_EMBEDDING_MODEL= (vacío) los desactiva
+LOCAL_EMBEDDING_MODEL = os.getenv("LOCAL_EMBEDDING_MODEL", "intfloat/multilingual-e5-small").strip()
+# Umbral por familia de embeddings, calibrado en tests/RAG_EVAL.md; RAG_SIMILARITY_THRESHOLD lo fuerza para todas
+UMBRAL_SEMANTICO = 0.89
+UMBRAL_LEXICO = 0.75
+_umbral_env = os.getenv("RAG_SIMILARITY_THRESHOLD", "").strip()
+RAG_SIMILARITY_THRESHOLD: Optional[float] = float(_umbral_env) if _umbral_env else None
+
+# Límites de ejecución: cortan bucles del planificador y consumo desbordado de tokens
+MAX_PASOS_POR_TURNO = int(os.getenv("MAX_PASOS_POR_TURNO", "20"))
+MAX_TOKENS_SESION = int(os.getenv("MAX_TOKENS_SESION", "60000"))
+MAX_TOKENS_MINUTO = int(os.getenv("MAX_TOKENS_MINUTO", "20000"))
+# Tiempo máximo por llamada al LLM; con 8 s, 16 de 23 llamadas a Gemini Free Tier fallaron (docs/HALLAZGOS_DATOS.md)
+LLM_TIMEOUT_S = float(os.getenv("LLM_TIMEOUT_S", "30"))
+# Mejoras de escalabilidad detrás de banderas (EP3, evidence/mejoras/)
+CACHE_SEMANTICA = os.getenv("CACHE_SEMANTICA", "0") == "1"
+CACHE_SEMANTICA_UMBRAL = float(os.getenv("CACHE_SEMANTICA_UMBRAL", "0.95"))
+MEMORIA_BACKEND = os.getenv("MEMORIA_BACKEND", "sqlite")  # sqlite | proceso
+# Retención de trazas JSONL (scripts/purgar_logs.py)
+RETENCION_LOGS_DIAS = int(os.getenv("RETENCION_LOGS_DIAS", "30"))
+
+# Precios en USD por millón de tokens [entrada, salida]. PRECIOS_LLM (JSON) agrega o reemplaza modelos.
+# Un modelo sin precio deja el costo en None ("NO MEDIDO"): nunca se estima con el precio de otro modelo.
+PRECIOS_LLM = {
+    "gpt-4o-mini": [0.15, 0.60], "openai/gpt-4o-mini": [0.15, 0.60],
+    # Precio de lista del Paid Tier, USD por 1M de tokens (salida incluye razonamiento), según
+    # ai.google.dev/gemini-api/docs/pricing consultada el 2026-12-02. Con el Free Tier el gasto real es 0:
+    # el costo calculado es "equivalente a precio de lista", no un gasto.
+    "gemini-3.5-flash-lite": [0.30, 2.50],
+}
+PRECIOS_LLM.update(json.loads(os.getenv("PRECIOS_LLM", "{}") or "{}"))
+
+
+def costo_estimado_usd(modelo: str, tokens_in: Optional[int], tokens_out: Optional[int]) -> Optional[float]:
+    precio = PRECIOS_LLM.get(modelo)
+    if precio is None or tokens_in is None or tokens_out is None:
+        return None
+    return round((tokens_in * precio[0] + tokens_out * precio[1]) / 1_000_000, 8)
+
+
+# Variables de entorno que el código puede leer (tests/test_variables_entorno.py lo verifica).
+# La única clave permitida es OPENAI_API_KEY; el resto es configuración no secreta.
+VARIABLES_PERMITIDAS = frozenset({
+    "OPENAI_API_KEY", "OPENAI_BASE_URL", "MODEL_NAME",
+    "COMPROBANTES_DIR", "DB_PATH", "CHROMA_PERSIST_DIRECTORY", "EMBEDDING_MODEL_NAME", "LOCAL_EMBEDDING_MODEL",
+    "RAG_SIMILARITY_THRESHOLD", "LLM_TIMEOUT_S", "MAX_PASOS_POR_TURNO", "MAX_TOKENS_SESION", "MAX_TOKENS_MINUTO",
+    "CACHE_SEMANTICA", "CACHE_SEMANTICA_UMBRAL", "MEMORIA_BACKEND", "RETENCION_LOGS_DIAS", "PRECIOS_LLM",
+    "OBS_DIR", "OBS_OTEL", "OBS_SAL", "OBS_ACTIVO", "HF_HUB_OFFLINE", "TRANSFORMERS_OFFLINE", "PYTHONIOENCODING",
+})
+# Proveedores que el informe de EP2 declara soportados: solo este módulo los lee (pendiente en docs/TE_TOCA_A_TI.md)
+VARIABLES_HEREDADAS = frozenset({
+    "OPENROUTER_API_KEY", "OPENROUTER_BASE_URL", "GITHUB_TOKEN", "GITHUB_BASE_URL", "GROQ_API_KEY", "GROQ_BASE_URL",
+})
 
 # Tokens y URLs (Prioridad: OpenRouter -> OpenAI directo -> GitHub Models -> Groq)
 OPENROUTER_API_KEY = os.getenv("OPENROUTER_API_KEY")
@@ -88,19 +141,25 @@ def get_llm_credentials() -> Tuple[str, str]:
     return "mock-token", GITHUB_BASE_URL
 
 
+def llm_real_autorizado() -> bool:
+    """Para los scripts de medición: solo cuenta como LLM real el de OPENAI_API_KEY/OPENAI_BASE_URL."""
+    clave, base = get_llm_credentials()
+    return clave != "mock-token" and clave == (OPENAI_API_KEY or "").strip() and base == OPENAI_BASE_URL.strip()
+
+
 def get_llm(
     temperature: float = 0.1,
     model_name: Optional[str] = None,
     streaming: bool = False,
     max_tokens: int = 600,
-    timeout: float = 8.0
+    timeout: Optional[float] = None
 ):
     """
     Instancia y retorna un cliente ChatOpenAI con parámetros calibrados para estabilidad diagnóstica:
     - Soporte nativo para OpenRouter, OpenAI, GitHub Models y Groq.
     - temperature=0.1 (estabilidad diagnóstica y reducción de alucinaciones)
     - max_tokens=600 (control estricto de extensión y costo de tokens)
-    - timeout calibrado y fail-fast con degradación elegante
+    - timeout LLM_TIMEOUT_S (30 s por defecto) y fail-fast con degradación elegante
     """
     from langchain_openai import ChatOpenAI
 
@@ -118,15 +177,15 @@ def get_llm(
             "HTTP-Referer": "http://localhost:8501",
             "X-Title": "SaludConecta AI Agent"
         }
-        effective_timeout = timeout or 8.0
+        effective_timeout = timeout or LLM_TIMEOUT_S
         effective_retries = 1
     elif "groq.com" in base_url:
         chosen_model = model_name or "llama-3.3-70b-versatile"
-        effective_timeout = timeout or 6.0
+        effective_timeout = timeout or LLM_TIMEOUT_S
         effective_retries = 0
     else:
         chosen_model = model_name or DEFAULT_MODEL_NAME
-        effective_timeout = timeout or 4.0
+        effective_timeout = timeout or LLM_TIMEOUT_S
         effective_retries = 0
 
     logger.info(
@@ -155,7 +214,7 @@ def get_chat_model(
     model_name: Optional[str] = None,
     streaming: bool = False,
     max_tokens: int = 600,
-    timeout: float = 8.0
+    timeout: Optional[float] = None
 ):
     """
     Función canónica de interfaz para instanciar el modelo de chat (LLM).

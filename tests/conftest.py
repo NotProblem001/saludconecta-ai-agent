@@ -4,9 +4,14 @@ Aunque exista una API key real en .env, ningún test llega al proveedor LLM.
 """
 
 import json
+import os
+import tempfile
 from types import SimpleNamespace
 
 import pytest
+
+# Las trazas JSONL de la suite van a un directorio temporal, nunca a logs/ del repositorio
+os.environ.setdefault("OBS_DIR", tempfile.mkdtemp(prefix="saludconecta_obs_"))
 from langchain_core.messages import AIMessage
 
 from src.agent_orchestrator import SaludConectaAgent

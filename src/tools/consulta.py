@@ -5,7 +5,7 @@ Herramientas de consulta (solo lectura) - Red SaludConecta
 import re
 from typing import List, Optional
 
-from src.memory.long_term import MemoriaLargoPlazo
+from src.memory.long_term import memoria_largo_plazo
 from src.rag_engine import RAGEngine, synthesize_rag_response
 from src.tools.base import herramienta
 from src.tools.schemas import (
@@ -80,7 +80,7 @@ def consultar_disponibilidad_horas(e: EntradaDisponibilidad) -> SalidaDisponibil
 @herramienta("consulta", EntradaHistorial, SalidaHistorial)
 def consultar_historial_paciente(e: EntradaHistorial) -> SalidaHistorial:
     """Retorna citas pendientes, atenciones previas, indicaciones y preferencias del paciente."""
-    memoria = MemoriaLargoPlazo()
+    memoria = memoria_largo_plazo()
     paciente = memoria.obtener_paciente(e.paciente_id)
     if not paciente:
         return SalidaHistorial(ok=False, error="PACIENTE_DESCONOCIDO", mensaje="Paciente no registrado.")

@@ -1,0 +1,32 @@
+{
+  "generado": "2026-12-02T04:52:39",
+  "llm": "no aplica (solo embeddings)",
+  "backend": "st",
+  "modelo": "intfloat/multilingual-e5-small",
+  "carga_modelo_s": 18.82,
+  "rss_mb_proceso_base": 78.3,
+  "rss_mb_reposo_con_indice": 1348.2,
+  "rss_mb_tras_consultas": 1319.8,
+  "cabe_en_512_mb": false,
+  "latencia_retriever_ms": {
+    "n": 26,
+    "p50": 9.67,
+    "p95": 11.19
+  },
+  "umbral_calibrado": 0.89,
+  "prueba": {
+    "responde_bien": 2,
+    "abstiene_bien": 4,
+    "fp_fuera_corpus": 0,
+    "fp_seccion_erronea": 0,
+    "fn": 4,
+    "n_responder": 6,
+    "n_abstenerse": 4
+  },
+  "exactitud_prueba": 0.6,
+  "nota_cache": "tamaño del modelo en disco: medir en C:\\Users\\Matias\\.cache",
+  "codigo_commit": null,
+  "codigo_sucio": null,
+  "codigo_sucio_nota": "no registrado al generarse",
+  "nota_version": "generado con código anterior al código final (commit no registrado)"
+}

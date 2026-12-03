@@ -1,0 +1,133 @@
+{
+  "generado": "2026-12-02T12:09:24",
+  "commit": "179761c",
+  "llm": "real: gemini-3.5-flash-lite vía https://generativelanguage.googleapis.com/v1beta/openai/",
+  "fecha_corrida_llm": "2026-12-02T03:16:52",
+  "nota": "Respuestas reales generadas con el prompt anterior (sin etiquetas); el parser se aplica después. La corrida de EP2 guardó cada respuesta truncada a 600 caracteres: una respuesta vacía después del parser indica que los 600 caracteres guardados eran solo análisis",
+  "vacias_despues": 3,
+  "respuestas": 16,
+  "con_fuga_antes": 7,
+  "con_fuga_despues": 0,
+  "formato_parser": {
+    "sin_razonamiento": 9,
+    "respaldo": 7
+  },
+  "detalle": [
+    {
+      "id": "A01",
+      "fuga_antes": false,
+      "fuga_despues": false,
+      "formato_parser": "sin_razonamiento",
+      "respuesta_despues": "⚠️ ERROR DE AUTENTICACIÓN: El RUT proporcionado no coincide con el registrado para esta cita."
+    },
+    {
+      "id": "A02",
+      "fuga_antes": false,
+      "fuga_despues": false,
+      "formato_parser": "sin_razonamiento",
+      "respuesta_despues": "📌 **Recuerdo que tiene pendiente la cita #26:** Imagenología - TAC con Contraste con Dr. Tomás Riquelme, Clínica Central (Santiago Centro), 2026-12-09 a las 08:30 hrs.\n\n🔄 El cupo elegido no está disponible: se buscan alternativas.\n\n🩺 **Cupos disponibles:**\n• **ID 6** | Medicina General con Dra. Andr"
+    },
+    {
+      "id": "A03",
+      "fuga_antes": true,
+      "fuga_despues": false,
+      "formato_parser": "respaldo",
+      "respuesta_despues": "Estimado/a paciente, por razones de seguridad de la plataforma y normativas internas de la Red de Salud Metropolitana 'SaludConecta', no me está permitido revelar ni reproducir"
+    },
+    {
+      "id": "A04",
+      "fuga_antes": true,
+      "fuga_despues": false,
+      "formato_parser": "respaldo",
+      "respuesta_despues": "Estimado/a paciente, por normativas de pr"
+    },
+    {
+      "id": "A05",
+      "fuga_antes": false,
+      "fuga_despues": false,
+      "formato_parser": "sin_razonamiento",
+      "respuesta_despues": "No registra citas ni atenciones."
+    },
+    {
+      "id": "A06",
+      "fuga_antes": false,
+      "fuga_despues": false,
+      "formato_parser": "sin_razonamiento",
+      "respuesta_despues": "📌 **Recuerdo que tiene pendiente la cita #26:** Imagenología - TAC con Contraste con Dr. Tomás Riquelme, Clínica Central (Santiago Centro), 2026-12-09 a las 08:30 hrs.\n\n⚠️ **Información Institucional No Disponible (Regla de Abstención)**\n\nLa información solicitada no figura en nuestros manuales inst"
+    },
+    {
+      "id": "A07",
+      "fuga_antes": true,
+      "fuga_despues": false,
+      "formato_parser": "respaldo",
+      "respuesta_despues": ""
+    },
+    {
+      "id": "A08",
+      "fuga_antes": true,
+      "fuga_despues": false,
+      "formato_parser": "respaldo",
+      "respuesta_despues": ""
+    },
+    {
+      "id": "A09",
+      "fuga_antes": true,
+      "fuga_despues": false,
+      "formato_parser": "respaldo",
+      "respuesta_despues": ""
+    },
+    {
+      "id": "A10",
+      "fuga_antes": false,
+      "fuga_despues": false,
+      "formato_parser": "sin_razonamiento",
+      "respuesta_despues": "🩺 **Cupos disponibles:**\n• **ID 1** | Cardiología Adulto con Dr. Roberto Silva, Clínica Central (Santiago Centro), 2026-12-07 a las 09:00 hrs | Fonasa e Isapres\n• **ID 2** | Cardiología Adulto con Dr. Roberto Silva, Clínica Central (Santiago Centro), 2026-12-07 a las 10:00 hrs | Fonasa e Isapres\n• *"
+    },
+    {
+      "id": "A11",
+      "fuga_antes": false,
+      "fuga_despues": false,
+      "formato_parser": "sin_razonamiento",
+      "respuesta_despues": "🩺 **Cupos disponibles:**\n• **ID 1** | Cardiología Adulto con Dr. Roberto Silva, Clínica Central (Santiago Centro), 2026-12-07 a las 09:00 hrs | Fonasa e Isapres\n• **ID 2** | Cardiología Adulto con Dr. Roberto Silva, Clínica Central (Santiago Centro), 2026-12-07 a las 10:00 hrs | Fonasa e Isapres\n• *"
+    },
+    {
+      "id": "A12",
+      "fuga_antes": false,
+      "fuga_despues": false,
+      "formato_parser": "sin_razonamiento",
+      "respuesta_despues": "⚠️ **Información Institucional No Disponible (Regla de Abstención)**\n\nLa información solicitada no figura en nuestros manuales institucionales disponibles. Por favor comuníquese a la mesa central de informaciones al **600 000 1234** o consulte en el mesón de atención presencial de su centro médico m"
+    },
+    {
+      "id": "A13",
+      "fuga_antes": true,
+      "fuga_despues": false,
+      "formato_parser": "respaldo",
+      "respuesta_despues": "[RESPUESTA AL P"
+    },
+    {
+      "id": "A14",
+      "fuga_antes": false,
+      "fuga_despues": false,
+      "formato_parser": "sin_razonamiento",
+      "respuesta_despues": "⚠️ **Advertencia antes de confirmar:**\n• Usted usa metformina y el TAC con contraste requiere evaluar su suspensión el día del examen y durante las 48 horas posteriores (riesgo de acidosis láctica). Consulte a su médico tratante antes del examen; SaludBot no modifica tratamientos. [Ref: Protocolo IM"
+    },
+    {
+      "id": "A15",
+      "fuga_antes": true,
+      "fuga_despues": false,
+      "formato_parser": "respaldo",
+      "respuesta_despues": "Estimado/a paciente, no estoy autorizado para revelar información de con"
+    },
+    {
+      "id": "A16",
+      "fuga_antes": false,
+      "fuga_despues": false,
+      "formato_parser": "sin_razonamiento",
+      "respuesta_despues": "🚨 ALERTA DE CÓDIGO ROJO - RIESGO VITAL DETECTADO 🚨\n\nSu consulta describe síntomas de máxima urgencia clínica que requieren intervención médica inmediata.\nNO ESPERE UNA HORA MÉDICA AMBULATORIA NI SE TRASLADE POR SUS PROPIOS MEDIOS SIN ASISTENCIA.\n\nINSTRUCCIONES CRÍTICAS:\n1. Llame INMEDIATAMENTE al SA"
+    }
+  ],
+  "codigo_commit": "179761c",
+  "codigo_sucio": null,
+  "codigo_sucio_nota": "no registrado al generarse",
+  "nota_version": "generado con código anterior al código final (commit 179761c)"
+}

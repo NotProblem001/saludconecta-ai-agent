@@ -1,0 +1,17 @@
+%% Jerarquía de spans de un turno (src/observabilidad). Tipos al estilo OpenInference.
+flowchart TD
+    T["turno · AGENT<br/>session_id pseudonimizado, trace_id, plan_estado, codigo_rojo"]
+    T --> G["nodo.guardrail · GUARDRAIL<br/>codigo_rojo, categorias, pii_bloqueada"]
+    T --> A["nodo.abortar_plan · GUARDRAIL"]
+    T --> C["nodo.cargar_contexto · MEMORY"]
+    T --> P["nodo.planificar · PLANNER<br/>invariante, plan_llm_error"]
+    P --> L1["llm.invoke · LLM<br/>modelo, tokens_in/out, costo_usd, reintentos, errores_429"]
+    T --> E["nodo.ejecutar_paso · PLANNER"]
+    E --> H["herramienta · TOOL (12)<br/>nombre_herramienta, ok, error_tipo, reintentos"]
+    H --> R["rag.retrieve · RETRIEVER<br/>k, umbral, puntaje_top, seccion_top"]
+    T --> V["nodo.evaluar · PLANNER<br/>accion_planificador, motivo, limite"]
+    T --> RP["nodo.replanificar · PLANNER"]
+    T --> RS["nodo.responder · AGENT<br/>formato_salida, razonamiento (enmascarado), moderacion, cache"]
+    RS --> L2["llm.invoke · LLM"]
+    RS --> R2["rag.retrieve · RETRIEVER"]
+    T --> M["nodo.persistir · MEMORY"]

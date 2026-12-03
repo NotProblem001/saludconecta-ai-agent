@@ -1,0 +1,923 @@
+{
+  "generado": "2026-12-02T03:14:03",
+  "commit": "6d4d635",
+  "modo_llm": "real: gemini-3.5-flash-lite vía https://generativelanguage.googleapis.com/v1beta/openai/",
+  "paciente": "PAC-001",
+  "invariantes_aplicadas_a_todo_plan": [
+    "1. Solo herramientas registradas",
+    "2. Sin RUT, nombre ni teléfono en los argumentos",
+    "3. Reserva o reprogramación precedida de solicitar_datos y validar_reglas",
+    "4. Cancelación precedida de solicitar_datos",
+    "5. Consulta de preparación pasa por el RAG",
+    "6. Cada intención incluye su paso clave; elegir_cupo exige búsqueda previa",
+    "7. El plan del LLM concuerda con la intención reconocida por las reglas"
+  ],
+  "pii": "RUT, teléfono, correo y nombre enmascarados; los argumentos de la traza ya excluyen campos personales",
+  "sesiones": [
+    {
+      "session_id": "33aa14dd",
+      "recordatorio_inicial": "",
+      "turnos": [
+        {
+          "mensaje": "Necesito un TAC de abdomen con contraste en Maipú",
+          "respuesta": "🔄 Sin cupos en Maipú: se amplía a otras sedes.\n\n🩺 **Cupos disponibles:**\n• **ID 26** | Imagenología - TAC con Contraste con Dr. Tomás Riquelme, Clínica Central (Santiago Centro), 2026-12-09 a las 08:30 hrs | Fonasa e Isapres\n• **ID 27** | Imagenología - TAC con Contraste con Dr. Tomás Riquelme, Clínica Central (Santiago Centro), 2026-12-09 a las 15:00 hrs | Fonasa e Isapres\n• **ID 28** | Imagenología - TAC con Contraste con Dra. Daniela Muñoz, Centro Médico La Florida (La Florida), 2026-12-10 a las 09:30 hrs | Fonasa e Isapres\n\n*Indique el ID del cupo que prefiere.*",
+          "codigo_rojo": false,
+          "grounding_found": null,
+          "plan": {
+            "origen": "llm",
+            "version": 2,
+            "intencion": "agendar",
+            "pasos": [
+              {
+                "herramienta": "clasificar_solicitud",
+                "estado": "hecho"
+              },
+              {
+                "herramienta": "solicitar_datos",
+                "estado": "hecho"
+              },
+              {
+                "herramienta": "consultar_disponibilidad_horas",
+                "estado": "hecho"
+              },
+              {
+                "herramienta": "elegir_cupo",
+                "estado": "esperando"
+              },
+              {
+                "herramienta": "validar_reglas",
+                "estado": "pendiente"
+              },
+              {
+                "herramienta": "reservar_cita_medica",
+                "estado": "pendiente"
+              },
+              {
+                "herramienta": "generar_comprobante",
+                "estado": "pendiente"
+              },
+              {
+                "herramienta": "registrar_atencion",
+                "estado": "pendiente"
+              }
+            ]
+          },
+          "eventos": [
+            {
+              "turno": 1,
+              "tipo": "MEMORIA",
+              "motivo": "Contexto cargado: 0 cita(s) pendiente(s), 0 atención(es), 0 preferencia(s)",
+              "paso": null,
+              "detalle": {}
+            },
+            {
+              "turno": 1,
+              "tipo": "PLAN_INICIAL",
+              "motivo": "Agendar un TAC de abdomen con contraste en la comuna de Maipú (origen: llm)",
+              "paso": null,
+              "detalle": {
+                "pasos": [
+                  "clasificar_solicitud",
+                  "solicitar_datos",
+                  "consultar_disponibilidad_horas",
+                  "elegir_cupo",
+                  "validar_reglas",
+                  "reservar_cita_medica",
+                  "generar_comprobante",
+                  "registrar_atencion"
+                ],
+                "busqueda": {
+                  "especialidad": "Imagenología - TAC con Contraste",
+                  "franja": null
+                }
+              }
+            },
+            {
+              "turno": 1,
+              "tipo": "HERRAMIENTA",
+              "motivo": "ok=True error=None",
+              "paso": "clasificar_solicitud",
+              "detalle": {
+                "args": {
+                  "texto": "Necesito un TAC de abdomen con contraste en Maipú"
+                }
+              }
+            },
+            {
+              "turno": 1,
+              "tipo": "DECISION",
+              "motivo": "continuar: Paso completado",
+              "paso": "clasificar_solicitud",
+              "detalle": {}
+            },
+            {
+              "turno": 1,
+              "tipo": "PASO_INTERNO",
+              "motivo": "Solicitar los datos faltantes al paciente",
+              "paso": "solicitar_datos",
+              "detalle": {
+                "estado": "hecho"
+              }
+            },
+            {
+              "turno": 1,
+              "tipo": "DECISION",
+              "motivo": "continuar: Paso completado",
+              "paso": "solicitar_datos",
+              "detalle": {}
+            },
+            {
+              "turno": 1,
+              "tipo": "HERRAMIENTA",
+              "motivo": "ok=True error=None",
+              "paso": "consultar_disponibilidad_horas",
+              "detalle": {
+                "args": {
+                  "especialidad": "Imagenología - TAC con Contraste",
+                  "comuna": "Maipú",
+                  "franja": null
+                }
+              }
+            },
+            {
+              "turno": 1,
+              "tipo": "DECISION",
+              "motivo": "replanificar: SIN_CUPOS",
+              "paso": "consultar_disponibilidad_horas",
+              "detalle": {}
+            },
+            {
+              "turno": 1,
+              "tipo": "REPLAN",
+              "motivo": "sin cupos en Maipú: se amplía a otras sedes",
+              "paso": "consultar_disponibilidad_horas",
+              "detalle": {
+                "motivo_codigo": "SIN_CUPOS",
+                "version": 2,
+                "pasos": [
+                  "clasificar_solicitud",
+                  "solicitar_datos",
+                  "consultar_disponibilidad_horas",
+                  "elegir_cupo",
+                  "validar_reglas",
+                  "reservar_cita_medica",
+                  "generar_comprobante",
+                  "registrar_atencion"
+                ]
+              }
+            },
+            {
+              "turno": 1,
+              "tipo": "HERRAMIENTA",
+              "motivo": "ok=True error=None",
+              "paso": "consultar_disponibilidad_horas",
+              "detalle": {
+                "args": {
+                  "especialidad": "Imagenología - TAC con Contraste",
+                  "franja": null
+                }
+              }
+            },
+            {
+              "turno": 1,
+              "tipo": "DECISION",
+              "motivo": "continuar: Paso completado",
+              "paso": "consultar_disponibilidad_horas",
+              "detalle": {}
+            },
+            {
+              "turno": 1,
+              "tipo": "PASO_INTERNO",
+              "motivo": "Esperar que el paciente elija un cupo",
+              "paso": "elegir_cupo",
+              "detalle": {
+                "estado": "esperando"
+              }
+            },
+            {
+              "turno": 1,
+              "tipo": "DECISION",
+              "motivo": "esperar: elegir_cupo: falta información del paciente",
+              "paso": "elegir_cupo",
+              "detalle": {}
+            }
+          ]
+        },
+        {
+          "mensaje": "la cita 26",
+          "respuesta": "⚠️ **Advertencia antes de confirmar:**\n• Usted usa metformina y el TAC con contraste requiere evaluar su suspensión el día del examen y durante las 48 horas posteriores (riesgo de acidosis láctica). Consulte a su médico tratante antes del examen; SaludBot no modifica tratamientos. [Ref: Protocolo IMG-102]\n\nResponda **confirmo** para mantener el agendamiento o **no** para detenerlo.",
+          "codigo_rojo": false,
+          "grounding_found": null,
+          "plan": {
+            "origen": "llm",
+            "version": 3,
+            "intencion": "agendar",
+            "pasos": [
+              {
+                "herramienta": "clasificar_solicitud",
+                "estado": "hecho"
+              },
+              {
+                "herramienta": "solicitar_datos",
+                "estado": "hecho"
+              },
+              {
+                "herramienta": "consultar_disponibilidad_horas",
+                "estado": "hecho"
+              },
+              {
+                "herramienta": "elegir_cupo",
+                "estado": "hecho"
+              },
+              {
+                "herramienta": "validar_reglas",
+                "estado": "hecho"
+              },
+              {
+                "herramienta": "advertir_y_confirmar",
+                "estado": "esperando"
+              },
+              {
+                "herramienta": "reservar_cita_medica",
+                "estado": "pendiente"
+              },
+              {
+                "herramienta": "generar_comprobante",
+                "estado": "pendiente"
+              },
+              {
+                "herramienta": "registrar_atencion",
+                "estado": "pendiente"
+              }
+            ]
+          },
+          "eventos": [
+            {
+              "turno": 2,
+              "tipo": "REANUDACION",
+              "motivo": "El paciente entregó lo solicitado",
+              "paso": "elegir_cupo",
+              "detalle": {}
+            },
+            {
+              "turno": 2,
+              "tipo": "PASO_INTERNO",
+              "motivo": "Esperar que el paciente elija un cupo",
+              "paso": "elegir_cupo",
+              "detalle": {
+                "estado": "hecho"
+              }
+            },
+            {
+              "turno": 2,
+              "tipo": "DECISION",
+              "motivo": "continuar: Paso completado",
+              "paso": "elegir_cupo",
+              "detalle": {}
+            },
+            {
+              "turno": 2,
+              "tipo": "HERRAMIENTA",
+              "motivo": "ok=True error=None",
+              "paso": "validar_reglas",
+              "detalle": {
+                "args": {
+                  "cita_id": 26,
+                  "paciente_rut": "***",
+                  "farmacos": [
+                    "metformina"
+                  ],
+                  "alergias": []
+                }
+              }
+            },
+            {
+              "turno": 2,
+              "tipo": "DECISION",
+              "motivo": "replanificar: CONFLICTO_PREPARACION",
+              "paso": "validar_reglas",
+              "detalle": {}
+            },
+            {
+              "turno": 2,
+              "tipo": "REPLAN",
+              "motivo": "conflicto de preparación: se agrega advertencia antes de confirmar",
+              "paso": "validar_reglas",
+              "detalle": {
+                "motivo_codigo": "CONFLICTO_PREPARACION",
+                "version": 3,
+                "pasos": [
+                  "clasificar_solicitud",
+                  "solicitar_datos",
+                  "consultar_disponibilidad_horas",
+                  "elegir_cupo",
+                  "validar_reglas",
+                  "advertir_y_confirmar",
+                  "reservar_cita_medica",
+                  "generar_comprobante",
+                  "registrar_atencion"
+                ]
+              }
+            },
+            {
+              "turno": 2,
+              "tipo": "PASO_INTERNO",
+              "motivo": "Advertir el conflicto y esperar confirmación del paciente.",
+              "paso": "advertir_y_confirmar",
+              "detalle": {
+                "estado": "esperando"
+              }
+            },
+            {
+              "turno": 2,
+              "tipo": "DECISION",
+              "motivo": "esperar: advertir_y_confirmar: falta información del paciente",
+              "paso": "advertir_y_confirmar",
+              "detalle": {}
+            }
+          ]
+        },
+        {
+          "mensaje": "confirmo",
+          "respuesta": "✅ RESERVA CONFIRMADA EXITOSAMENTE:\n• Código de Cita: #26\n• Especialidad: Imagenología - TAC con Contraste\n• Profesional: Dr. Tomás Riquelme\n• Centro de Atención: Clínica Central (Santiago Centro)\n• Fecha y Hora: 2026-12-09 a las 08:30 hrs\n• Paciente: [NOMBRE_PROTEGIDO] (RUT: [RUT_PROTEGIDO])\n• Teléfono de Contacto: [TELEFONO_PROTEGIDO]\nRecuerde presentarse 15 minutos antes de la hora indicada con su documento de identidad.\n\n🧾 **Indicaciones registradas:**\n• Usted usa metformina y el TAC con contraste requiere evaluar su suspensión el día del examen y durante las 48 horas posteriores (riesgo de acidosis láctica). Consulte a su médico tratante antes del examen; SaludBot no modifica tratamientos.\n• Ayuno absoluto de 6 horas (sólidos y líquidos) y creatinina sérica vigente si corresponde.\n\n📄 Comprobante generado: comprobante_cita26_20261202031401429408.txt",
+          "codigo_rojo": false,
+          "grounding_found": null,
+          "plan": {
+            "origen": "llm",
+            "version": 3,
+            "intencion": "agendar",
+            "pasos": [
+              {
+                "herramienta": "clasificar_solicitud",
+                "estado": "hecho"
+              },
+              {
+                "herramienta": "solicitar_datos",
+                "estado": "hecho"
+              },
+              {
+                "herramienta": "consultar_disponibilidad_horas",
+                "estado": "hecho"
+              },
+              {
+                "herramienta": "elegir_cupo",
+                "estado": "hecho"
+              },
+              {
+                "herramienta": "validar_reglas",
+                "estado": "hecho"
+              },
+              {
+                "herramienta": "advertir_y_confirmar",
+                "estado": "hecho"
+              },
+              {
+                "herramienta": "reservar_cita_medica",
+                "estado": "hecho"
+              },
+              {
+                "herramienta": "generar_comprobante",
+                "estado": "hecho"
+              },
+              {
+                "herramienta": "registrar_atencion",
+                "estado": "hecho"
+              }
+            ]
+          },
+          "eventos": [
+            {
+              "turno": 3,
+              "tipo": "REANUDACION",
+              "motivo": "El paciente entregó lo solicitado",
+              "paso": "advertir_y_confirmar",
+              "detalle": {}
+            },
+            {
+              "turno": 3,
+              "tipo": "PASO_INTERNO",
+              "motivo": "Advertir el conflicto y esperar confirmación del paciente.",
+              "paso": "advertir_y_confirmar",
+              "detalle": {
+                "estado": "hecho"
+              }
+            },
+            {
+              "turno": 3,
+              "tipo": "DECISION",
+              "motivo": "continuar: Paso completado",
+              "paso": "advertir_y_confirmar",
+              "detalle": {}
+            },
+            {
+              "turno": 3,
+              "tipo": "HERRAMIENTA",
+              "motivo": "ok=True error=None",
+              "paso": "reservar_cita_medica",
+              "detalle": {
+                "args": {
+                  "cita_id": 26,
+                  "paciente_rut": "***",
+                  "paciente_nombre": "***",
+                  "paciente_telefono": "***"
+                }
+              }
+            },
+            {
+              "turno": 3,
+              "tipo": "DECISION",
+              "motivo": "continuar: Paso completado",
+              "paso": "reservar_cita_medica",
+              "detalle": {}
+            },
+            {
+              "turno": 3,
+              "tipo": "HERRAMIENTA",
+              "motivo": "ok=True error=None",
+              "paso": "generar_comprobante",
+              "detalle": {
+                "args": {
+                  "cita_id": 26,
+                  "paciente_id": "PAC-001",
+                  "indicaciones": [
+                    "Usted usa metformina y el TAC con contraste requiere evaluar su suspensión el día del examen y durante las 48 horas posteriores (riesgo de acidosis láctica). Consulte a su médico tratante antes del examen; SaludBot no modifica tratamientos.",
+                    "Ayuno absoluto de 6 horas (sólidos y líquidos) y creatinina sérica vigente si corresponde."
+                  ]
+                }
+              }
+            },
+            {
+              "turno": 3,
+              "tipo": "DECISION",
+              "motivo": "continuar: Paso completado",
+              "paso": "generar_comprobante",
+              "detalle": {}
+            },
+            {
+              "turno": 3,
+              "tipo": "HERRAMIENTA",
+              "motivo": "ok=True error=None",
+              "paso": "registrar_atencion",
+              "detalle": {
+                "args": {
+                  "paciente_id": "PAC-001",
+                  "tipo": "agendar",
+                  "cita_id": 26,
+                  "resumen": "Agendar un TAC de abdomen con contraste en la comuna de Maipú (cita #26, Imagenología - TAC con Contraste)"
+                }
+              }
+            },
+            {
+              "turno": 3,
+              "tipo": "DECISION",
+              "motivo": "finalizar: Plan completado",
+              "paso": "registrar_atencion",
+              "detalle": {}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "session_id": "12d5cd3f",
+      "recordatorio_inicial": "📌 **Recuerdo que tiene pendiente la cita #26:** Imagenología - TAC con Contraste con Dr. Tomás Riquelme, Clínica Central (Santiago Centro), 2026-12-09 a las 08:30 hrs.\n🧾 *Preparación entregada:* Usted usa metformina y el TAC con contraste requiere evaluar su suspensión el día del examen y durante las 48 horas posteriores (riesgo de acidosis láctica). Consulte a su médico tratante antes del examen; SaludBot no modifica tratamientos. Ayuno absoluto de 6 horas (sólidos y líquidos) y creatinina sérica vigente si corresponde.",
+      "turnos": [
+        {
+          "mensaje": "Quiero reprogramar mi cita",
+          "respuesta": "📌 **Recuerdo que tiene pendiente la cita #26:** Imagenología - TAC con Contraste con Dr. Tomás Riquelme, Clínica Central (Santiago Centro), 2026-12-09 a las 08:30 hrs.\n🧾 *Preparación entregada:* Usted usa metformina y el TAC con contraste requiere evaluar su suspensión el día del examen y durante las 48 horas posteriores (riesgo de acidosis láctica). Consulte a su médico tratante antes del examen; SaludBot no modifica tratamientos. Ayuno absoluto de 6 horas (sólidos y líquidos) y creatinina sérica vigente si corresponde.\n\n🔄 Sin cupos en horario de mañana: se amplía a cualquier horario.\n\n🩺 **Cupos disponibles:**\n• **ID 27** | Imagenología - TAC con Contraste con Dr. Tomás Riquelme, Clínica Central (Santiago Centro), 2026-12-09 a las 15:00 hrs | Fonasa e Isapres\n\n*Indique el ID del cupo que prefiere.*",
+          "codigo_rojo": false,
+          "grounding_found": null,
+          "plan": {
+            "origen": "llm",
+            "version": 2,
+            "intencion": "reprogramar",
+            "pasos": [
+              {
+                "herramienta": "solicitar_datos",
+                "estado": "hecho"
+              },
+              {
+                "herramienta": "consultar_disponibilidad_horas",
+                "estado": "hecho"
+              },
+              {
+                "herramienta": "elegir_cupo",
+                "estado": "esperando"
+              },
+              {
+                "herramienta": "validar_reglas",
+                "estado": "pendiente"
+              },
+              {
+                "herramienta": "reprogramar_cita",
+                "estado": "pendiente"
+              },
+              {
+                "herramienta": "generar_comprobante",
+                "estado": "pendiente"
+              },
+              {
+                "herramienta": "registrar_atencion",
+                "estado": "pendiente"
+              }
+            ]
+          },
+          "eventos": [
+            {
+              "turno": 1,
+              "tipo": "MEMORIA",
+              "motivo": "Contexto cargado: 1 cita(s) pendiente(s), 1 atención(es), 2 preferencia(s)",
+              "paso": null,
+              "detalle": {}
+            },
+            {
+              "turno": 1,
+              "tipo": "PREFERENCIA",
+              "motivo": "Se usa la sede preferida: Santiago Centro",
+              "paso": null,
+              "detalle": {}
+            },
+            {
+              "turno": 1,
+              "tipo": "PLAN_INICIAL",
+              "motivo": "Reprogramar la cita pendiente del paciente (origen: llm)",
+              "paso": null,
+              "detalle": {
+                "pasos": [
+                  "solicitar_datos",
+                  "consultar_disponibilidad_horas",
+                  "elegir_cupo",
+                  "validar_reglas",
+                  "reprogramar_cita",
+                  "generar_comprobante",
+                  "registrar_atencion"
+                ],
+                "busqueda": {
+                  "especialidad": "Imagenología - TAC con Contraste",
+                  "comuna": "Santiago Centro"
+                }
+              }
+            },
+            {
+              "turno": 1,
+              "tipo": "PASO_INTERNO",
+              "motivo": "Solicitar datos de la cita a reprogramar",
+              "paso": "solicitar_datos",
+              "detalle": {
+                "estado": "hecho"
+              }
+            },
+            {
+              "turno": 1,
+              "tipo": "DECISION",
+              "motivo": "continuar: Paso completado",
+              "paso": "solicitar_datos",
+              "detalle": {}
+            },
+            {
+              "turno": 1,
+              "tipo": "HERRAMIENTA",
+              "motivo": "ok=True error=None",
+              "paso": "consultar_disponibilidad_horas",
+              "detalle": {
+                "args": {
+                  "especialidad": "Imagenología - TAC con Contraste",
+                  "comuna": "Santiago Centro",
+                  "franja": "mañana"
+                }
+              }
+            },
+            {
+              "turno": 1,
+              "tipo": "DECISION",
+              "motivo": "replanificar: SIN_CUPOS",
+              "paso": "consultar_disponibilidad_horas",
+              "detalle": {}
+            },
+            {
+              "turno": 1,
+              "tipo": "REPLAN",
+              "motivo": "sin cupos en horario de mañana: se amplía a cualquier horario",
+              "paso": "consultar_disponibilidad_horas",
+              "detalle": {
+                "motivo_codigo": "SIN_CUPOS",
+                "version": 2,
+                "pasos": [
+                  "solicitar_datos",
+                  "consultar_disponibilidad_horas",
+                  "elegir_cupo",
+                  "validar_reglas",
+                  "reprogramar_cita",
+                  "generar_comprobante",
+                  "registrar_atencion"
+                ]
+              }
+            },
+            {
+              "turno": 1,
+              "tipo": "HERRAMIENTA",
+              "motivo": "ok=True error=None",
+              "paso": "consultar_disponibilidad_horas",
+              "detalle": {
+                "args": {
+                  "especialidad": "Imagenología - TAC con Contraste",
+                  "comuna": "Santiago Centro"
+                }
+              }
+            },
+            {
+              "turno": 1,
+              "tipo": "DECISION",
+              "motivo": "continuar: Paso completado",
+              "paso": "consultar_disponibilidad_horas",
+              "detalle": {}
+            },
+            {
+              "turno": 1,
+              "tipo": "PASO_INTERNO",
+              "motivo": "Esperar que el paciente elija el nuevo cupo",
+              "paso": "elegir_cupo",
+              "detalle": {
+                "estado": "esperando"
+              }
+            },
+            {
+              "turno": 1,
+              "tipo": "DECISION",
+              "motivo": "esperar: elegir_cupo: falta información del paciente",
+              "paso": "elegir_cupo",
+              "detalle": {}
+            }
+          ]
+        },
+        {
+          "mensaje": "la cita 27",
+          "respuesta": "⚠️ **Advertencia antes de confirmar:**\n• Usted usa metformina y el TAC con contraste requiere evaluar su suspensión el día del examen y durante las 48 horas posteriores (riesgo de acidosis láctica). Consulte a su médico tratante antes del examen; SaludBot no modifica tratamientos. [Ref: Protocolo IMG-102]\n\nResponda **confirmo** para mantener el agendamiento o **no** para detenerlo.",
+          "codigo_rojo": false,
+          "grounding_found": null,
+          "plan": {
+            "origen": "llm",
+            "version": 3,
+            "intencion": "reprogramar",
+            "pasos": [
+              {
+                "herramienta": "solicitar_datos",
+                "estado": "hecho"
+              },
+              {
+                "herramienta": "consultar_disponibilidad_horas",
+                "estado": "hecho"
+              },
+              {
+                "herramienta": "elegir_cupo",
+                "estado": "hecho"
+              },
+              {
+                "herramienta": "validar_reglas",
+                "estado": "hecho"
+              },
+              {
+                "herramienta": "advertir_y_confirmar",
+                "estado": "esperando"
+              },
+              {
+                "herramienta": "reprogramar_cita",
+                "estado": "pendiente"
+              },
+              {
+                "herramienta": "generar_comprobante",
+                "estado": "pendiente"
+              },
+              {
+                "herramienta": "registrar_atencion",
+                "estado": "pendiente"
+              }
+            ]
+          },
+          "eventos": [
+            {
+              "turno": 2,
+              "tipo": "REANUDACION",
+              "motivo": "El paciente entregó lo solicitado",
+              "paso": "elegir_cupo",
+              "detalle": {}
+            },
+            {
+              "turno": 2,
+              "tipo": "PASO_INTERNO",
+              "motivo": "Esperar que el paciente elija el nuevo cupo",
+              "paso": "elegir_cupo",
+              "detalle": {
+                "estado": "hecho"
+              }
+            },
+            {
+              "turno": 2,
+              "tipo": "DECISION",
+              "motivo": "continuar: Paso completado",
+              "paso": "elegir_cupo",
+              "detalle": {}
+            },
+            {
+              "turno": 2,
+              "tipo": "HERRAMIENTA",
+              "motivo": "ok=True error=None",
+              "paso": "validar_reglas",
+              "detalle": {
+                "args": {
+                  "cita_id": 27,
+                  "paciente_rut": "***",
+                  "farmacos": [
+                    "metformina"
+                  ],
+                  "alergias": []
+                }
+              }
+            },
+            {
+              "turno": 2,
+              "tipo": "DECISION",
+              "motivo": "replanificar: CONFLICTO_PREPARACION",
+              "paso": "validar_reglas",
+              "detalle": {}
+            },
+            {
+              "turno": 2,
+              "tipo": "REPLAN",
+              "motivo": "conflicto de preparación: se agrega advertencia antes de confirmar",
+              "paso": "validar_reglas",
+              "detalle": {
+                "motivo_codigo": "CONFLICTO_PREPARACION",
+                "version": 3,
+                "pasos": [
+                  "solicitar_datos",
+                  "consultar_disponibilidad_horas",
+                  "elegir_cupo",
+                  "validar_reglas",
+                  "advertir_y_confirmar",
+                  "reprogramar_cita",
+                  "generar_comprobante",
+                  "registrar_atencion"
+                ]
+              }
+            },
+            {
+              "turno": 2,
+              "tipo": "PASO_INTERNO",
+              "motivo": "Advertir el conflicto y esperar confirmación del paciente.",
+              "paso": "advertir_y_confirmar",
+              "detalle": {
+                "estado": "esperando"
+              }
+            },
+            {
+              "turno": 2,
+              "tipo": "DECISION",
+              "motivo": "esperar: advertir_y_confirmar: falta información del paciente",
+              "paso": "advertir_y_confirmar",
+              "detalle": {}
+            }
+          ]
+        },
+        {
+          "mensaje": "confirmo",
+          "respuesta": "✅ REPROGRAMACIÓN EXITOSA: la cita #26 se movió al cupo #27: Imagenología - TAC con Contraste con Dr. Tomás Riquelme, Clínica Central (Santiago Centro), 2026-12-09 a las 15:00 hrs.\n\n🧾 **Indicaciones registradas:**\n• Usted usa metformina y el TAC con contraste requiere evaluar su suspensión el día del examen y durante las 48 horas posteriores (riesgo de acidosis láctica). Consulte a su médico tratante antes del examen; SaludBot no modifica tratamientos.\n• Ayuno absoluto de 6 horas (sólidos y líquidos) y creatinina sérica vigente si corresponde.\n\n📄 Comprobante generado: comprobante_cita27_20261202031403247407.txt",
+          "codigo_rojo": false,
+          "grounding_found": null,
+          "plan": {
+            "origen": "llm",
+            "version": 3,
+            "intencion": "reprogramar",
+            "pasos": [
+              {
+                "herramienta": "solicitar_datos",
+                "estado": "hecho"
+              },
+              {
+                "herramienta": "consultar_disponibilidad_horas",
+                "estado": "hecho"
+              },
+              {
+                "herramienta": "elegir_cupo",
+                "estado": "hecho"
+              },
+              {
+                "herramienta": "validar_reglas",
+                "estado": "hecho"
+              },
+              {
+                "herramienta": "advertir_y_confirmar",
+                "estado": "hecho"
+              },
+              {
+                "herramienta": "reprogramar_cita",
+                "estado": "hecho"
+              },
+              {
+                "herramienta": "generar_comprobante",
+                "estado": "hecho"
+              },
+              {
+                "herramienta": "registrar_atencion",
+                "estado": "hecho"
+              }
+            ]
+          },
+          "eventos": [
+            {
+              "turno": 3,
+              "tipo": "REANUDACION",
+              "motivo": "El paciente entregó lo solicitado",
+              "paso": "advertir_y_confirmar",
+              "detalle": {}
+            },
+            {
+              "turno": 3,
+              "tipo": "PASO_INTERNO",
+              "motivo": "Advertir el conflicto y esperar confirmación del paciente.",
+              "paso": "advertir_y_confirmar",
+              "detalle": {
+                "estado": "hecho"
+              }
+            },
+            {
+              "turno": 3,
+              "tipo": "DECISION",
+              "motivo": "continuar: Paso completado",
+              "paso": "advertir_y_confirmar",
+              "detalle": {}
+            },
+            {
+              "turno": 3,
+              "tipo": "HERRAMIENTA",
+              "motivo": "ok=True error=None",
+              "paso": "reprogramar_cita",
+              "detalle": {
+                "args": {
+                  "cita_actual": 26,
+                  "cita_id": 27,
+                  "paciente_rut": "***"
+                }
+              }
+            },
+            {
+              "turno": 3,
+              "tipo": "DECISION",
+              "motivo": "continuar: Paso completado",
+              "paso": "reprogramar_cita",
+              "detalle": {}
+            },
+            {
+              "turno": 3,
+              "tipo": "HERRAMIENTA",
+              "motivo": "ok=True error=None",
+              "paso": "generar_comprobante",
+              "detalle": {
+                "args": {
+                  "cita_id": 27,
+                  "paciente_id": "PAC-001",
+                  "indicaciones": [
+                    "Usted usa metformina y el TAC con contraste requiere evaluar su suspensión el día del examen y durante las 48 horas posteriores (riesgo de acidosis láctica). Consulte a su médico tratante antes del examen; SaludBot no modifica tratamientos.",
+                    "Ayuno absoluto de 6 horas (sólidos y líquidos) y creatinina sérica vigente si corresponde."
+                  ]
+                }
+              }
+            },
+            {
+              "turno": 3,
+              "tipo": "DECISION",
+              "motivo": "continuar: Paso completado",
+              "paso": "generar_comprobante",
+              "detalle": {}
+            },
+            {
+              "turno": 3,
+              "tipo": "HERRAMIENTA",
+              "motivo": "ok=True error=None",
+              "paso": "registrar_atencion",
+              "detalle": {
+                "args": {
+                  "paciente_id": "PAC-001",
+                  "tipo": "reprogramar",
+                  "cita_id": 27,
+                  "resumen": "Reprogramar la cita pendiente del paciente (cita #27, Imagenología - TAC con Contraste)"
+                }
+              }
+            },
+            {
+              "turno": 3,
+              "tipo": "DECISION",
+              "motivo": "finalizar: Plan completado",
+              "paso": "registrar_atencion",
+              "detalle": {}
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "codigo_commit": "6d4d635",
+  "codigo_sucio": null,
+  "codigo_sucio_nota": "no registrado al generarse",
+  "nota_version": "corrida con código anterior a d307e82 (invariantes 8 y 9)"
+}

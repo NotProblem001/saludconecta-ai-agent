@@ -1,0 +1,14 @@
+{
+  "descripcion": "Prueba independiente del retriever RAG. La escribe el equipo, sin mirar el retriever ni las consultas de desarrollo. Flujo de dos pasos: (1) escribir cada pregunta y marcar esperado = responder | abstenerse; (2) después, completar seccion_esperada en las que deben responderse. El script evalúa la decisión con todos los casos y la sección solo con los que tienen seccion_esperada. Los casos con \"ejemplo\": true solo muestran el formato y no se cuentan.",
+  "esquema": {
+    "id": "R01, R02, ...",
+    "pregunta": "mensaje del paciente tal como lo escribiría",
+    "esperado": "responder (el manual o el catálogo lo cubre) | abstenerse (no lo cubre)",
+    "categoria": "texto libre para agrupar (por ejemplo: preparacion, cobertura, especialidad, fuera_del_corpus, coloquial)",
+    "seccion_esperada": "OPCIONAL, paso 2: código de la sección del corpus entre paréntesis en su título (por ejemplo LAB-001, ESP-MED-GEN); vacío o ausente si aún no se completa o si esperado = abstenerse"
+  },
+  "casos": [
+    {"id": "EJ1", "ejemplo": true, "pregunta": "(ejemplo de formato) ¿tengo que ir en ayunas al examen de sangre?", "esperado": "responder", "categoria": "preparacion", "seccion_esperada": "LAB-001"},
+    {"id": "EJ2", "ejemplo": true, "pregunta": "(ejemplo de formato) ¿venden lentes ópticos en la clínica?", "esperado": "abstenerse", "categoria": "fuera_del_corpus"}
+  ]
+}

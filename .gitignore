@@ -37,3 +37,6 @@ Thumbs.db
 
 # Comprobantes generados por el agente
 comprobantes/
+
+# Trazas de observabilidad (pueden contener datos operacionales)
+logs/

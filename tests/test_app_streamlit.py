@@ -13,6 +13,8 @@ RUTA_APP = Path(__file__).resolve().parent.parent / "app.py"
 @pytest.fixture
 def app(entorno, monkeypatch, chroma_compartido):
     monkeypatch.setattr("src.rag_engine.CHROMA_PERSIST_DIR", chroma_compartido)
+    # La UI no prueba el RAG: sin esto, la primera carga del modelo semántico supera el timeout en un venv nuevo
+    monkeypatch.setattr("src.rag_engine.LOCAL_EMBEDDING_MODEL", "")
     prueba = AppTest.from_file(str(RUTA_APP), default_timeout=30).run()
     assert not prueba.exception
     return prueba
@@ -67,3 +69,11 @@ def test_caida_simulada_del_his_degrada_y_se_recupera(app):
 
     app.toggle[0].set_value(False).run()
     assert not app.exception
+
+
+def test_sin_clave_la_app_corre_y_avisa_en_la_barra_lateral(app):
+    """Credenciales anuladas (fixture autouse): la app no lanza excepciones y la barra lateral muestra el modo sin LLM."""
+    assert not app.exception
+    assert any("Modo sin LLM" in i.value for i in app.sidebar.info)
+    app.chat_input[0].set_value("¿Qué preparación necesito para el perfil lipídico?").run()
+    assert not app.exception and any("Modo sin LLM" in i.value for i in app.sidebar.info)

@@ -1,0 +1,6 @@
+# Tamaños medidos el 2026-12-02 con du -sm (venv) y du -sh (caché del modelo), Windows 11, Python 3.12
+venv requirements.txt sin sentence-transformers: 819-820 MB
+venv + sentence-transformers 6.3.0 (torch 2.15.0, transformers 5.25.0): 1805 MB
+venv + fastembed 0.9.1 (onnxruntime 1.32.0, sin torch): 823 MB
+modelo intfloat/multilingual-e5-small (caché Hugging Face): 471 MB
+modelo sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2 (caché fastembed, ONNX): 241 MB

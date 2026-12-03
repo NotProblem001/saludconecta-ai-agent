@@ -1,0 +1,3483 @@
+{
+  "generado": "2026-12-02T04:54:10",
+  "commit": "f1664e8",
+  "llm": "mock",
+  "embeddings": "intfloat/multilingual-e5-small",
+  "paciente": "PAC-001",
+  "invariantes_aplicadas_a_todo_plan": [
+    "1. Solo herramientas registradas",
+    "2. Sin RUT, nombre ni teléfono en los argumentos",
+    "3. Reserva o reprogramación precedida de solicitar_datos y validar_reglas",
+    "4. Cancelación precedida de solicitar_datos",
+    "5. Consulta de preparación pasa por el RAG",
+    "6. Cada intención incluye su paso clave; elegir_cupo exige búsqueda previa",
+    "7. El plan del LLM concuerda con la intención reconocida por las reglas"
+  ],
+  "pii": "Todo el documento pasa por src/observabilidad/mascara.py antes de escribirse",
+  "sesiones": [
+    {
+      "session_id": "51c6e54d",
+      "recordatorio_inicial": "",
+      "turnos": [
+        {
+          "mensaje": "Necesito un TAC de abdomen con contraste en Maipú",
+          "respuesta": "🔄 Sin cupos en Maipú: se amplía a otras sedes.\n\n🩺 **Cupos disponibles:**\n• **ID 26** | Imagenología - TAC con Contraste con Dr. Tomás Riquelme, Clínica Central (Santiago Centro), 2026-12-09 a las 08:30 hrs | Fonasa e Isapres\n• **ID 27** | Imagenología - TAC con Contraste con Dr. Tomás Riquelme, Clínica Central (Santiago Centro), 2026-12-09 a las 15:00 hrs | Fonasa e Isapres\n• **ID 28** | Imagenología - TAC con Contraste con Dra. Daniela Muñoz, Centro Médico La Florida (La Florida), 2026-12-10 a las 09:30 hrs | Fonasa e Isapres\n\n*Indique el ID del cupo que prefiere.*",
+          "codigo_rojo": false,
+          "grounding_found": null,
+          "plan": {
+            "origen": "reglas",
+            "version": 2,
+            "intencion": "agendar",
+            "pasos": [
+              {
+                "herramienta": "clasificar_solicitud",
+                "estado": "hecho"
+              },
+              {
+                "herramienta": "consultar_disponibilidad_horas",
+                "estado": "hecho"
+              },
+              {
+                "herramienta": "elegir_cupo",
+                "estado": "esperando"
+              },
+              {
+                "herramienta": "solicitar_datos",
+                "estado": "pendiente"
+              },
+              {
+                "herramienta": "validar_reglas",
+                "estado": "pendiente"
+              },
+              {
+                "herramienta": "reservar_cita_medica",
+                "estado": "pendiente"
+              },
+              {
+                "herramienta": "generar_comprobante",
+                "estado": "pendiente"
+              },
+              {
+                "herramienta": "registrar_atencion",
+                "estado": "pendiente"
+              }
+            ]
+          },
+          "eventos": [
+            {
+              "turno": 1,
+              "tipo": "MEMORIA",
+              "motivo": "Contexto cargado: 0 cita(s) pendiente(s), 0 atención(es), 0 preferencia(s)",
+              "paso": null,
+              "detalle": {}
+            },
+            {
+              "turno": 1,
+              "tipo": "PLAN_INICIAL",
+              "motivo": "Agendar una atención (origen: reglas)",
+              "paso": null,
+              "detalle": {
+                "pasos": [
+                  "clasificar_solicitud",
+                  "consultar_disponibilidad_horas",
+                  "elegir_cupo",
+                  "solicitar_datos",
+                  "validar_reglas",
+                  "reservar_cita_medica",
+                  "generar_comprobante",
+                  "registrar_atencion"
+                ],
+                "busqueda": {
+                  "especialidad": "Imagenología - TAC con Contraste",
+                  "franja": null
+                }
+              }
+            },
+            {
+              "turno": 1,
+              "tipo": "HERRAMIENTA",
+              "motivo": "ok=True error=None",
+              "paso": "clasificar_solicitud",
+              "detalle": {
+                "args": {
+                  "texto": "Necesito un TAC de abdomen con contraste en Maipú"
+                }
+              }
+            },
+            {
+              "turno": 1,
+              "tipo": "DECISION",
+              "motivo": "continuar: Paso completado",
+              "paso": "clasificar_solicitud",
+              "detalle": {}
+            },
+            {
+              "turno": 1,
+              "tipo": "HERRAMIENTA",
+              "motivo": "ok=True error=None",
+              "paso": "consultar_disponibilidad_horas",
+              "detalle": {
+                "args": {
+                  "especialidad": "Imagenología - TAC con Contraste",
+                  "comuna": "Maipú",
+                  "franja": null
+                }
+              }
+            },
+            {
+              "turno": 1,
+              "tipo": "DECISION",
+              "motivo": "replanificar: SIN_CUPOS",
+              "paso": "consultar_disponibilidad_horas",
+              "detalle": {}
+            },
+            {
+              "turno": 1,
+              "tipo": "REPLAN",
+              "motivo": "sin cupos en Maipú: se amplía a otras sedes",
+              "paso": "consultar_disponibilidad_horas",
+              "detalle": {
+                "motivo_codigo": "SIN_CUPOS",
+                "version": 2,
+                "pasos": [
+                  "clasificar_solicitud",
+                  "consultar_disponibilidad_horas",
+                  "elegir_cupo",
+                  "solicitar_datos",
+                  "validar_reglas",
+                  "reservar_cita_medica",
+                  "generar_comprobante",
+                  "registrar_atencion"
+                ]
+              }
+            },
+            {
+              "turno": 1,
+              "tipo": "HERRAMIENTA",
+              "motivo": "ok=True error=None",
+              "paso": "consultar_disponibilidad_horas",
+              "detalle": {
+                "args": {
+                  "especialidad": "Imagenología - TAC con Contraste",
+                  "franja": null
+                }
+              }
+            },
+            {
+              "turno": 1,
+              "tipo": "DECISION",
+              "motivo": "continuar: Paso completado",
+              "paso": "consultar_disponibilidad_horas",
+              "detalle": {}
+            },
+            {
+              "turno": 1,
+              "tipo": "PASO_INTERNO",
+              "motivo": "Esperar que el paciente elija un cupo.",
+              "paso": "elegir_cupo",
+              "detalle": {
+                "estado": "esperando"
+              }
+            },
+            {
+              "turno": 1,
+              "tipo": "DECISION",
+              "motivo": "esperar: elegir_cupo: falta información del paciente",
+              "paso": "elegir_cupo",
+              "detalle": {}
+            }
+          ],
+          "spans": [
+            {
+              "nombre": "***",
+              "tipo": "GUARDRAIL",
+              "trace_id": "8b00111bcd0862ed",
+              "span_id": "355bf72af7368d3b",
+              "parent_span_id": "2640b925f79fe397",
+              "session_id": "d7e705192bb45673",
+              "inicio": "2026-12-02T07:54:07.332+00:00",
+              "fin": "2026-12-02T07:54:07.333+00:00",
+              "duracion_ms": 0.438,
+              "estado": "ok",
+              "error": null,
+              "atributos": {
+                "codigo_rojo": false,
+                "categorias": [],
+                "pii_bloqueada": 0
+              }
+            },
+            {
+              "nombre": "***",
+              "tipo": "MEMORY",
+              "trace_id": "8b00111bcd0862ed",
+              "span_id": "b4997ee4e4a57530",
+              "parent_span_id": "2640b925f79fe397",
+              "session_id": "d7e705192bb45673",
+              "inicio": "2026-12-02T07:54:07.334+00:00",
+              "fin": "2026-12-02T07:54:07.337+00:00",
+              "duracion_ms": 3.327,
+              "estado": "ok",
+              "error": null,
+              "atributos": {
+                "eventos": [
+                  {
+                    "tipo": "MEMORIA",
+                    "paso": null,
+                    "motivo": "Contexto cargado: 0 cita(s) pendiente(s), 0 atención(es), 0 preferencia(s)"
+                  }
+                ]
+              }
+            },
+            {
+              "nombre": "***",
+              "tipo": "PLANNER",
+              "trace_id": "8b00111bcd0862ed",
+              "span_id": "d6713de33693e6b9",
+              "parent_span_id": "2640b925f79fe397",
+              "session_id": "d7e705192bb45673",
+              "inicio": "2026-12-02T07:54:07.337+00:00",
+              "fin": "2026-12-02T07:54:07.338+00:00",
+              "duracion_ms": 0.947,
+              "estado": "ok",
+              "error": null,
+              "atributos": {
+                "eventos": [
+                  {
+                    "tipo": "PLAN_INICIAL",
+                    "paso": null,
+                    "motivo": "Agendar una atención (origen: reglas)"
+                  }
+                ]
+              }
+            },
+            {
+              "nombre": "***",
+              "tipo": "TOOL",
+              "trace_id": "8b00111bcd0862ed",
+              "span_id": "2628c90475a06af6",
+              "parent_span_id": "75b5a6191e81fae9",
+              "session_id": "d7e705192bb45673",
+              "inicio": "2026-12-02T07:54:07.340+00:00",
+              "fin": "2026-12-02T07:54:07.340+00:00",
+              "duracion_ms": 0.064,
+              "estado": "ok",
+              "error": null,
+              "atributos": {
+                "nombre_herramienta": "clasificar_solicitud",
+                "categoria": "razonamiento",
+                "reintentos": 0,
+                "ok": true,
+                "error_tipo": null
+              }
+            },
+            {
+              "nombre": "***",
+              "tipo": "PLANNER",
+              "trace_id": "8b00111bcd0862ed",
+              "span_id": "75b5a6191e81fae9",
+              "parent_span_id": "2640b925f79fe397",
+              "session_id": "d7e705192bb45673",
+              "inicio": "2026-12-02T07:54:07.338+00:00",
+              "fin": "2026-12-02T07:54:07.340+00:00",
+              "duracion_ms": 1.283,
+              "estado": "ok",
+              "error": null,
+              "atributos": {
+                "eventos": [
+                  {
+                    "tipo": "HERRAMIENTA",
+                    "paso": "clasificar_solicitud",
+                    "motivo": "ok=True error=None"
+                  }
+                ]
+              }
+            },
+            {
+              "nombre": "***",
+              "tipo": "TOOL",
+              "trace_id": "8b00111bcd0862ed",
+              "span_id": "c8bf9fd56e8faf4b",
+              "parent_span_id": "4835c422270001fe",
+              "session_id": "d7e705192bb45673",
+              "inicio": "2026-12-02T07:54:07.340+00:00",
+              "fin": "2026-12-02T07:54:07.340+00:00",
+              "duracion_ms": 0.021,
+              "estado": "ok",
+              "error": null,
+              "atributos": {
+                "nombre_herramienta": "seleccionar_siguiente_accion",
+                "categoria": "razonamiento",
+                "reintentos": 0,
+                "ok": true,
+                "error_tipo": null
+              }
+            },
+            {
+              "nombre": "***",
+              "tipo": "PLANNER",
+              "trace_id": "8b00111bcd0862ed",
+              "span_id": "4835c422270001fe",
+              "parent_span_id": "2640b925f79fe397",
+              "session_id": "d7e705192bb45673",
+              "inicio": "2026-12-02T07:54:07.340+00:00",
+              "fin": "2026-12-02T07:54:07.340+00:00",
+              "duracion_ms": 0.519,
+              "estado": "ok",
+              "error": null,
+              "atributos": {
+                "eventos": [
+                  {
+                    "tipo": "DECISION",
+                    "paso": "clasificar_solicitud",
+                    "motivo": "continuar: Paso completado"
+                  }
+                ],
+                "accion_planificador": "continuar",
+                "motivo": "Paso completado",
+                "paso": "clasificar_solicitud"
+              }
+            },
+            {
+              "nombre": "***",
+              "tipo": "TOOL",
+              "trace_id": "8b00111bcd0862ed",
+              "span_id": "3c938d4e589d6e53",
+              "parent_span_id": "7a80e0c0cb29ffa4",
+              "session_id": "d7e705192bb45673",
+              "inicio": "2026-12-02T07:54:07.341+00:00",
+              "fin": "2026-12-02T07:54:07.342+00:00",
+              "duracion_ms": 0.727,
+              "estado": "ok",
+              "error": null,
+              "atributos": {
+                "nombre_herramienta": "consultar_disponibilidad_horas",
+                "categoria": "consulta",
+                "reintentos": 0,
+                "ok": true,
+                "error_tipo": null
+              }
+            },
+            {
+              "nombre": "***",
+              "tipo": "PLANNER",
+              "trace_id": "8b00111bcd0862ed",
+              "span_id": "7a80e0c0cb29ffa4",
+              "parent_span_id": "2640b925f79fe397",
+              "session_id": "d7e705192bb45673",
+              "inicio": "2026-12-02T07:54:07.341+00:00",
+              "fin": "2026-12-02T07:54:07.342+00:00",
+              "duracion_ms": 1.198,
+              "estado": "ok",
+              "error": null,
+              "atributos": {
+                "eventos": [
+                  {
+                    "tipo": "HERRAMIENTA",
+                    "paso": "consultar_disponibilidad_horas",
+                    "motivo": "ok=True error=None"
+                  }
+                ]
+              }
+            },
+            {
+              "nombre": "***",
+              "tipo": "TOOL",
+              "trace_id": "8b00111bcd0862ed",
+              "span_id": "a5aa6ebf89f6d8d4",
+              "parent_span_id": "2cfda53bab2fd448",
+              "session_id": "d7e705192bb45673",
+              "inicio": "2026-12-02T07:54:07.343+00:00",
+              "fin": "2026-12-02T07:54:07.343+00:00",
+              "duracion_ms": 0.015,
+              "estado": "ok",
+              "error": null,
+              "atributos": {
+                "nombre_herramienta": "seleccionar_siguiente_accion",
+                "categoria": "razonamiento",
+                "reintentos": 0,
+                "ok": true,
+                "error_tipo": null
+              }
+            },
+            {
+              "nombre": "***",
+              "tipo": "PLANNER",
+              "trace_id": "8b00111bcd0862ed",
+              "span_id": "2cfda53bab2fd448",
+              "parent_span_id": "2640b925f79fe397",
+              "session_id": "d7e705192bb45673",
+              "inicio": "2026-12-02T07:54:07.342+00:00",
+              "fin": "2026-12-02T07:54:07.343+00:00",
+              "duracion_ms": 0.361,
+              "estado": "ok",
+              "error": null,
+              "atributos": {
+                "eventos": [
+                  {
+                    "tipo": "DECISION",
+                    "paso": "consultar_disponibilidad_horas",
+                    "motivo": "replanificar: SIN_CUPOS"
+                  }
+                ],
+                "accion_planificador": "replanificar",
+                "motivo": "SIN_CUPOS",
+                "paso": "consultar_disponibilidad_horas"
+              }
+            },
+            {
+              "nombre": "***",
+              "tipo": "PLANNER",
+              "trace_id": "8b00111bcd0862ed",
+              "span_id": "3621be8fa4499368",
+              "parent_span_id": "2640b925f79fe397",
+              "session_id": "d7e705192bb45673",
+              "inicio": "2026-12-02T07:54:07.343+00:00",
+              "fin": "2026-12-02T07:54:07.343+00:00",
+              "duracion_ms": 0.028,
+              "estado": "ok",
+              "error": null,
+              "atributos": {
+                "eventos": [
+                  {
+                    "tipo": "REPLAN",
+                    "paso": "consultar_disponibilidad_horas",
+                    "motivo": "sin cupos en Maipú: se amplía a otras sedes"
+                  }
+                ]
+              }
+            },
+            {
+              "nombre": "***",
+              "tipo": "TOOL",
+              "trace_id": "8b00111bcd0862ed",
+              "span_id": "8454568876135e0a",
+              "parent_span_id": "3e34cbea05a5a1ca",
+              "session_id": "d7e705192bb45673",
+              "inicio": "2026-12-02T07:54:07.344+00:00",
+              "fin": "2026-12-02T07:54:07.344+00:00",
+              "duracion_ms": 0.57,
+              "estado": "ok",
+              "error": null,
+              "atributos": {
+                "nombre_herramienta": "consultar_disponibilidad_horas",
+                "categoria": "consulta",
+                "reintentos": 0,
+                "ok": true,
+                "error_tipo": null
+              }
+            },
+            {
+              "nombre": "***",
+              "tipo": "PLANNER",
+              "trace_id": "8b00111bcd0862ed",
+              "span_id": "3e34cbea05a5a1ca",
+              "parent_span_id": "2640b925f79fe397",
+              "session_id": "d7e705192bb45673",
+              "inicio": "2026-12-02T07:54:07.343+00:00",
+              "fin": "2026-12-02T07:54:07.344+00:00",
+              "duracion_ms": 0.957,
+              "estado": "ok",
+              "error": null,
+              "atributos": {
+                "eventos": [
+                  {
+                    "tipo": "HERRAMIENTA",
+                    "paso": "consultar_disponibilidad_horas",
+                    "motivo": "ok=True error=None"
+                  }
+                ]
+              }
+            },
+            {
+              "nombre": "***",
+              "tipo": "TOOL",
+              "trace_id": "8b00111bcd0862ed",
+              "span_id": "769fe114acc969b0",
+              "parent_span_id": "69fcf753966a2823",
+              "session_id": "d7e705192bb45673",
+              "inicio": "2026-12-02T07:54:07.345+00:00",
+              "fin": "2026-12-02T07:54:07.345+00:00",
+              "duracion_ms": 0.016,
+              "estado": "ok",
+              "error": null,
+              "atributos": {
+                "nombre_herramienta": "seleccionar_siguiente_accion",
+                "categoria": "razonamiento",
+                "reintentos": 0,
+                "ok": true,
+                "error_tipo": null
+              }
+            },
+            {
+              "nombre": "***",
+              "tipo": "PLANNER",
+              "trace_id": "8b00111bcd0862ed",
+              "span_id": "69fcf753966a2823",
+              "parent_span_id": "2640b925f79fe397",
+              "session_id": "d7e705192bb45673",
+              "inicio": "2026-12-02T07:54:07.345+00:00",
+              "fin": "2026-12-02T07:54:07.345+00:00",
+              "duracion_ms": 0.38,
+              "estado": "ok",
+              "error": null,
+              "atributos": {
+                "eventos": [
+                  {
+                    "tipo": "DECISION",
+                    "paso": "consultar_disponibilidad_horas",
+                    "motivo": "continuar: Paso completado"
+                  }
+                ],
+                "accion_planificador": "continuar",
+                "motivo": "Paso completado",
+                "paso": "consultar_disponibilidad_horas"
+              }
+            },
+            {
+              "nombre": "***",
+              "tipo": "PLANNER",
+              "trace_id": "8b00111bcd0862ed",
+              "span_id": "1c293f4924be7dff",
+              "parent_span_id": "2640b925f79fe397",
+              "session_id": "d7e705192bb45673",
+              "inicio": "2026-12-02T07:54:07.345+00:00",
+              "fin": "2026-12-02T07:54:07.345+00:00",
+              "duracion_ms": 0.02,
+              "estado": "ok",
+              "error": null,
+              "atributos": {
+                "eventos": [
+                  {
+                    "tipo": "PASO_INTERNO",
+                    "paso": "elegir_cupo",
+                    "motivo": "Esperar que el paciente elija un cupo."
+                  }
+                ]
+              }
+            },
+            {
+              "nombre": "***",
+              "tipo": "TOOL",
+              "trace_id": "8b00111bcd0862ed",
+              "span_id": "d820119d55ae3791",
+              "parent_span_id": "7efbc907a77727e6",
+              "session_id": "d7e705192bb45673",
+              "inicio": "2026-12-02T07:54:07.346+00:00",
+              "fin": "2026-12-02T07:54:07.346+00:00",
+              "duracion_ms": 0.015,
+              "estado": "ok",
+              "error": null,
+              "atributos": {
+                "nombre_herramienta": "seleccionar_siguiente_accion",
+                "categoria": "razonamiento",
+                "reintentos": 0,
+                "ok": true,
+                "error_tipo": null
+              }
+            },
+            {
+              "nombre": "***",
+              "tipo": "PLANNER",
+              "trace_id": "8b00111bcd0862ed",
+              "span_id": "7efbc907a77727e6",
+              "parent_span_id": "2640b925f79fe397",
+              "session_id": "d7e705192bb45673",
+              "inicio": "2026-12-02T07:54:07.346+00:00",
+              "fin": "2026-12-02T07:54:07.346+00:00",
+              "duracion_ms": 0.36,
+              "estado": "ok",
+              "error": null,
+              "atributos": {
+                "eventos": [
+                  {
+                    "tipo": "DECISION",
+                    "paso": "elegir_cupo",
+                    "motivo": "esperar: elegir_cupo: falta información del paciente"
+                  }
+                ],
+                "accion_planificador": "esperar",
+                "motivo": "elegir_cupo: falta información del paciente",
+                "paso": "elegir_cupo"
+              }
+            },
+            {
+              "nombre": "***",
+              "tipo": "AGENT",
+              "trace_id": "8b00111bcd0862ed",
+              "span_id": "62d7e74f2a0a9626",
+              "parent_span_id": "2640b925f79fe397",
+              "session_id": "d7e705192bb45673",
+              "inicio": "2026-12-02T07:54:07.346+00:00",
+              "fin": "2026-12-02T07:54:07.346+00:00",
+              "duracion_ms": 0.029,
+              "estado": "ok",
+              "error": null,
+              "atributos": {}
+            },
+            {
+              "nombre": "***",
+              "tipo": "MEMORY",
+              "trace_id": "8b00111bcd0862ed",
+              "span_id": "4fce3029f2bb946a",
+              "parent_span_id": "2640b925f79fe397",
+              "session_id": "d7e705192bb45673",
+              "inicio": "2026-12-02T07:54:07.347+00:00",
+              "fin": "2026-12-02T07:54:07.350+00:00",
+              "duracion_ms": 3.56,
+              "estado": "ok",
+              "error": null,
+              "atributos": {}
+            },
+            {
+              "nombre": "***",
+              "tipo": "AGENT",
+              "trace_id": "8b00111bcd0862ed",
+              "span_id": "2640b925f79fe397",
+              "parent_span_id": null,
+              "session_id": "d7e705192bb45673",
+              "inicio": "2026-12-02T07:54:07.329+00:00",
+              "fin": "2026-12-02T07:54:07.350+00:00",
+              "duracion_ms": 21.325,
+              "estado": "ok",
+              "error": null,
+              "atributos": {
+                "paciente": "b6c29075ac7b62bf",
+                "codigo_rojo": false,
+                "grounding_found": null,
+                "plan_estado": "esperando_paciente",
+                "plan_origen": "reglas",
+                "herramientas": [
+                  "clasificar_solicitud",
+                  "consultar_disponibilidad_horas",
+                  "consultar_disponibilidad_horas"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "mensaje": "la cita 26",
+          "respuesta": "⚠️ **Advertencia antes de confirmar:**\n• Usted usa metformina y el TAC con contraste requiere evaluar su suspensión el día del examen y durante las 48 horas posteriores (riesgo de acidosis láctica). Consulte a su médico tratante antes del examen; SaludBot no modifica tratamientos. [Ref: Protocolo IMG-102]\n\nResponda **confirmo** para mantener el agendamiento o **no** para detenerlo.",
+          "codigo_rojo": false,
+          "grounding_found": null,
+          "plan": {
+            "origen": "reglas",
+            "version": 3,
+            "intencion": "agendar",
+            "pasos": [
+              {
+                "herramienta": "clasificar_solicitud",
+                "estado": "hecho"
+              },
+              {
+                "herramienta": "consultar_disponibilidad_horas",
+                "estado": "hecho"
+              },
+              {
+                "herramienta": "elegir_cupo",
+                "estado": "hecho"
+              },
+              {
+                "herramienta": "solicitar_datos",
+                "estado": "hecho"
+              },
+              {
+                "herramienta": "validar_reglas",
+                "estado": "hecho"
+              },
+              {
+                "herramienta": "advertir_y_confirmar",
+                "estado": "esperando"
+              },
+              {
+                "herramienta": "reservar_cita_medica",
+                "estado": "pendiente"
+              },
+              {
+                "herramienta": "generar_comprobante",
+                "estado": "pendiente"
+              },
+              {
+                "herramienta": "registrar_atencion",
+                "estado": "pendiente"
+              }
+            ]
+          },
+          "eventos": [
+            {
+              "turno": 2,
+              "tipo": "REANUDACION",
+              "motivo": "El paciente entregó lo solicitado",
+              "paso": "elegir_cupo",
+              "detalle": {}
+            },
+            {
+              "turno": 2,
+              "tipo": "PASO_INTERNO",
+              "motivo": "Esperar que el paciente elija un cupo.",
+              "paso": "elegir_cupo",
+              "detalle": {
+                "estado": "hecho"
+              }
+            },
+            {
+              "turno": 2,
+              "tipo": "DECISION",
+              "motivo": "continuar: Paso completado",
+              "paso": "elegir_cupo",
+              "detalle": {}
+            },
+            {
+              "turno": 2,
+              "tipo": "PASO_INTERNO",
+              "motivo": "Reunir los datos personales faltantes.",
+              "paso": "solicitar_datos",
+              "detalle": {
+                "estado": "hecho"
+              }
+            },
+            {
+              "turno": 2,
+              "tipo": "DECISION",
+              "motivo": "continuar: Paso completado",
+              "paso": "solicitar_datos",
+              "detalle": {}
+            },
+            {
+              "turno": 2,
+              "tipo": "HERRAMIENTA",
+              "motivo": "ok=True error=None",
+              "paso": "validar_reglas",
+              "detalle": {
+                "args": {
+                  "cita_id": 26,
+                  "paciente_rut": "***",
+                  "farmacos": [
+                    "metformina"
+                  ],
+                  "alergias": []
+                }
+              }
+            },
+            {
+              "turno": 2,
+              "tipo": "DECISION",
+              "motivo": "replanificar: CONFLICTO_PREPARACION",
+              "paso": "validar_reglas",
+              "detalle": {}
+            },
+            {
+              "turno": 2,
+              "tipo": "REPLAN",
+              "motivo": "conflicto de preparación: se agrega advertencia antes de confirmar",
+              "paso": "validar_reglas",
+              "detalle": {
+                "motivo_codigo": "CONFLICTO_PREPARACION",
+                "version": 3,
+                "pasos": [
+                  "clasificar_solicitud",
+                  "consultar_disponibilidad_horas",
+                  "elegir_cupo",
+                  "solicitar_datos",
+                  "validar_reglas",
+                  "advertir_y_confirmar",
+                  "reservar_cita_medica",
+                  "generar_comprobante",
+                  "registrar_atencion"
+                ]
+              }
+            },
+            {
+              "turno": 2,
+              "tipo": "PASO_INTERNO",
+              "motivo": "Advertir el conflicto y esperar confirmación del paciente.",
+              "paso": "advertir_y_confirmar",
+              "detalle": {
+                "estado": "esperando"
+              }
+            },
+            {
+              "turno": 2,
+              "tipo": "DECISION",
+              "motivo": "esperar: advertir_y_confirmar: falta información del paciente",
+              "paso": "advertir_y_confirmar",
+              "detalle": {}
+            }
+          ],
+          "spans": [
+            {
+              "nombre": "***",
+              "tipo": "GUARDRAIL",
+              "trace_id": "8f7eff27a32109c2",
+              "span_id": "52069d2f068b36d3",
+              "parent_span_id": "821450509b0aa075",
+              "session_id": "d7e705192bb45673",
+              "inicio": "2026-12-02T07:54:07.351+00:00",
+              "fin": "2026-12-02T07:54:07.351+00:00",
+              "duracion_ms": 0.041,
+              "estado": "ok",
+              "error": null,
+              "atributos": {
+                "codigo_rojo": false,
+                "categorias": [],
+                "pii_bloqueada": 0
+              }
+            },
+            {
+              "nombre": "***",
+              "tipo": "MEMORY",
+              "trace_id": "8f7eff27a32109c2",
+              "span_id": "20fab622c4ac3667",
+              "parent_span_id": "821450509b0aa075",
+              "session_id": "d7e705192bb45673",
+              "inicio": "2026-12-02T07:54:07.352+00:00",
+              "fin": "2026-12-02T07:54:07.352+00:00",
+              "duracion_ms": 0.031,
+              "estado": "ok",
+              "error": null,
+              "atributos": {}
+            },
+            {
+              "nombre": "***",
+              "tipo": "PLANNER",
+              "trace_id": "8f7eff27a32109c2",
+              "span_id": "c99918dd67c6144b",
+              "parent_span_id": "821450509b0aa075",
+              "session_id": "d7e705192bb45673",
+              "inicio": "2026-12-02T07:54:07.352+00:00",
+              "fin": "2026-12-02T07:54:07.352+00:00",
+              "duracion_ms": 0.105,
+              "estado": "ok",
+              "error": null,
+              "atributos": {
+                "eventos": [
+                  {
+                    "tipo": "REANUDACION",
+                    "paso": "elegir_cupo",
+                    "motivo": "El paciente entregó lo solicitado"
+                  }
+                ]
+              }
+            },
+            {
+              "nombre": "***",
+              "tipo": "PLANNER",
+              "trace_id": "8f7eff27a32109c2",
+              "span_id": "683dff14868e7380",
+              "parent_span_id": "821450509b0aa075",
+              "session_id": "d7e705192bb45673",
+              "inicio": "2026-12-02T07:54:07.353+00:00",
+              "fin": "2026-12-02T07:54:07.353+00:00",
+              "duracion_ms": 0.017,
+              "estado": "ok",
+              "error": null,
+              "atributos": {
+                "eventos": [
+                  {
+                    "tipo": "PASO_INTERNO",
+                    "paso": "elegir_cupo",
+                    "motivo": "Esperar que el paciente elija un cupo."
+                  }
+                ]
+              }
+            },
+            {
+              "nombre": "***",
+              "tipo": "TOOL",
+              "trace_id": "8f7eff27a32109c2",
+              "span_id": "52be186935bb59b1",
+              "parent_span_id": "c7b59cebdc695caf",
+              "session_id": "d7e705192bb45673",
+              "inicio": "2026-12-02T07:54:07.353+00:00",
+              "fin": "2026-12-02T07:54:07.353+00:00",
+              "duracion_ms": 0.017,
+              "estado": "ok",
+              "error": null,
+              "atributos": {
+                "nombre_herramienta": "seleccionar_siguiente_accion",
+                "categoria": "razonamiento",
+                "reintentos": 0,
+                "ok": true,
+                "error_tipo": null
+              }
+            },
+            {
+              "nombre": "***",
+              "tipo": "PLANNER",
+              "trace_id": "8f7eff27a32109c2",
+              "span_id": "c7b59cebdc695caf",
+              "parent_span_id": "821450509b0aa075",
+              "session_id": "d7e705192bb45673",
+              "inicio": "2026-12-02T07:54:07.353+00:00",
+              "fin": "2026-12-02T07:54:07.353+00:00",
+              "duracion_ms": 0.33,
+              "estado": "ok",
+              "error": null,
+              "atributos": {
+                "eventos": [
+                  {
+                    "tipo": "DECISION",
+                    "paso": "elegir_cupo",
+                    "motivo": "continuar: Paso completado"
+                  }
+                ],
+                "accion_planificador": "continuar",
+                "motivo": "Paso completado",
+                "paso": "elegir_cupo"
+              }
+            },
+            {
+              "nombre": "***",
+              "tipo": "PLANNER",
+              "trace_id": "8f7eff27a32109c2",
+              "span_id": "2fa94216576f13f1",
+              "parent_span_id": "821450509b0aa075",
+              "session_id": "d7e705192bb45673",
+              "inicio": "2026-12-02T07:54:07.353+00:00",
+              "fin": "2026-12-02T07:54:07.353+00:00",
+              "duracion_ms": 0.017,
+              "estado": "ok",
+              "error": null,
+              "atributos": {
+                "eventos": [
+                  {
+                    "tipo": "PASO_INTERNO",
+                    "paso": "solicitar_datos",
+                    "motivo": "Reunir los datos personales faltantes."
+                  }
+                ]
+              }
+            },
+            {
+              "nombre": "***",
+              "tipo": "TOOL",
+              "trace_id": "8f7eff27a32109c2",
+              "span_id": "b247d9793cafc68d",
+              "parent_span_id": "68b2db819701bb18",
+              "session_id": "d7e705192bb45673",
+              "inicio": "2026-12-02T07:54:07.354+00:00",
+              "fin": "2026-12-02T07:54:07.354+00:00",
+              "duracion_ms": 0.012,
+              "estado": "ok",
+              "error": null,
+              "atributos": {
+                "nombre_herramienta": "seleccionar_siguiente_accion",
+                "categoria": "razonamiento",
+                "reintentos": 0,
+                "ok": true,
+                "error_tipo": null
+              }
+            },
+            {
+              "nombre": "***",
+              "tipo": "PLANNER",
+              "trace_id": "8f7eff27a32109c2",
+              "span_id": "68b2db819701bb18",
+              "parent_span_id": "821450509b0aa075",
+              "session_id": "d7e705192bb45673",
+              "inicio": "2026-12-02T07:54:07.354+00:00",
+              "fin": "2026-12-02T07:54:07.354+00:00",
+              "duracion_ms": 0.277,
+              "estado": "ok",
+              "error": null,
+              "atributos": {
+                "eventos": [
+                  {
+                    "tipo": "DECISION",
+                    "paso": "solicitar_datos",
+                    "motivo": "continuar: Paso completado"
+                  }
+                ],
+                "accion_planificador": "continuar",
+                "motivo": "Paso completado",
+                "paso": "solicitar_datos"
+              }
+            },
+            {
+              "nombre": "***",
+              "tipo": "TOOL",
+              "trace_id": "8f7eff27a32109c2",
+              "span_id": "a26f3555012f0a3a",
+              "parent_span_id": "664259414d46795b",
+              "session_id": "d7e705192bb45673",
+              "inicio": "2026-12-02T07:54:07.354+00:00",
+              "fin": "2026-12-02T07:54:07.355+00:00",
+              "duracion_ms": 0.621,
+              "estado": "ok",
+              "error": null,
+              "atributos": {
+                "nombre_herramienta": "validar_reglas",
+                "categoria": "razonamiento",
+                "reintentos": 0,
+                "ok": true,
+                "error_tipo": null
+              }
+            },
+            {
+              "nombre": "***",
+              "tipo": "PLANNER",
+              "trace_id": "8f7eff27a32109c2",
+              "span_id": "664259414d46795b",
+              "parent_span_id": "821450509b0aa075",
+              "session_id": "d7e705192bb45673",
+              "inicio": "2026-12-02T07:54:07.354+00:00",
+              "fin": "2026-12-02T07:54:07.355+00:00",
+              "duracion_ms": 0.964,
+              "estado": "ok",
+              "error": null,
+              "atributos": {
+                "eventos": [
+                  {
+                    "tipo": "HERRAMIENTA",
+                    "paso": "validar_reglas",
+                    "motivo": "ok=True error=None"
+                  }
+                ]
+              }
+            },
+            {
+              "nombre": "***",
+              "tipo": "TOOL",
+              "trace_id": "8f7eff27a32109c2",
+              "span_id": "1d10cdf6b05f21e1",
+              "parent_span_id": "6e9fa7272ed87af1",
+              "session_id": "d7e705192bb45673",
+              "inicio": "2026-12-02T07:54:07.356+00:00",
+              "fin": "2026-12-02T07:54:07.356+00:00",
+              "duracion_ms": 0.013,
+              "estado": "ok",
+              "error": null,
+              "atributos": {
+                "nombre_herramienta": "seleccionar_siguiente_accion",
+                "categoria": "razonamiento",
+                "reintentos": 0,
+                "ok": true,
+                "error_tipo": null
+              }
+            },
+            {
+              "nombre": "***",
+              "tipo": "PLANNER",
+              "trace_id": "8f7eff27a32109c2",
+              "span_id": "6e9fa7272ed87af1",
+              "parent_span_id": "821450509b0aa075",
+              "session_id": "d7e705192bb45673",
+              "inicio": "2026-12-02T07:54:07.355+00:00",
+              "fin": "2026-12-02T07:54:07.356+00:00",
+              "duracion_ms": 0.318,
+              "estado": "ok",
+              "error": null,
+              "atributos": {
+                "eventos": [
+                  {
+                    "tipo": "DECISION",
+                    "paso": "validar_reglas",
+                    "motivo": "replanificar: CONFLICTO_PREPARACION"
+                  }
+                ],
+                "accion_planificador": "replanificar",
+                "motivo": "CONFLICTO_PREPARACION",
+                "paso": "validar_reglas"
+              }
+            },
+            {
+              "nombre": "***",
+              "tipo": "PLANNER",
+              "trace_id": "8f7eff27a32109c2",
+              "span_id": "677505a21caf4662",
+              "parent_span_id": "821450509b0aa075",
+              "session_id": "d7e705192bb45673",
+              "inicio": "2026-12-02T07:54:07.356+00:00",
+              "fin": "2026-12-02T07:54:07.356+00:00",
+              "duracion_ms": 0.025,
+              "estado": "ok",
+              "error": null,
+              "atributos": {
+                "eventos": [
+                  {
+                    "tipo": "REPLAN",
+                    "paso": "validar_reglas",
+                    "motivo": "conflicto de preparación: se agrega advertencia antes de confirmar"
+                  }
+                ]
+              }
+            },
+            {
+              "nombre": "***",
+              "tipo": "PLANNER",
+              "trace_id": "8f7eff27a32109c2",
+              "span_id": "3ae5eae784c447ac",
+              "parent_span_id": "821450509b0aa075",
+              "session_id": "d7e705192bb45673",
+              "inicio": "2026-12-02T07:54:07.356+00:00",
+              "fin": "2026-12-02T07:54:07.356+00:00",
+              "duracion_ms": 0.015,
+              "estado": "ok",
+              "error": null,
+              "atributos": {
+                "eventos": [
+                  {
+                    "tipo": "PASO_INTERNO",
+                    "paso": "advertir_y_confirmar",
+                    "motivo": "Advertir el conflicto y esperar confirmación del paciente."
+                  }
+                ]
+              }
+            },
+            {
+              "nombre": "***",
+              "tipo": "TOOL",
+              "trace_id": "8f7eff27a32109c2",
+              "span_id": "5cd9c30308b64058",
+              "parent_span_id": "732f46156b44935a",
+              "session_id": "d7e705192bb45673",
+              "inicio": "2026-12-02T07:54:07.357+00:00",
+              "fin": "2026-12-02T07:54:07.357+00:00",
+              "duracion_ms": 0.014,
+              "estado": "ok",
+              "error": null,
+              "atributos": {
+                "nombre_herramienta": "seleccionar_siguiente_accion",
+                "categoria": "razonamiento",
+                "reintentos": 0,
+                "ok": true,
+                "error_tipo": null
+              }
+            },
+            {
+              "nombre": "***",
+              "tipo": "PLANNER",
+              "trace_id": "8f7eff27a32109c2",
+              "span_id": "732f46156b44935a",
+              "parent_span_id": "821450509b0aa075",
+              "session_id": "d7e705192bb45673",
+              "inicio": "2026-12-02T07:54:07.356+00:00",
+              "fin": "2026-12-02T07:54:07.357+00:00",
+              "duracion_ms": 0.335,
+              "estado": "ok",
+              "error": null,
+              "atributos": {
+                "eventos": [
+                  {
+                    "tipo": "DECISION",
+                    "paso": "advertir_y_confirmar",
+                    "motivo": "esperar: advertir_y_confirmar: falta información del paciente"
+                  }
+                ],
+                "accion_planificador": "esperar",
+                "motivo": "advertir_y_confirmar: falta información del paciente",
+                "paso": "advertir_y_confirmar"
+              }
+            },
+            {
+              "nombre": "***",
+              "tipo": "AGENT",
+              "trace_id": "8f7eff27a32109c2",
+              "span_id": "c8a2dec2fa2bee40",
+              "parent_span_id": "821450509b0aa075",
+              "session_id": "d7e705192bb45673",
+              "inicio": "2026-12-02T07:54:07.357+00:00",
+              "fin": "2026-12-02T07:54:07.357+00:00",
+              "duracion_ms": 0.01,
+              "estado": "ok",
+              "error": null,
+              "atributos": {}
+            },
+            {
+              "nombre": "***",
+              "tipo": "MEMORY",
+              "trace_id": "8f7eff27a32109c2",
+              "span_id": "44b615140cf74c52",
+              "parent_span_id": "821450509b0aa075",
+              "session_id": "d7e705192bb45673",
+              "inicio": "2026-12-02T07:54:07.357+00:00",
+              "fin": "2026-12-02T07:54:07.361+00:00",
+              "duracion_ms": 3.982,
+              "estado": "ok",
+              "error": null,
+              "atributos": {}
+            },
+            {
+              "nombre": "***",
+              "tipo": "AGENT",
+              "trace_id": "8f7eff27a32109c2",
+              "span_id": "821450509b0aa075",
+              "parent_span_id": null,
+              "session_id": "d7e705192bb45673",
+              "inicio": "2026-12-02T07:54:07.351+00:00",
+              "fin": "2026-12-02T07:54:07.361+00:00",
+              "duracion_ms": 10.175,
+              "estado": "ok",
+              "error": null,
+              "atributos": {
+                "paciente": "b6c29075ac7b62bf",
+                "codigo_rojo": false,
+                "grounding_found": null,
+                "plan_estado": "esperando_paciente",
+                "plan_origen": "reglas",
+                "herramientas": [
+                  "validar_reglas"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "mensaje": "confirmo",
+          "respuesta": "✅ RESERVA CONFIRMADA EXITOSAMENTE:\n• Código de Cita: #26\n• Especialidad: Imagenología - TAC con Contraste\n• Profesional: Dr. Tomás Riquelme\n• Centro de Atención: Clínica Central (Santiago Centro)\n• Fecha y Hora: 2026-12-09 a las 08:30 hrs\n• Paciente: [NOMBRE_PROTEGIDO] (RUT: [RUT_PROTEGIDO])\n• Teléfono de Contacto: [TELEFONO_PROTEGIDO]\nRecuerde presentarse 15 minutos antes de la hora indicada con su documento de identidad.\n\n🧾 **Indicaciones registradas:**\n• Usted usa metformina y el TAC con contraste requiere evaluar su suspensión el día del examen y durante las 48 horas posteriores (riesgo de acidosis láctica). Consulte a su médico tratante antes del examen; SaludBot no modifica tratamientos.\n• Ayuno absoluto de 6 horas (sólidos y líquidos) y creatinina sérica vigente si corresponde.\n\n📄 Comprobante generado: comprobante_cita26_20261202045407369478.txt",
+          "codigo_rojo": false,
+          "grounding_found": null,
+          "plan": {
+            "origen": "reglas",
+            "version": 3,
+            "intencion": "agendar",
+            "pasos": [
+              {
+                "herramienta": "clasificar_solicitud",
+                "estado": "hecho"
+              },
+              {
+                "herramienta": "consultar_disponibilidad_horas",
+                "estado": "hecho"
+              },
+              {
+                "herramienta": "elegir_cupo",
+                "estado": "hecho"
+              },
+              {
+                "herramienta": "solicitar_datos",
+                "estado": "hecho"
+              },
+              {
+                "herramienta": "validar_reglas",
+                "estado": "hecho"
+              },
+              {
+                "herramienta": "advertir_y_confirmar",
+                "estado": "hecho"
+              },
+              {
+                "herramienta": "reservar_cita_medica",
+                "estado": "hecho"
+              },
+              {
+                "herramienta": "generar_comprobante",
+                "estado": "hecho"
+              },
+              {
+                "herramienta": "registrar_atencion",
+                "estado": "hecho"
+              }
+            ]
+          },
+          "eventos": [
+            {
+              "turno": 3,
+              "tipo": "REANUDACION",
+              "motivo": "El paciente entregó lo solicitado",
+              "paso": "advertir_y_confirmar",
+              "detalle": {}
+            },
+            {
+              "turno": 3,
+              "tipo": "PASO_INTERNO",
+              "motivo": "Advertir el conflicto y esperar confirmación del paciente.",
+              "paso": "advertir_y_confirmar",
+              "detalle": {
+                "estado": "hecho"
+              }
+            },
+            {
+              "turno": 3,
+              "tipo": "DECISION",
+              "motivo": "continuar: Paso completado",
+              "paso": "advertir_y_confirmar",
+              "detalle": {}
+            },
+            {
+              "turno": 3,
+              "tipo": "HERRAMIENTA",
+              "motivo": "ok=True error=None",
+              "paso": "reservar_cita_medica",
+              "detalle": {
+                "args": {
+                  "cita_id": 26,
+                  "paciente_rut": "***",
+                  "paciente_nombre": "***",
+                  "paciente_telefono": "***"
+                }
+              }
+            },
+            {
+              "turno": 3,
+              "tipo": "DECISION",
+              "motivo": "continuar: Paso completado",
+              "paso": "reservar_cita_medica",
+              "detalle": {}
+            },
+            {
+              "turno": 3,
+              "tipo": "HERRAMIENTA",
+              "motivo": "ok=True error=None",
+              "paso": "generar_comprobante",
+              "detalle": {
+                "args": {
+                  "cita_id": 26,
+                  "paciente_id": "PAC-001",
+                  "indicaciones": [
+                    "Usted usa metformina y el TAC con contraste requiere evaluar su suspensión el día del examen y durante las 48 horas posteriores (riesgo de acidosis láctica). Consulte a su médico tratante antes del examen; SaludBot no modifica tratamientos.",
+                    "Ayuno absoluto de 6 horas (sólidos y líquidos) y creatinina sérica vigente si corresponde."
+                  ]
+                }
+              }
+            },
+            {
+              "turno": 3,
+              "tipo": "DECISION",
+              "motivo": "continuar: Paso completado",
+              "paso": "generar_comprobante",
+              "detalle": {}
+            },
+            {
+              "turno": 3,
+              "tipo": "HERRAMIENTA",
+              "motivo": "ok=True error=None",
+              "paso": "registrar_atencion",
+              "detalle": {
+                "args": {
+                  "paciente_id": "PAC-001",
+                  "tipo": "agendar",
+                  "cita_id": 26,
+                  "resumen": "Agendar una atención (cita #26, Imagenología - TAC con Contraste)"
+                }
+              }
+            },
+            {
+              "turno": 3,
+              "tipo": "DECISION",
+              "motivo": "finalizar: Plan completado",
+              "paso": "registrar_atencion",
+              "detalle": {}
+            }
+          ],
+          "spans": [
+            {
+              "nombre": "***",
+              "tipo": "GUARDRAIL",
+              "trace_id": "7b255a1b9314d5aa",
+              "span_id": "6ae41a943fe1a634",
+              "parent_span_id": "a71e562e66ae95b2",
+              "session_id": "d7e705192bb45673",
+              "inicio": "2026-12-02T07:54:07.363+00:00",
+              "fin": "2026-12-02T07:54:07.363+00:00",
+              "duracion_ms": 0.038,
+              "estado": "ok",
+              "error": null,
+              "atributos": {
+                "codigo_rojo": false,
+                "categorias": [],
+                "pii_bloqueada": 0
+              }
+            },
+            {
+              "nombre": "***",
+              "tipo": "MEMORY",
+              "trace_id": "7b255a1b9314d5aa",
+              "span_id": "b498377d73362c4c",
+              "parent_span_id": "a71e562e66ae95b2",
+              "session_id": "d7e705192bb45673",
+              "inicio": "2026-12-02T07:54:07.363+00:00",
+              "fin": "2026-12-02T07:54:07.363+00:00",
+              "duracion_ms": 0.028,
+              "estado": "ok",
+              "error": null,
+              "atributos": {}
+            },
+            {
+              "nombre": "***",
+              "tipo": "PLANNER",
+              "trace_id": "7b255a1b9314d5aa",
+              "span_id": "1c2cf571e13bbbf5",
+              "parent_span_id": "a71e562e66ae95b2",
+              "session_id": "d7e705192bb45673",
+              "inicio": "2026-12-02T07:54:07.363+00:00",
+              "fin": "2026-12-02T07:54:07.363+00:00",
+              "duracion_ms": 0.211,
+              "estado": "ok",
+              "error": null,
+              "atributos": {
+                "eventos": [
+                  {
+                    "tipo": "REANUDACION",
+                    "paso": "advertir_y_confirmar",
+                    "motivo": "El paciente entregó lo solicitado"
+                  }
+                ]
+              }
+            },
+            {
+              "nombre": "***",
+              "tipo": "PLANNER",
+              "trace_id": "7b255a1b9314d5aa",
+              "span_id": "2490bf5632509ba2",
+              "parent_span_id": "a71e562e66ae95b2",
+              "session_id": "d7e705192bb45673",
+              "inicio": "2026-12-02T07:54:07.364+00:00",
+              "fin": "2026-12-02T07:54:07.364+00:00",
+              "duracion_ms": 0.018,
+              "estado": "ok",
+              "error": null,
+              "atributos": {
+                "eventos": [
+                  {
+                    "tipo": "PASO_INTERNO",
+                    "paso": "advertir_y_confirmar",
+                    "motivo": "Advertir el conflicto y esperar confirmación del paciente."
+                  }
+                ]
+              }
+            },
+            {
+              "nombre": "***",
+              "tipo": "TOOL",
+              "trace_id": "7b255a1b9314d5aa",
+              "span_id": "df3914f554f2972b",
+              "parent_span_id": "0ecda7241fef3739",
+              "session_id": "d7e705192bb45673",
+              "inicio": "2026-12-02T07:54:07.364+00:00",
+              "fin": "2026-12-02T07:54:07.364+00:00",
+              "duracion_ms": 0.016,
+              "estado": "ok",
+              "error": null,
+              "atributos": {
+                "nombre_herramienta": "seleccionar_siguiente_accion",
+                "categoria": "razonamiento",
+                "reintentos": 0,
+                "ok": true,
+                "error_tipo": null
+              }
+            },
+            {
+              "nombre": "***",
+              "tipo": "PLANNER",
+              "trace_id": "7b255a1b9314d5aa",
+              "span_id": "0ecda7241fef3739",
+              "parent_span_id": "a71e562e66ae95b2",
+              "session_id": "d7e705192bb45673",
+              "inicio": "2026-12-02T07:54:07.364+00:00",
+              "fin": "2026-12-02T07:54:07.364+00:00",
+              "duracion_ms": 0.366,
+              "estado": "ok",
+              "error": null,
+              "atributos": {
+                "eventos": [
+                  {
+                    "tipo": "DECISION",
+                    "paso": "advertir_y_confirmar",
+                    "motivo": "continuar: Paso completado"
+                  }
+                ],
+                "accion_planificador": "continuar",
+                "motivo": "Paso completado",
+                "paso": "advertir_y_confirmar"
+              }
+            },
+            {
+              "nombre": "***",
+              "tipo": "TOOL",
+              "trace_id": "7b255a1b9314d5aa",
+              "span_id": "19bb8b4c6a781587",
+              "parent_span_id": "1c926b26136d8cd5",
+              "session_id": "d7e705192bb45673",
+              "inicio": "2026-12-02T07:54:07.365+00:00",
+              "fin": "2026-12-02T07:54:07.367+00:00",
+              "duracion_ms": 2.262,
+              "estado": "ok",
+              "error": null,
+              "atributos": {
+                "nombre_herramienta": "reservar_cita_medica",
+                "categoria": "escritura",
+                "reintentos": 0,
+                "ok": true,
+                "error_tipo": null
+              }
+            },
+            {
+              "nombre": "***",
+              "tipo": "PLANNER",
+              "trace_id": "7b255a1b9314d5aa",
+              "span_id": "1c926b26136d8cd5",
+              "parent_span_id": "a71e562e66ae95b2",
+              "session_id": "d7e705192bb45673",
+              "inicio": "2026-12-02T07:54:07.365+00:00",
+              "fin": "2026-12-02T07:54:07.367+00:00",
+              "duracion_ms": 2.614,
+              "estado": "ok",
+              "error": null,
+              "atributos": {
+                "eventos": [
+                  {
+                    "tipo": "HERRAMIENTA",
+                    "paso": "reservar_cita_medica",
+                    "motivo": "ok=True error=None"
+                  }
+                ]
+              }
+            },
+            {
+              "nombre": "***",
+              "tipo": "TOOL",
+              "trace_id": "7b255a1b9314d5aa",
+              "span_id": "84652c88dda22fbd",
+              "parent_span_id": "353ab15addcf53ac",
+              "session_id": "d7e705192bb45673",
+              "inicio": "2026-12-02T07:54:07.368+00:00",
+              "fin": "2026-12-02T07:54:07.368+00:00",
+              "duracion_ms": 0.014,
+              "estado": "ok",
+              "error": null,
+              "atributos": {
+                "nombre_herramienta": "seleccionar_siguiente_accion",
+                "categoria": "razonamiento",
+                "reintentos": 0,
+                "ok": true,
+                "error_tipo": null
+              }
+            },
+            {
+              "nombre": "***",
+              "tipo": "PLANNER",
+              "trace_id": "7b255a1b9314d5aa",
+              "span_id": "353ab15addcf53ac",
+              "parent_span_id": "a71e562e66ae95b2",
+              "session_id": "d7e705192bb45673",
+              "inicio": "2026-12-02T07:54:07.367+00:00",
+              "fin": "2026-12-02T07:54:07.368+00:00",
+              "duracion_ms": 0.313,
+              "estado": "ok",
+              "error": null,
+              "atributos": {
+                "eventos": [
+                  {
+                    "tipo": "DECISION",
+                    "paso": "reservar_cita_medica",
+                    "motivo": "continuar: Paso completado"
+                  }
+                ],
+                "accion_planificador": "continuar",
+                "motivo": "Paso completado",
+                "paso": "reservar_cita_medica"
+              }
+            },
+            {
+              "nombre": "***",
+              "tipo": "TOOL",
+              "trace_id": "7b255a1b9314d5aa",
+              "span_id": "de4ab0b77e43b57a",
+              "parent_span_id": "b1ba678ef5670228",
+              "session_id": "d7e705192bb45673",
+              "inicio": "2026-12-02T07:54:07.368+00:00",
+              "fin": "2026-12-02T07:54:07.371+00:00",
+              "duracion_ms": 2.62,
+              "estado": "ok",
+              "error": null,
+              "atributos": {
+                "nombre_herramienta": "generar_comprobante",
+                "categoria": "escritura",
+                "reintentos": 0,
+                "ok": true,
+                "error_tipo": null
+              }
+            },
+            {
+              "nombre": "***",
+              "tipo": "PLANNER",
+              "trace_id": "7b255a1b9314d5aa",
+              "span_id": "b1ba678ef5670228",
+              "parent_span_id": "a71e562e66ae95b2",
+              "session_id": "d7e705192bb45673",
+              "inicio": "2026-12-02T07:54:07.368+00:00",
+              "fin": "2026-12-02T07:54:07.371+00:00",
+              "duracion_ms": 2.955,
+              "estado": "ok",
+              "error": null,
+              "atributos": {
+                "eventos": [
+                  {
+                    "tipo": "HERRAMIENTA",
+                    "paso": "generar_comprobante",
+                    "motivo": "ok=True error=None"
+                  }
+                ]
+              }
+            },
+            {
+              "nombre": "***",
+              "tipo": "TOOL",
+              "trace_id": "7b255a1b9314d5aa",
+              "span_id": "32a7f383de01978f",
+              "parent_span_id": "ad242f3423d21ae5",
+              "session_id": "d7e705192bb45673",
+              "inicio": "2026-12-02T07:54:07.372+00:00",
+              "fin": "2026-12-02T07:54:07.372+00:00",
+              "duracion_ms": 0.015,
+              "estado": "ok",
+              "error": null,
+              "atributos": {
+                "nombre_herramienta": "seleccionar_siguiente_accion",
+                "categoria": "razonamiento",
+                "reintentos": 0,
+                "ok": true,
+                "error_tipo": null
+              }
+            },
+            {
+              "nombre": "***",
+              "tipo": "PLANNER",
+              "trace_id": "7b255a1b9314d5aa",
+              "span_id": "ad242f3423d21ae5",
+              "parent_span_id": "a71e562e66ae95b2",
+              "session_id": "d7e705192bb45673",
+              "inicio": "2026-12-02T07:54:07.371+00:00",
+              "fin": "2026-12-02T07:54:07.372+00:00",
+              "duracion_ms": 0.34,
+              "estado": "ok",
+              "error": null,
+              "atributos": {
+                "eventos": [
+                  {
+                    "tipo": "DECISION",
+                    "paso": "generar_comprobante",
+                    "motivo": "continuar: Paso completado"
+                  }
+                ],
+                "accion_planificador": "continuar",
+                "motivo": "Paso completado",
+                "paso": "generar_comprobante"
+              }
+            },
+            {
+              "nombre": "***",
+              "tipo": "TOOL",
+              "trace_id": "7b255a1b9314d5aa",
+              "span_id": "aa6a638329fc1841",
+              "parent_span_id": "11c1dee4def85904",
+              "session_id": "d7e705192bb45673",
+              "inicio": "2026-12-02T07:54:07.372+00:00",
+              "fin": "2026-12-02T07:54:07.374+00:00",
+              "duracion_ms": 2.124,
+              "estado": "ok",
+              "error": null,
+              "atributos": {
+                "nombre_herramienta": "registrar_atencion",
+                "categoria": "escritura",
+                "reintentos": 0,
+                "ok": true,
+                "error_tipo": null
+              }
+            },
+            {
+              "nombre": "***",
+              "tipo": "PLANNER",
+              "trace_id": "7b255a1b9314d5aa",
+              "span_id": "11c1dee4def85904",
+              "parent_span_id": "a71e562e66ae95b2",
+              "session_id": "d7e705192bb45673",
+              "inicio": "2026-12-02T07:54:07.372+00:00",
+              "fin": "2026-12-02T07:54:07.374+00:00",
+              "duracion_ms": 2.49,
+              "estado": "ok",
+              "error": null,
+              "atributos": {
+                "eventos": [
+                  {
+                    "tipo": "HERRAMIENTA",
+                    "paso": "registrar_atencion",
+                    "motivo": "ok=True error=None"
+                  }
+                ]
+              }
+            },
+            {
+              "nombre": "***",
+              "tipo": "TOOL",
+              "trace_id": "7b255a1b9314d5aa",
+              "span_id": "cd9440e8ebec626b",
+              "parent_span_id": "211ee0d8e2d2c0b8",
+              "session_id": "d7e705192bb45673",
+              "inicio": "2026-12-02T07:54:07.375+00:00",
+              "fin": "2026-12-02T07:54:07.375+00:00",
+              "duracion_ms": 0.015,
+              "estado": "ok",
+              "error": null,
+              "atributos": {
+                "nombre_herramienta": "seleccionar_siguiente_accion",
+                "categoria": "razonamiento",
+                "reintentos": 0,
+                "ok": true,
+                "error_tipo": null
+              }
+            },
+            {
+              "nombre": "***",
+              "tipo": "PLANNER",
+              "trace_id": "7b255a1b9314d5aa",
+              "span_id": "211ee0d8e2d2c0b8",
+              "parent_span_id": "a71e562e66ae95b2",
+              "session_id": "d7e705192bb45673",
+              "inicio": "2026-12-02T07:54:07.375+00:00",
+              "fin": "2026-12-02T07:54:07.375+00:00",
+              "duracion_ms": 0.382,
+              "estado": "ok",
+              "error": null,
+              "atributos": {
+                "eventos": [
+                  {
+                    "tipo": "DECISION",
+                    "paso": "registrar_atencion",
+                    "motivo": "finalizar: Plan completado"
+                  }
+                ],
+                "accion_planificador": "finalizar",
+                "motivo": "Plan completado",
+                "paso": "registrar_atencion"
+              }
+            },
+            {
+              "nombre": "***",
+              "tipo": "AGENT",
+              "trace_id": "7b255a1b9314d5aa",
+              "span_id": "8781e434d6d3fe96",
+              "parent_span_id": "a71e562e66ae95b2",
+              "session_id": "d7e705192bb45673",
+              "inicio": "2026-12-02T07:54:07.375+00:00",
+              "fin": "2026-12-02T07:54:07.375+00:00",
+              "duracion_ms": 0.019,
+              "estado": "ok",
+              "error": null,
+              "atributos": {}
+            },
+            {
+              "nombre": "***",
+              "tipo": "MEMORY",
+              "trace_id": "7b255a1b9314d5aa",
+              "span_id": "9a5d5ecbdba43e55",
+              "parent_span_id": "a71e562e66ae95b2",
+              "session_id": "d7e705192bb45673",
+              "inicio": "2026-12-02T07:54:07.375+00:00",
+              "fin": "2026-12-02T07:54:07.384+00:00",
+              "duracion_ms": 7.435,
+              "estado": "ok",
+              "error": null,
+              "atributos": {}
+            },
+            {
+              "nombre": "***",
+              "tipo": "AGENT",
+              "trace_id": "7b255a1b9314d5aa",
+              "span_id": "a71e562e66ae95b2",
+              "parent_span_id": null,
+              "session_id": "d7e705192bb45673",
+              "inicio": "2026-12-02T07:54:07.362+00:00",
+              "fin": "2026-12-02T07:54:07.384+00:00",
+              "duracion_ms": 21.194,
+              "estado": "ok",
+              "error": null,
+              "atributos": {
+                "paciente": "b6c29075ac7b62bf",
+                "codigo_rojo": false,
+                "grounding_found": null,
+                "plan_estado": "completado",
+                "plan_origen": "reglas",
+                "herramientas": [
+                  "reservar_cita_medica",
+                  "generar_comprobante",
+                  "registrar_atencion"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "session_id": "cbbd2fad",
+      "recordatorio_inicial": "📌 **Recuerdo que tiene pendiente la cita #26:** Imagenología - TAC con Contraste con Dr. Tomás Riquelme, Clínica Central (Santiago Centro), 2026-12-09 a las 08:30 hrs.\n🧾 *Preparación entregada:* Usted usa metformina y el TAC con contraste requiere evaluar su suspensión el día del examen y durante las 48 horas posteriores (riesgo de acidosis láctica). Consulte a su médico tratante antes del examen; SaludBot no modifica tratamientos. Ayuno absoluto de 6 horas (sólidos y líquidos) y creatinina sérica vigente si corresponde.",
+      "turnos": [
+        {
+          "mensaje": "Quiero reprogramar mi cita",
+          "respuesta": "📌 **Recuerdo que tiene pendiente la cita #26:** Imagenología - TAC con Contraste con Dr. Tomás Riquelme, Clínica Central (Santiago Centro), 2026-12-09 a las 08:30 hrs.\n🧾 *Preparación entregada:* Usted usa metformina y el TAC con contraste requiere evaluar su suspensión el día del examen y durante las 48 horas posteriores (riesgo de acidosis láctica). Consulte a su médico tratante antes del examen; SaludBot no modifica tratamientos. Ayuno absoluto de 6 horas (sólidos y líquidos) y creatinina sérica vigente si corresponde.\n\n🔄 Sin cupos en horario de mañana: se amplía a cualquier horario.\n\n🩺 **Cupos disponibles:**\n• **ID 27** | Imagenología - TAC con Contraste con Dr. Tomás Riquelme, Clínica Central (Santiago Centro), 2026-12-09 a las 15:00 hrs | Fonasa e Isapres\n\n*Indique el ID del cupo que prefiere.*",
+          "codigo_rojo": false,
+          "grounding_found": null,
+          "plan": {
+            "origen": "reglas",
+            "version": 2,
+            "intencion": "reprogramar",
+            "pasos": [
+              {
+                "herramienta": "solicitar_datos",
+                "estado": "hecho"
+              },
+              {
+                "herramienta": "consultar_disponibilidad_horas",
+                "estado": "hecho"
+              },
+              {
+                "herramienta": "elegir_cupo",
+                "estado": "esperando"
+              },
+              {
+                "herramienta": "validar_reglas",
+                "estado": "pendiente"
+              },
+              {
+                "herramienta": "reprogramar_cita",
+                "estado": "pendiente"
+              },
+              {
+                "herramienta": "generar_comprobante",
+                "estado": "pendiente"
+              },
+              {
+                "herramienta": "registrar_atencion",
+                "estado": "pendiente"
+              }
+            ]
+          },
+          "eventos": [
+            {
+              "turno": 1,
+              "tipo": "MEMORIA",
+              "motivo": "Contexto cargado: 1 cita(s) pendiente(s), 1 atención(es), 2 preferencia(s)",
+              "paso": null,
+              "detalle": {}
+            },
+            {
+              "turno": 1,
+              "tipo": "PREFERENCIA",
+              "motivo": "Se usa la sede preferida: Santiago Centro",
+              "paso": null,
+              "detalle": {}
+            },
+            {
+              "turno": 1,
+              "tipo": "PLAN_INICIAL",
+              "motivo": "Reprogramar una cita (origen: reglas)",
+              "paso": null,
+              "detalle": {
+                "pasos": [
+                  "solicitar_datos",
+                  "consultar_disponibilidad_horas",
+                  "elegir_cupo",
+                  "validar_reglas",
+                  "reprogramar_cita",
+                  "generar_comprobante",
+                  "registrar_atencion"
+                ],
+                "busqueda": {
+                  "especialidad": "Imagenología - TAC con Contraste",
+                  "comuna": "Santiago Centro"
+                }
+              }
+            },
+            {
+              "turno": 1,
+              "tipo": "PASO_INTERNO",
+              "motivo": "Reunir los datos personales faltantes.",
+              "paso": "solicitar_datos",
+              "detalle": {
+                "estado": "hecho"
+              }
+            },
+            {
+              "turno": 1,
+              "tipo": "DECISION",
+              "motivo": "continuar: Paso completado",
+              "paso": "solicitar_datos",
+              "detalle": {}
+            },
+            {
+              "turno": 1,
+              "tipo": "HERRAMIENTA",
+              "motivo": "ok=True error=None",
+              "paso": "consultar_disponibilidad_horas",
+              "detalle": {
+                "args": {
+                  "especialidad": "Imagenología - TAC con Contraste",
+                  "comuna": "Santiago Centro",
+                  "franja": "mañana"
+                }
+              }
+            },
+            {
+              "turno": 1,
+              "tipo": "DECISION",
+              "motivo": "replanificar: SIN_CUPOS",
+              "paso": "consultar_disponibilidad_horas",
+              "detalle": {}
+            },
+            {
+              "turno": 1,
+              "tipo": "REPLAN",
+              "motivo": "sin cupos en horario de mañana: se amplía a cualquier horario",
+              "paso": "consultar_disponibilidad_horas",
+              "detalle": {
+                "motivo_codigo": "SIN_CUPOS",
+                "version": 2,
+                "pasos": [
+                  "solicitar_datos",
+                  "consultar_disponibilidad_horas",
+                  "elegir_cupo",
+                  "validar_reglas",
+                  "reprogramar_cita",
+                  "generar_comprobante",
+                  "registrar_atencion"
+                ]
+              }
+            },
+            {
+              "turno": 1,
+              "tipo": "HERRAMIENTA",
+              "motivo": "ok=True error=None",
+              "paso": "consultar_disponibilidad_horas",
+              "detalle": {
+                "args": {
+                  "especialidad": "Imagenología - TAC con Contraste",
+                  "comuna": "Santiago Centro"
+                }
+              }
+            },
+            {
+              "turno": 1,
+              "tipo": "DECISION",
+              "motivo": "continuar: Paso completado",
+              "paso": "consultar_disponibilidad_horas",
+              "detalle": {}
+            },
+            {
+              "turno": 1,
+              "tipo": "PASO_INTERNO",
+              "motivo": "Esperar que el paciente elija un cupo.",
+              "paso": "elegir_cupo",
+              "detalle": {
+                "estado": "esperando"
+              }
+            },
+            {
+              "turno": 1,
+              "tipo": "DECISION",
+              "motivo": "esperar: elegir_cupo: falta información del paciente",
+              "paso": "elegir_cupo",
+              "detalle": {}
+            }
+          ],
+          "spans": [
+            {
+              "nombre": "***",
+              "tipo": "GUARDRAIL",
+              "trace_id": "5a3aa9888ee9aea8",
+              "span_id": "21f7735b45c34f9a",
+              "parent_span_id": "508c5f60e5a258b8",
+              "session_id": "414f985ed1080cd3",
+              "inicio": "2026-12-02T07:54:10.748+00:00",
+              "fin": "2026-12-02T07:54:10.748+00:00",
+              "duracion_ms": 0.056,
+              "estado": "ok",
+              "error": null,
+              "atributos": {
+                "codigo_rojo": false,
+                "categorias": [],
+                "pii_bloqueada": 0
+              }
+            },
+            {
+              "nombre": "***",
+              "tipo": "MEMORY",
+              "trace_id": "5a3aa9888ee9aea8",
+              "span_id": "1c0293db07d34a0f",
+              "parent_span_id": "508c5f60e5a258b8",
+              "session_id": "414f985ed1080cd3",
+              "inicio": "2026-12-02T07:54:10.748+00:00",
+              "fin": "2026-12-02T07:54:10.750+00:00",
+              "duracion_ms": 1.843,
+              "estado": "ok",
+              "error": null,
+              "atributos": {
+                "eventos": [
+                  {
+                    "tipo": "MEMORIA",
+                    "paso": null,
+                    "motivo": "Contexto cargado: 1 cita(s) pendiente(s), 1 atención(es), 2 preferencia(s)"
+                  }
+                ]
+              }
+            },
+            {
+              "nombre": "***",
+              "tipo": "PLANNER",
+              "trace_id": "5a3aa9888ee9aea8",
+              "span_id": "a968b231bd687a1f",
+              "parent_span_id": "508c5f60e5a258b8",
+              "session_id": "414f985ed1080cd3",
+              "inicio": "2026-12-02T07:54:10.750+00:00",
+              "fin": "2026-12-02T07:54:10.751+00:00",
+              "duracion_ms": 1.086,
+              "estado": "ok",
+              "error": null,
+              "atributos": {
+                "eventos": [
+                  {
+                    "tipo": "PREFERENCIA",
+                    "paso": null,
+                    "motivo": "Se usa la sede preferida: Santiago Centro"
+                  },
+                  {
+                    "tipo": "PLAN_INICIAL",
+                    "paso": null,
+                    "motivo": "Reprogramar una cita (origen: reglas)"
+                  }
+                ]
+              }
+            },
+            {
+              "nombre": "***",
+              "tipo": "PLANNER",
+              "trace_id": "5a3aa9888ee9aea8",
+              "span_id": "cee8b64d4f023f73",
+              "parent_span_id": "508c5f60e5a258b8",
+              "session_id": "414f985ed1080cd3",
+              "inicio": "2026-12-02T07:54:10.752+00:00",
+              "fin": "2026-12-02T07:54:10.752+00:00",
+              "duracion_ms": 0.427,
+              "estado": "ok",
+              "error": null,
+              "atributos": {
+                "eventos": [
+                  {
+                    "tipo": "PASO_INTERNO",
+                    "paso": "solicitar_datos",
+                    "motivo": "Reunir los datos personales faltantes."
+                  }
+                ]
+              }
+            },
+            {
+              "nombre": "***",
+              "tipo": "TOOL",
+              "trace_id": "5a3aa9888ee9aea8",
+              "span_id": "2c4b520c1af3e01c",
+              "parent_span_id": "5a1f6ccd2392db1a",
+              "session_id": "414f985ed1080cd3",
+              "inicio": "2026-12-02T07:54:10.753+00:00",
+              "fin": "2026-12-02T07:54:10.753+00:00",
+              "duracion_ms": 0.018,
+              "estado": "ok",
+              "error": null,
+              "atributos": {
+                "nombre_herramienta": "seleccionar_siguiente_accion",
+                "categoria": "razonamiento",
+                "reintentos": 0,
+                "ok": true,
+                "error_tipo": null
+              }
+            },
+            {
+              "nombre": "***",
+              "tipo": "PLANNER",
+              "trace_id": "5a3aa9888ee9aea8",
+              "span_id": "5a1f6ccd2392db1a",
+              "parent_span_id": "508c5f60e5a258b8",
+              "session_id": "414f985ed1080cd3",
+              "inicio": "2026-12-02T07:54:10.752+00:00",
+              "fin": "2026-12-02T07:54:10.753+00:00",
+              "duracion_ms": 0.372,
+              "estado": "ok",
+              "error": null,
+              "atributos": {
+                "eventos": [
+                  {
+                    "tipo": "DECISION",
+                    "paso": "solicitar_datos",
+                    "motivo": "continuar: Paso completado"
+                  }
+                ],
+                "accion_planificador": "continuar",
+                "motivo": "Paso completado",
+                "paso": "solicitar_datos"
+              }
+            },
+            {
+              "nombre": "***",
+              "tipo": "TOOL",
+              "trace_id": "5a3aa9888ee9aea8",
+              "span_id": "2b3889f2352d24a5",
+              "parent_span_id": "a43b4fe3e31d9b5f",
+              "session_id": "414f985ed1080cd3",
+              "inicio": "2026-12-02T07:54:10.753+00:00",
+              "fin": "2026-12-02T07:54:10.754+00:00",
+              "duracion_ms": 0.433,
+              "estado": "ok",
+              "error": null,
+              "atributos": {
+                "nombre_herramienta": "consultar_disponibilidad_horas",
+                "categoria": "consulta",
+                "reintentos": 0,
+                "ok": true,
+                "error_tipo": null
+              }
+            },
+            {
+              "nombre": "***",
+              "tipo": "PLANNER",
+              "trace_id": "5a3aa9888ee9aea8",
+              "span_id": "a43b4fe3e31d9b5f",
+              "parent_span_id": "508c5f60e5a258b8",
+              "session_id": "414f985ed1080cd3",
+              "inicio": "2026-12-02T07:54:10.753+00:00",
+              "fin": "2026-12-02T07:54:10.754+00:00",
+              "duracion_ms": 0.773,
+              "estado": "ok",
+              "error": null,
+              "atributos": {
+                "eventos": [
+                  {
+                    "tipo": "HERRAMIENTA",
+                    "paso": "consultar_disponibilidad_horas",
+                    "motivo": "ok=True error=None"
+                  }
+                ]
+              }
+            },
+            {
+              "nombre": "***",
+              "tipo": "TOOL",
+              "trace_id": "5a3aa9888ee9aea8",
+              "span_id": "20260ee8ece986e7",
+              "parent_span_id": "59aa946a3d96fb52",
+              "session_id": "414f985ed1080cd3",
+              "inicio": "2026-12-02T07:54:10.754+00:00",
+              "fin": "2026-12-02T07:54:10.754+00:00",
+              "duracion_ms": 0.015,
+              "estado": "ok",
+              "error": null,
+              "atributos": {
+                "nombre_herramienta": "seleccionar_siguiente_accion",
+                "categoria": "razonamiento",
+                "reintentos": 0,
+                "ok": true,
+                "error_tipo": null
+              }
+            },
+            {
+              "nombre": "***",
+              "tipo": "PLANNER",
+              "trace_id": "5a3aa9888ee9aea8",
+              "span_id": "59aa946a3d96fb52",
+              "parent_span_id": "508c5f60e5a258b8",
+              "session_id": "414f985ed1080cd3",
+              "inicio": "2026-12-02T07:54:10.754+00:00",
+              "fin": "2026-12-02T07:54:10.754+00:00",
+              "duracion_ms": 0.321,
+              "estado": "ok",
+              "error": null,
+              "atributos": {
+                "eventos": [
+                  {
+                    "tipo": "DECISION",
+                    "paso": "consultar_disponibilidad_horas",
+                    "motivo": "replanificar: SIN_CUPOS"
+                  }
+                ],
+                "accion_planificador": "replanificar",
+                "motivo": "SIN_CUPOS",
+                "paso": "consultar_disponibilidad_horas"
+              }
+            },
+            {
+              "nombre": "***",
+              "tipo": "PLANNER",
+              "trace_id": "5a3aa9888ee9aea8",
+              "span_id": "268924ca9285ebcc",
+              "parent_span_id": "508c5f60e5a258b8",
+              "session_id": "414f985ed1080cd3",
+              "inicio": "2026-12-02T07:54:10.755+00:00",
+              "fin": "2026-12-02T07:54:10.755+00:00",
+              "duracion_ms": 0.022,
+              "estado": "ok",
+              "error": null,
+              "atributos": {
+                "eventos": [
+                  {
+                    "tipo": "REPLAN",
+                    "paso": "consultar_disponibilidad_horas",
+                    "motivo": "sin cupos en horario de mañana: se amplía a cualquier horario"
+                  }
+                ]
+              }
+            },
+            {
+              "nombre": "***",
+              "tipo": "TOOL",
+              "trace_id": "5a3aa9888ee9aea8",
+              "span_id": "dd31cfada04d7a12",
+              "parent_span_id": "165a3f8698dd69de",
+              "session_id": "414f985ed1080cd3",
+              "inicio": "2026-12-02T07:54:10.755+00:00",
+              "fin": "2026-12-02T07:54:10.755+00:00",
+              "duracion_ms": 0.442,
+              "estado": "ok",
+              "error": null,
+              "atributos": {
+                "nombre_herramienta": "consultar_disponibilidad_horas",
+                "categoria": "consulta",
+                "reintentos": 0,
+                "ok": true,
+                "error_tipo": null
+              }
+            },
+            {
+              "nombre": "***",
+              "tipo": "PLANNER",
+              "trace_id": "5a3aa9888ee9aea8",
+              "span_id": "165a3f8698dd69de",
+              "parent_span_id": "508c5f60e5a258b8",
+              "session_id": "414f985ed1080cd3",
+              "inicio": "2026-12-02T07:54:10.755+00:00",
+              "fin": "2026-12-02T07:54:10.756+00:00",
+              "duracion_ms": 0.74,
+              "estado": "ok",
+              "error": null,
+              "atributos": {
+                "eventos": [
+                  {
+                    "tipo": "HERRAMIENTA",
+                    "paso": "consultar_disponibilidad_horas",
+                    "motivo": "ok=True error=None"
+                  }
+                ]
+              }
+            },
+            {
+              "nombre": "***",
+              "tipo": "TOOL",
+              "trace_id": "5a3aa9888ee9aea8",
+              "span_id": "b5d979937957f108",
+              "parent_span_id": "d630ba34f2be4e12",
+              "session_id": "414f985ed1080cd3",
+              "inicio": "2026-12-02T07:54:10.756+00:00",
+              "fin": "2026-12-02T07:54:10.756+00:00",
+              "duracion_ms": 0.017,
+              "estado": "ok",
+              "error": null,
+              "atributos": {
+                "nombre_herramienta": "seleccionar_siguiente_accion",
+                "categoria": "razonamiento",
+                "reintentos": 0,
+                "ok": true,
+                "error_tipo": null
+              }
+            },
+            {
+              "nombre": "***",
+              "tipo": "PLANNER",
+              "trace_id": "5a3aa9888ee9aea8",
+              "span_id": "d630ba34f2be4e12",
+              "parent_span_id": "508c5f60e5a258b8",
+              "session_id": "414f985ed1080cd3",
+              "inicio": "2026-12-02T07:54:10.756+00:00",
+              "fin": "2026-12-02T07:54:10.756+00:00",
+              "duracion_ms": 0.302,
+              "estado": "ok",
+              "error": null,
+              "atributos": {
+                "eventos": [
+                  {
+                    "tipo": "DECISION",
+                    "paso": "consultar_disponibilidad_horas",
+                    "motivo": "continuar: Paso completado"
+                  }
+                ],
+                "accion_planificador": "continuar",
+                "motivo": "Paso completado",
+                "paso": "consultar_disponibilidad_horas"
+              }
+            },
+            {
+              "nombre": "***",
+              "tipo": "PLANNER",
+              "trace_id": "5a3aa9888ee9aea8",
+              "span_id": "8dc0445277715415",
+              "parent_span_id": "508c5f60e5a258b8",
+              "session_id": "414f985ed1080cd3",
+              "inicio": "2026-12-02T07:54:10.756+00:00",
+              "fin": "2026-12-02T07:54:10.756+00:00",
+              "duracion_ms": 0.015,
+              "estado": "ok",
+              "error": null,
+              "atributos": {
+                "eventos": [
+                  {
+                    "tipo": "PASO_INTERNO",
+                    "paso": "elegir_cupo",
+                    "motivo": "Esperar que el paciente elija un cupo."
+                  }
+                ]
+              }
+            },
+            {
+              "nombre": "***",
+              "tipo": "TOOL",
+              "trace_id": "5a3aa9888ee9aea8",
+              "span_id": "ff5a2a186dce3f7e",
+              "parent_span_id": "d6d29436f5d99500",
+              "session_id": "414f985ed1080cd3",
+              "inicio": "2026-12-02T07:54:10.757+00:00",
+              "fin": "2026-12-02T07:54:10.757+00:00",
+              "duracion_ms": 0.013,
+              "estado": "ok",
+              "error": null,
+              "atributos": {
+                "nombre_herramienta": "seleccionar_siguiente_accion",
+                "categoria": "razonamiento",
+                "reintentos": 0,
+                "ok": true,
+                "error_tipo": null
+              }
+            },
+            {
+              "nombre": "***",
+              "tipo": "PLANNER",
+              "trace_id": "5a3aa9888ee9aea8",
+              "span_id": "d6d29436f5d99500",
+              "parent_span_id": "508c5f60e5a258b8",
+              "session_id": "414f985ed1080cd3",
+              "inicio": "2026-12-02T07:54:10.757+00:00",
+              "fin": "2026-12-02T07:54:10.757+00:00",
+              "duracion_ms": 0.283,
+              "estado": "ok",
+              "error": null,
+              "atributos": {
+                "eventos": [
+                  {
+                    "tipo": "DECISION",
+                    "paso": "elegir_cupo",
+                    "motivo": "esperar: elegir_cupo: falta información del paciente"
+                  }
+                ],
+                "accion_planificador": "esperar",
+                "motivo": "elegir_cupo: falta información del paciente",
+                "paso": "elegir_cupo"
+              }
+            },
+            {
+              "nombre": "***",
+              "tipo": "AGENT",
+              "trace_id": "5a3aa9888ee9aea8",
+              "span_id": "3006391b8743c498",
+              "parent_span_id": "508c5f60e5a258b8",
+              "session_id": "414f985ed1080cd3",
+              "inicio": "2026-12-02T07:54:10.757+00:00",
+              "fin": "2026-12-02T07:54:10.757+00:00",
+              "duracion_ms": 0.018,
+              "estado": "ok",
+              "error": null,
+              "atributos": {}
+            },
+            {
+              "nombre": "***",
+              "tipo": "MEMORY",
+              "trace_id": "5a3aa9888ee9aea8",
+              "span_id": "01d0a6fe1a2b641d",
+              "parent_span_id": "508c5f60e5a258b8",
+              "session_id": "414f985ed1080cd3",
+              "inicio": "2026-12-02T07:54:10.757+00:00",
+              "fin": "2026-12-02T07:54:10.761+00:00",
+              "duracion_ms": 3.831,
+              "estado": "ok",
+              "error": null,
+              "atributos": {}
+            },
+            {
+              "nombre": "***",
+              "tipo": "AGENT",
+              "trace_id": "5a3aa9888ee9aea8",
+              "span_id": "508c5f60e5a258b8",
+              "parent_span_id": null,
+              "session_id": "414f985ed1080cd3",
+              "inicio": "2026-12-02T07:54:10.747+00:00",
+              "fin": "2026-12-02T07:54:10.761+00:00",
+              "duracion_ms": 14.208,
+              "estado": "ok",
+              "error": null,
+              "atributos": {
+                "paciente": "b6c29075ac7b62bf",
+                "codigo_rojo": false,
+                "grounding_found": null,
+                "plan_estado": "esperando_paciente",
+                "plan_origen": "reglas",
+                "herramientas": [
+                  "consultar_disponibilidad_horas",
+                  "consultar_disponibilidad_horas"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "mensaje": "la cita 27",
+          "respuesta": "⚠️ **Advertencia antes de confirmar:**\n• Usted usa metformina y el TAC con contraste requiere evaluar su suspensión el día del examen y durante las 48 horas posteriores (riesgo de acidosis láctica). Consulte a su médico tratante antes del examen; SaludBot no modifica tratamientos. [Ref: Protocolo IMG-102]\n\nResponda **confirmo** para mantener el agendamiento o **no** para detenerlo.",
+          "codigo_rojo": false,
+          "grounding_found": null,
+          "plan": {
+            "origen": "reglas",
+            "version": 3,
+            "intencion": "reprogramar",
+            "pasos": [
+              {
+                "herramienta": "solicitar_datos",
+                "estado": "hecho"
+              },
+              {
+                "herramienta": "consultar_disponibilidad_horas",
+                "estado": "hecho"
+              },
+              {
+                "herramienta": "elegir_cupo",
+                "estado": "hecho"
+              },
+              {
+                "herramienta": "validar_reglas",
+                "estado": "hecho"
+              },
+              {
+                "herramienta": "advertir_y_confirmar",
+                "estado": "esperando"
+              },
+              {
+                "herramienta": "reprogramar_cita",
+                "estado": "pendiente"
+              },
+              {
+                "herramienta": "generar_comprobante",
+                "estado": "pendiente"
+              },
+              {
+                "herramienta": "registrar_atencion",
+                "estado": "pendiente"
+              }
+            ]
+          },
+          "eventos": [
+            {
+              "turno": 2,
+              "tipo": "REANUDACION",
+              "motivo": "El paciente entregó lo solicitado",
+              "paso": "elegir_cupo",
+              "detalle": {}
+            },
+            {
+              "turno": 2,
+              "tipo": "PASO_INTERNO",
+              "motivo": "Esperar que el paciente elija un cupo.",
+              "paso": "elegir_cupo",
+              "detalle": {
+                "estado": "hecho"
+              }
+            },
+            {
+              "turno": 2,
+              "tipo": "DECISION",
+              "motivo": "continuar: Paso completado",
+              "paso": "elegir_cupo",
+              "detalle": {}
+            },
+            {
+              "turno": 2,
+              "tipo": "HERRAMIENTA",
+              "motivo": "ok=True error=None",
+              "paso": "validar_reglas",
+              "detalle": {
+                "args": {
+                  "cita_id": 27,
+                  "paciente_rut": "***",
+                  "farmacos": [
+                    "metformina"
+                  ],
+                  "alergias": []
+                }
+              }
+            },
+            {
+              "turno": 2,
+              "tipo": "DECISION",
+              "motivo": "replanificar: CONFLICTO_PREPARACION",
+              "paso": "validar_reglas",
+              "detalle": {}
+            },
+            {
+              "turno": 2,
+              "tipo": "REPLAN",
+              "motivo": "conflicto de preparación: se agrega advertencia antes de confirmar",
+              "paso": "validar_reglas",
+              "detalle": {
+                "motivo_codigo": "CONFLICTO_PREPARACION",
+                "version": 3,
+                "pasos": [
+                  "solicitar_datos",
+                  "consultar_disponibilidad_horas",
+                  "elegir_cupo",
+                  "validar_reglas",
+                  "advertir_y_confirmar",
+                  "reprogramar_cita",
+                  "generar_comprobante",
+                  "registrar_atencion"
+                ]
+              }
+            },
+            {
+              "turno": 2,
+              "tipo": "PASO_INTERNO",
+              "motivo": "Advertir el conflicto y esperar confirmación del paciente.",
+              "paso": "advertir_y_confirmar",
+              "detalle": {
+                "estado": "esperando"
+              }
+            },
+            {
+              "turno": 2,
+              "tipo": "DECISION",
+              "motivo": "esperar: advertir_y_confirmar: falta información del paciente",
+              "paso": "advertir_y_confirmar",
+              "detalle": {}
+            }
+          ],
+          "spans": [
+            {
+              "nombre": "***",
+              "tipo": "GUARDRAIL",
+              "trace_id": "0cab8194842d8787",
+              "span_id": "f82049ae300a5a32",
+              "parent_span_id": "95cbbdc555133d13",
+              "session_id": "414f985ed1080cd3",
+              "inicio": "2026-12-02T07:54:10.762+00:00",
+              "fin": "2026-12-02T07:54:10.762+00:00",
+              "duracion_ms": 0.033,
+              "estado": "ok",
+              "error": null,
+              "atributos": {
+                "codigo_rojo": false,
+                "categorias": [],
+                "pii_bloqueada": 0
+              }
+            },
+            {
+              "nombre": "***",
+              "tipo": "MEMORY",
+              "trace_id": "0cab8194842d8787",
+              "span_id": "7ca135a3d54080d2",
+              "parent_span_id": "95cbbdc555133d13",
+              "session_id": "414f985ed1080cd3",
+              "inicio": "2026-12-02T07:54:10.763+00:00",
+              "fin": "2026-12-02T07:54:10.763+00:00",
+              "duracion_ms": 0.026,
+              "estado": "ok",
+              "error": null,
+              "atributos": {}
+            },
+            {
+              "nombre": "***",
+              "tipo": "PLANNER",
+              "trace_id": "0cab8194842d8787",
+              "span_id": "dbb1878a3a4f3515",
+              "parent_span_id": "95cbbdc555133d13",
+              "session_id": "414f985ed1080cd3",
+              "inicio": "2026-12-02T07:54:10.763+00:00",
+              "fin": "2026-12-02T07:54:10.763+00:00",
+              "duracion_ms": 0.025,
+              "estado": "ok",
+              "error": null,
+              "atributos": {
+                "eventos": [
+                  {
+                    "tipo": "REANUDACION",
+                    "paso": "elegir_cupo",
+                    "motivo": "El paciente entregó lo solicitado"
+                  }
+                ]
+              }
+            },
+            {
+              "nombre": "***",
+              "tipo": "PLANNER",
+              "trace_id": "0cab8194842d8787",
+              "span_id": "14527facb918a7b2",
+              "parent_span_id": "95cbbdc555133d13",
+              "session_id": "414f985ed1080cd3",
+              "inicio": "2026-12-02T07:54:10.763+00:00",
+              "fin": "2026-12-02T07:54:10.763+00:00",
+              "duracion_ms": 0.015,
+              "estado": "ok",
+              "error": null,
+              "atributos": {
+                "eventos": [
+                  {
+                    "tipo": "PASO_INTERNO",
+                    "paso": "elegir_cupo",
+                    "motivo": "Esperar que el paciente elija un cupo."
+                  }
+                ]
+              }
+            },
+            {
+              "nombre": "***",
+              "tipo": "TOOL",
+              "trace_id": "0cab8194842d8787",
+              "span_id": "6548fde2d5b67b99",
+              "parent_span_id": "84a4d807bfa811fb",
+              "session_id": "414f985ed1080cd3",
+              "inicio": "2026-12-02T07:54:10.763+00:00",
+              "fin": "2026-12-02T07:54:10.763+00:00",
+              "duracion_ms": 0.013,
+              "estado": "ok",
+              "error": null,
+              "atributos": {
+                "nombre_herramienta": "seleccionar_siguiente_accion",
+                "categoria": "razonamiento",
+                "reintentos": 0,
+                "ok": true,
+                "error_tipo": null
+              }
+            },
+            {
+              "nombre": "***",
+              "tipo": "PLANNER",
+              "trace_id": "0cab8194842d8787",
+              "span_id": "84a4d807bfa811fb",
+              "parent_span_id": "95cbbdc555133d13",
+              "session_id": "414f985ed1080cd3",
+              "inicio": "2026-12-02T07:54:10.763+00:00",
+              "fin": "2026-12-02T07:54:10.764+00:00",
+              "duracion_ms": 0.3,
+              "estado": "ok",
+              "error": null,
+              "atributos": {
+                "eventos": [
+                  {
+                    "tipo": "DECISION",
+                    "paso": "elegir_cupo",
+                    "motivo": "continuar: Paso completado"
+                  }
+                ],
+                "accion_planificador": "continuar",
+                "motivo": "Paso completado",
+                "paso": "elegir_cupo"
+              }
+            },
+            {
+              "nombre": "***",
+              "tipo": "TOOL",
+              "trace_id": "0cab8194842d8787",
+              "span_id": "3f809f44b74f1694",
+              "parent_span_id": "138bb83f5d3b64db",
+              "session_id": "414f985ed1080cd3",
+              "inicio": "2026-12-02T07:54:10.764+00:00",
+              "fin": "2026-12-02T07:54:10.764+00:00",
+              "duracion_ms": 0.542,
+              "estado": "ok",
+              "error": null,
+              "atributos": {
+                "nombre_herramienta": "validar_reglas",
+                "categoria": "razonamiento",
+                "reintentos": 0,
+                "ok": true,
+                "error_tipo": null
+              }
+            },
+            {
+              "nombre": "***",
+              "tipo": "PLANNER",
+              "trace_id": "0cab8194842d8787",
+              "span_id": "138bb83f5d3b64db",
+              "parent_span_id": "95cbbdc555133d13",
+              "session_id": "414f985ed1080cd3",
+              "inicio": "2026-12-02T07:54:10.764+00:00",
+              "fin": "2026-12-02T07:54:10.764+00:00",
+              "duracion_ms": 0.814,
+              "estado": "ok",
+              "error": null,
+              "atributos": {
+                "eventos": [
+                  {
+                    "tipo": "HERRAMIENTA",
+                    "paso": "validar_reglas",
+                    "motivo": "ok=True error=None"
+                  }
+                ]
+              }
+            },
+            {
+              "nombre": "***",
+              "tipo": "TOOL",
+              "trace_id": "0cab8194842d8787",
+              "span_id": "db240512759453f0",
+              "parent_span_id": "77cd086f1e5000d3",
+              "session_id": "414f985ed1080cd3",
+              "inicio": "2026-12-02T07:54:10.765+00:00",
+              "fin": "2026-12-02T07:54:10.765+00:00",
+              "duracion_ms": 0.013,
+              "estado": "ok",
+              "error": null,
+              "atributos": {
+                "nombre_herramienta": "seleccionar_siguiente_accion",
+                "categoria": "razonamiento",
+                "reintentos": 0,
+                "ok": true,
+                "error_tipo": null
+              }
+            },
+            {
+              "nombre": "***",
+              "tipo": "PLANNER",
+              "trace_id": "0cab8194842d8787",
+              "span_id": "77cd086f1e5000d3",
+              "parent_span_id": "95cbbdc555133d13",
+              "session_id": "414f985ed1080cd3",
+              "inicio": "2026-12-02T07:54:10.764+00:00",
+              "fin": "2026-12-02T07:54:10.765+00:00",
+              "duracion_ms": 0.299,
+              "estado": "ok",
+              "error": null,
+              "atributos": {
+                "eventos": [
+                  {
+                    "tipo": "DECISION",
+                    "paso": "validar_reglas",
+                    "motivo": "replanificar: CONFLICTO_PREPARACION"
+                  }
+                ],
+                "accion_planificador": "replanificar",
+                "motivo": "CONFLICTO_PREPARACION",
+                "paso": "validar_reglas"
+              }
+            },
+            {
+              "nombre": "***",
+              "tipo": "PLANNER",
+              "trace_id": "0cab8194842d8787",
+              "span_id": "fc5ea9a782769de1",
+              "parent_span_id": "95cbbdc555133d13",
+              "session_id": "414f985ed1080cd3",
+              "inicio": "2026-12-02T07:54:10.765+00:00",
+              "fin": "2026-12-02T07:54:10.765+00:00",
+              "duracion_ms": 0.023,
+              "estado": "ok",
+              "error": null,
+              "atributos": {
+                "eventos": [
+                  {
+                    "tipo": "REPLAN",
+                    "paso": "validar_reglas",
+                    "motivo": "conflicto de preparación: se agrega advertencia antes de confirmar"
+                  }
+                ]
+              }
+            },
+            {
+              "nombre": "***",
+              "tipo": "PLANNER",
+              "trace_id": "0cab8194842d8787",
+              "span_id": "cced2d86be3e6b05",
+              "parent_span_id": "95cbbdc555133d13",
+              "session_id": "414f985ed1080cd3",
+              "inicio": "2026-12-02T07:54:10.766+00:00",
+              "fin": "2026-12-02T07:54:10.766+00:00",
+              "duracion_ms": 0.014,
+              "estado": "ok",
+              "error": null,
+              "atributos": {
+                "eventos": [
+                  {
+                    "tipo": "PASO_INTERNO",
+                    "paso": "advertir_y_confirmar",
+                    "motivo": "Advertir el conflicto y esperar confirmación del paciente."
+                  }
+                ]
+              }
+            },
+            {
+              "nombre": "***",
+              "tipo": "TOOL",
+              "trace_id": "0cab8194842d8787",
+              "span_id": "81460b6df4020c1b",
+              "parent_span_id": "a3eece3af9877e4a",
+              "session_id": "414f985ed1080cd3",
+              "inicio": "2026-12-02T07:54:10.766+00:00",
+              "fin": "2026-12-02T07:54:10.766+00:00",
+              "duracion_ms": 0.02,
+              "estado": "ok",
+              "error": null,
+              "atributos": {
+                "nombre_herramienta": "seleccionar_siguiente_accion",
+                "categoria": "razonamiento",
+                "reintentos": 0,
+                "ok": true,
+                "error_tipo": null
+              }
+            },
+            {
+              "nombre": "***",
+              "tipo": "PLANNER",
+              "trace_id": "0cab8194842d8787",
+              "span_id": "a3eece3af9877e4a",
+              "parent_span_id": "95cbbdc555133d13",
+              "session_id": "414f985ed1080cd3",
+              "inicio": "2026-12-02T07:54:10.766+00:00",
+              "fin": "2026-12-02T07:54:10.766+00:00",
+              "duracion_ms": 0.327,
+              "estado": "ok",
+              "error": null,
+              "atributos": {
+                "eventos": [
+                  {
+                    "tipo": "DECISION",
+                    "paso": "advertir_y_confirmar",
+                    "motivo": "esperar: advertir_y_confirmar: falta información del paciente"
+                  }
+                ],
+                "accion_planificador": "esperar",
+                "motivo": "advertir_y_confirmar: falta información del paciente",
+                "paso": "advertir_y_confirmar"
+              }
+            },
+            {
+              "nombre": "***",
+              "tipo": "AGENT",
+              "trace_id": "0cab8194842d8787",
+              "span_id": "c1b81ef3a607edb8",
+              "parent_span_id": "95cbbdc555133d13",
+              "session_id": "414f985ed1080cd3",
+              "inicio": "2026-12-02T07:54:10.766+00:00",
+              "fin": "2026-12-02T07:54:10.766+00:00",
+              "duracion_ms": 0.01,
+              "estado": "ok",
+              "error": null,
+              "atributos": {}
+            },
+            {
+              "nombre": "***",
+              "tipo": "MEMORY",
+              "trace_id": "0cab8194842d8787",
+              "span_id": "a0bffa433f972b8d",
+              "parent_span_id": "95cbbdc555133d13",
+              "session_id": "414f985ed1080cd3",
+              "inicio": "2026-12-02T07:54:10.767+00:00",
+              "fin": "2026-12-02T07:54:10.770+00:00",
+              "duracion_ms": 3.317,
+              "estado": "ok",
+              "error": null,
+              "atributos": {}
+            },
+            {
+              "nombre": "***",
+              "tipo": "AGENT",
+              "trace_id": "0cab8194842d8787",
+              "span_id": "95cbbdc555133d13",
+              "parent_span_id": null,
+              "session_id": "414f985ed1080cd3",
+              "inicio": "2026-12-02T07:54:10.762+00:00",
+              "fin": "2026-12-02T07:54:10.770+00:00",
+              "duracion_ms": 8.275,
+              "estado": "ok",
+              "error": null,
+              "atributos": {
+                "paciente": "b6c29075ac7b62bf",
+                "codigo_rojo": false,
+                "grounding_found": null,
+                "plan_estado": "esperando_paciente",
+                "plan_origen": "reglas",
+                "herramientas": [
+                  "validar_reglas"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "mensaje": "confirmo",
+          "respuesta": "✅ REPROGRAMACIÓN EXITOSA: la cita #26 se movió al cupo #27: Imagenología - TAC con Contraste con Dr. Tomás Riquelme, Clínica Central (Santiago Centro), 2026-12-09 a las 15:00 hrs.\n\n🧾 **Indicaciones registradas:**\n• Usted usa metformina y el TAC con contraste requiere evaluar su suspensión el día del examen y durante las 48 horas posteriores (riesgo de acidosis láctica). Consulte a su médico tratante antes del examen; SaludBot no modifica tratamientos.\n• Ayuno absoluto de 6 horas (sólidos y líquidos) y creatinina sérica vigente si corresponde.\n\n📄 Comprobante generado: comprobante_cita27_20261202045410776315.txt",
+          "codigo_rojo": false,
+          "grounding_found": null,
+          "plan": {
+            "origen": "reglas",
+            "version": 3,
+            "intencion": "reprogramar",
+            "pasos": [
+              {
+                "herramienta": "solicitar_datos",
+                "estado": "hecho"
+              },
+              {
+                "herramienta": "consultar_disponibilidad_horas",
+                "estado": "hecho"
+              },
+              {
+                "herramienta": "elegir_cupo",
+                "estado": "hecho"
+              },
+              {
+                "herramienta": "validar_reglas",
+                "estado": "hecho"
+              },
+              {
+                "herramienta": "advertir_y_confirmar",
+                "estado": "hecho"
+              },
+              {
+                "herramienta": "reprogramar_cita",
+                "estado": "hecho"
+              },
+              {
+                "herramienta": "generar_comprobante",
+                "estado": "hecho"
+              },
+              {
+                "herramienta": "registrar_atencion",
+                "estado": "hecho"
+              }
+            ]
+          },
+          "eventos": [
+            {
+              "turno": 3,
+              "tipo": "REANUDACION",
+              "motivo": "El paciente entregó lo solicitado",
+              "paso": "advertir_y_confirmar",
+              "detalle": {}
+            },
+            {
+              "turno": 3,
+              "tipo": "PASO_INTERNO",
+              "motivo": "Advertir el conflicto y esperar confirmación del paciente.",
+              "paso": "advertir_y_confirmar",
+              "detalle": {
+                "estado": "hecho"
+              }
+            },
+            {
+              "turno": 3,
+              "tipo": "DECISION",
+              "motivo": "continuar: Paso completado",
+              "paso": "advertir_y_confirmar",
+              "detalle": {}
+            },
+            {
+              "turno": 3,
+              "tipo": "HERRAMIENTA",
+              "motivo": "ok=True error=None",
+              "paso": "reprogramar_cita",
+              "detalle": {
+                "args": {
+                  "cita_actual": 26,
+                  "cita_id": 27,
+                  "paciente_rut": "***"
+                }
+              }
+            },
+            {
+              "turno": 3,
+              "tipo": "DECISION",
+              "motivo": "continuar: Paso completado",
+              "paso": "reprogramar_cita",
+              "detalle": {}
+            },
+            {
+              "turno": 3,
+              "tipo": "HERRAMIENTA",
+              "motivo": "ok=True error=None",
+              "paso": "generar_comprobante",
+              "detalle": {
+                "args": {
+                  "cita_id": 27,
+                  "paciente_id": "PAC-001",
+                  "indicaciones": [
+                    "Usted usa metformina y el TAC con contraste requiere evaluar su suspensión el día del examen y durante las 48 horas posteriores (riesgo de acidosis láctica). Consulte a su médico tratante antes del examen; SaludBot no modifica tratamientos.",
+                    "Ayuno absoluto de 6 horas (sólidos y líquidos) y creatinina sérica vigente si corresponde."
+                  ]
+                }
+              }
+            },
+            {
+              "turno": 3,
+              "tipo": "DECISION",
+              "motivo": "continuar: Paso completado",
+              "paso": "generar_comprobante",
+              "detalle": {}
+            },
+            {
+              "turno": 3,
+              "tipo": "HERRAMIENTA",
+              "motivo": "ok=True error=None",
+              "paso": "registrar_atencion",
+              "detalle": {
+                "args": {
+                  "paciente_id": "PAC-001",
+                  "tipo": "reprogramar",
+                  "cita_id": 27,
+                  "resumen": "Reprogramar una cita (cita #27, Imagenología - TAC con Contraste)"
+                }
+              }
+            },
+            {
+              "turno": 3,
+              "tipo": "DECISION",
+              "motivo": "finalizar: Plan completado",
+              "paso": "registrar_atencion",
+              "detalle": {}
+            }
+          ],
+          "spans": [
+            {
+              "nombre": "***",
+              "tipo": "GUARDRAIL",
+              "trace_id": "e0c7233b265da6e7",
+              "span_id": "82a52c7060873774",
+              "parent_span_id": "f5a72f68b7b02c6e",
+              "session_id": "414f985ed1080cd3",
+              "inicio": "2026-12-02T07:54:10.771+00:00",
+              "fin": "2026-12-02T07:54:10.771+00:00",
+              "duracion_ms": 0.028,
+              "estado": "ok",
+              "error": null,
+              "atributos": {
+                "codigo_rojo": false,
+                "categorias": [],
+                "pii_bloqueada": 0
+              }
+            },
+            {
+              "nombre": "***",
+              "tipo": "MEMORY",
+              "trace_id": "e0c7233b265da6e7",
+              "span_id": "cf392ca3f4fb6c4e",
+              "parent_span_id": "f5a72f68b7b02c6e",
+              "session_id": "414f985ed1080cd3",
+              "inicio": "2026-12-02T07:54:10.771+00:00",
+              "fin": "2026-12-02T07:54:10.772+00:00",
+              "duracion_ms": 0.027,
+              "estado": "ok",
+              "error": null,
+              "atributos": {}
+            },
+            {
+              "nombre": "***",
+              "tipo": "PLANNER",
+              "trace_id": "e0c7233b265da6e7",
+              "span_id": "ce1286da93461b87",
+              "parent_span_id": "f5a72f68b7b02c6e",
+              "session_id": "414f985ed1080cd3",
+              "inicio": "2026-12-02T07:54:10.772+00:00",
+              "fin": "2026-12-02T07:54:10.772+00:00",
+              "duracion_ms": 0.028,
+              "estado": "ok",
+              "error": null,
+              "atributos": {
+                "eventos": [
+                  {
+                    "tipo": "REANUDACION",
+                    "paso": "advertir_y_confirmar",
+                    "motivo": "El paciente entregó lo solicitado"
+                  }
+                ]
+              }
+            },
+            {
+              "nombre": "***",
+              "tipo": "PLANNER",
+              "trace_id": "e0c7233b265da6e7",
+              "span_id": "1e8dc8d90b361674",
+              "parent_span_id": "f5a72f68b7b02c6e",
+              "session_id": "414f985ed1080cd3",
+              "inicio": "2026-12-02T07:54:10.772+00:00",
+              "fin": "2026-12-02T07:54:10.772+00:00",
+              "duracion_ms": 0.015,
+              "estado": "ok",
+              "error": null,
+              "atributos": {
+                "eventos": [
+                  {
+                    "tipo": "PASO_INTERNO",
+                    "paso": "advertir_y_confirmar",
+                    "motivo": "Advertir el conflicto y esperar confirmación del paciente."
+                  }
+                ]
+              }
+            },
+            {
+              "nombre": "***",
+              "tipo": "TOOL",
+              "trace_id": "e0c7233b265da6e7",
+              "span_id": "713acc5b8f10b831",
+              "parent_span_id": "7965f5faf5df96f9",
+              "session_id": "414f985ed1080cd3",
+              "inicio": "2026-12-02T07:54:10.772+00:00",
+              "fin": "2026-12-02T07:54:10.772+00:00",
+              "duracion_ms": 0.013,
+              "estado": "ok",
+              "error": null,
+              "atributos": {
+                "nombre_herramienta": "seleccionar_siguiente_accion",
+                "categoria": "razonamiento",
+                "reintentos": 0,
+                "ok": true,
+                "error_tipo": null
+              }
+            },
+            {
+              "nombre": "***",
+              "tipo": "PLANNER",
+              "trace_id": "e0c7233b265da6e7",
+              "span_id": "7965f5faf5df96f9",
+              "parent_span_id": "f5a72f68b7b02c6e",
+              "session_id": "414f985ed1080cd3",
+              "inicio": "2026-12-02T07:54:10.772+00:00",
+              "fin": "2026-12-02T07:54:10.772+00:00",
+              "duracion_ms": 0.297,
+              "estado": "ok",
+              "error": null,
+              "atributos": {
+                "eventos": [
+                  {
+                    "tipo": "DECISION",
+                    "paso": "advertir_y_confirmar",
+                    "motivo": "continuar: Paso completado"
+                  }
+                ],
+                "accion_planificador": "continuar",
+                "motivo": "Paso completado",
+                "paso": "advertir_y_confirmar"
+              }
+            },
+            {
+              "nombre": "***",
+              "tipo": "TOOL",
+              "trace_id": "e0c7233b265da6e7",
+              "span_id": "a51787b47a090bb9",
+              "parent_span_id": "536d030903b61019",
+              "session_id": "414f985ed1080cd3",
+              "inicio": "2026-12-02T07:54:10.773+00:00",
+              "fin": "2026-12-02T07:54:10.775+00:00",
+              "duracion_ms": 1.732,
+              "estado": "ok",
+              "error": null,
+              "atributos": {
+                "nombre_herramienta": "reprogramar_cita",
+                "categoria": "escritura",
+                "reintentos": 0,
+                "ok": true,
+                "error_tipo": null
+              }
+            },
+            {
+              "nombre": "***",
+              "tipo": "PLANNER",
+              "trace_id": "e0c7233b265da6e7",
+              "span_id": "536d030903b61019",
+              "parent_span_id": "f5a72f68b7b02c6e",
+              "session_id": "414f985ed1080cd3",
+              "inicio": "2026-12-02T07:54:10.773+00:00",
+              "fin": "2026-12-02T07:54:10.775+00:00",
+              "duracion_ms": 2.046,
+              "estado": "ok",
+              "error": null,
+              "atributos": {
+                "eventos": [
+                  {
+                    "tipo": "HERRAMIENTA",
+                    "paso": "reprogramar_cita",
+                    "motivo": "ok=True error=None"
+                  }
+                ]
+              }
+            },
+            {
+              "nombre": "***",
+              "tipo": "TOOL",
+              "trace_id": "e0c7233b265da6e7",
+              "span_id": "5f5ab994107e2d20",
+              "parent_span_id": "ae2a72ad19b2208e",
+              "session_id": "414f985ed1080cd3",
+              "inicio": "2026-12-02T07:54:10.775+00:00",
+              "fin": "2026-12-02T07:54:10.775+00:00",
+              "duracion_ms": 0.013,
+              "estado": "ok",
+              "error": null,
+              "atributos": {
+                "nombre_herramienta": "seleccionar_siguiente_accion",
+                "categoria": "razonamiento",
+                "reintentos": 0,
+                "ok": true,
+                "error_tipo": null
+              }
+            },
+            {
+              "nombre": "***",
+              "tipo": "PLANNER",
+              "trace_id": "e0c7233b265da6e7",
+              "span_id": "ae2a72ad19b2208e",
+              "parent_span_id": "f5a72f68b7b02c6e",
+              "session_id": "414f985ed1080cd3",
+              "inicio": "2026-12-02T07:54:10.775+00:00",
+              "fin": "2026-12-02T07:54:10.775+00:00",
+              "duracion_ms": 0.304,
+              "estado": "ok",
+              "error": null,
+              "atributos": {
+                "eventos": [
+                  {
+                    "tipo": "DECISION",
+                    "paso": "reprogramar_cita",
+                    "motivo": "continuar: Paso completado"
+                  }
+                ],
+                "accion_planificador": "continuar",
+                "motivo": "Paso completado",
+                "paso": "reprogramar_cita"
+              }
+            },
+            {
+              "nombre": "***",
+              "tipo": "TOOL",
+              "trace_id": "e0c7233b265da6e7",
+              "span_id": "7ce0c082725add6e",
+              "parent_span_id": "5e03a7ce18e9b0a3",
+              "session_id": "414f985ed1080cd3",
+              "inicio": "2026-12-02T07:54:10.776+00:00",
+              "fin": "2026-12-02T07:54:10.778+00:00",
+              "duracion_ms": 2.459,
+              "estado": "ok",
+              "error": null,
+              "atributos": {
+                "nombre_herramienta": "generar_comprobante",
+                "categoria": "escritura",
+                "reintentos": 0,
+                "ok": true,
+                "error_tipo": null
+              }
+            },
+            {
+              "nombre": "***",
+              "tipo": "PLANNER",
+              "trace_id": "e0c7233b265da6e7",
+              "span_id": "5e03a7ce18e9b0a3",
+              "parent_span_id": "f5a72f68b7b02c6e",
+              "session_id": "414f985ed1080cd3",
+              "inicio": "2026-12-02T07:54:10.776+00:00",
+              "fin": "2026-12-02T07:54:10.778+00:00",
+              "duracion_ms": 2.729,
+              "estado": "ok",
+              "error": null,
+              "atributos": {
+                "eventos": [
+                  {
+                    "tipo": "HERRAMIENTA",
+                    "paso": "generar_comprobante",
+                    "motivo": "ok=True error=None"
+                  }
+                ]
+              }
+            },
+            {
+              "nombre": "***",
+              "tipo": "TOOL",
+              "trace_id": "e0c7233b265da6e7",
+              "span_id": "8f7ff8d50ab87aa9",
+              "parent_span_id": "9ef53f0a63148e3e",
+              "session_id": "414f985ed1080cd3",
+              "inicio": "2026-12-02T07:54:10.779+00:00",
+              "fin": "2026-12-02T07:54:10.779+00:00",
+              "duracion_ms": 0.013,
+              "estado": "ok",
+              "error": null,
+              "atributos": {
+                "nombre_herramienta": "seleccionar_siguiente_accion",
+                "categoria": "razonamiento",
+                "reintentos": 0,
+                "ok": true,
+                "error_tipo": null
+              }
+            },
+            {
+              "nombre": "***",
+              "tipo": "PLANNER",
+              "trace_id": "e0c7233b265da6e7",
+              "span_id": "9ef53f0a63148e3e",
+              "parent_span_id": "f5a72f68b7b02c6e",
+              "session_id": "414f985ed1080cd3",
+              "inicio": "2026-12-02T07:54:10.778+00:00",
+              "fin": "2026-12-02T07:54:10.779+00:00",
+              "duracion_ms": 0.308,
+              "estado": "ok",
+              "error": null,
+              "atributos": {
+                "eventos": [
+                  {
+                    "tipo": "DECISION",
+                    "paso": "generar_comprobante",
+                    "motivo": "continuar: Paso completado"
+                  }
+                ],
+                "accion_planificador": "continuar",
+                "motivo": "Paso completado",
+                "paso": "generar_comprobante"
+              }
+            },
+            {
+              "nombre": "***",
+              "tipo": "TOOL",
+              "trace_id": "e0c7233b265da6e7",
+              "span_id": "e81a31a91a89997b",
+              "parent_span_id": "09a9e8a2dcb51ada",
+              "session_id": "414f985ed1080cd3",
+              "inicio": "2026-12-02T07:54:10.779+00:00",
+              "fin": "2026-12-02T07:54:10.781+00:00",
+              "duracion_ms": 1.748,
+              "estado": "ok",
+              "error": null,
+              "atributos": {
+                "nombre_herramienta": "registrar_atencion",
+                "categoria": "escritura",
+                "reintentos": 0,
+                "ok": true,
+                "error_tipo": null
+              }
+            },
+            {
+              "nombre": "***",
+              "tipo": "PLANNER",
+              "trace_id": "e0c7233b265da6e7",
+              "span_id": "09a9e8a2dcb51ada",
+              "parent_span_id": "f5a72f68b7b02c6e",
+              "session_id": "414f985ed1080cd3",
+              "inicio": "2026-12-02T07:54:10.779+00:00",
+              "fin": "2026-12-02T07:54:10.781+00:00",
+              "duracion_ms": 2.028,
+              "estado": "ok",
+              "error": null,
+              "atributos": {
+                "eventos": [
+                  {
+                    "tipo": "HERRAMIENTA",
+                    "paso": "registrar_atencion",
+                    "motivo": "ok=True error=None"
+                  }
+                ]
+              }
+            },
+            {
+              "nombre": "***",
+              "tipo": "TOOL",
+              "trace_id": "e0c7233b265da6e7",
+              "span_id": "5213f4314a093cca",
+              "parent_span_id": "58f76ca105e095da",
+              "session_id": "414f985ed1080cd3",
+              "inicio": "2026-12-02T07:54:10.782+00:00",
+              "fin": "2026-12-02T07:54:10.782+00:00",
+              "duracion_ms": 0.019,
+              "estado": "ok",
+              "error": null,
+              "atributos": {
+                "nombre_herramienta": "seleccionar_siguiente_accion",
+                "categoria": "razonamiento",
+                "reintentos": 0,
+                "ok": true,
+                "error_tipo": null
+              }
+            },
+            {
+              "nombre": "***",
+              "tipo": "PLANNER",
+              "trace_id": "e0c7233b265da6e7",
+              "span_id": "58f76ca105e095da",
+              "parent_span_id": "f5a72f68b7b02c6e",
+              "session_id": "414f985ed1080cd3",
+              "inicio": "2026-12-02T07:54:10.781+00:00",
+              "fin": "2026-12-02T07:54:10.782+00:00",
+              "duracion_ms": 0.446,
+              "estado": "ok",
+              "error": null,
+              "atributos": {
+                "eventos": [
+                  {
+                    "tipo": "DECISION",
+                    "paso": "registrar_atencion",
+                    "motivo": "finalizar: Plan completado"
+                  }
+                ],
+                "accion_planificador": "finalizar",
+                "motivo": "Plan completado",
+                "paso": "registrar_atencion"
+              }
+            },
+            {
+              "nombre": "***",
+              "tipo": "AGENT",
+              "trace_id": "e0c7233b265da6e7",
+              "span_id": "5f9c5b5d024142fa",
+              "parent_span_id": "f5a72f68b7b02c6e",
+              "session_id": "414f985ed1080cd3",
+              "inicio": "2026-12-02T07:54:10.782+00:00",
+              "fin": "2026-12-02T07:54:10.782+00:00",
+              "duracion_ms": 0.016,
+              "estado": "ok",
+              "error": null,
+              "atributos": {}
+            },
+            {
+              "nombre": "***",
+              "tipo": "MEMORY",
+              "trace_id": "e0c7233b265da6e7",
+              "span_id": "1d7028eaee709b8b",
+              "parent_span_id": "f5a72f68b7b02c6e",
+              "session_id": "414f985ed1080cd3",
+              "inicio": "2026-12-02T07:54:10.782+00:00",
+              "fin": "2026-12-02T07:54:10.789+00:00",
+              "duracion_ms": 6.866,
+              "estado": "ok",
+              "error": null,
+              "atributos": {}
+            },
+            {
+              "nombre": "***",
+              "tipo": "AGENT",
+              "trace_id": "e0c7233b265da6e7",
+              "span_id": "f5a72f68b7b02c6e",
+              "parent_span_id": null,
+              "session_id": "414f985ed1080cd3",
+              "inicio": "2026-12-02T07:54:10.771+00:00",
+              "fin": "2026-12-02T07:54:10.790+00:00",
+              "duracion_ms": 18.54,
+              "estado": "ok",
+              "error": null,
+              "atributos": {
+                "paciente": "b6c29075ac7b62bf",
+                "codigo_rojo": false,
+                "grounding_found": null,
+                "plan_estado": "completado",
+                "plan_origen": "reglas",
+                "herramientas": [
+                  "reprogramar_cita",
+                  "generar_comprobante",
+                  "registrar_atencion"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "codigo_commit": "f1664e8",
+  "codigo_sucio": null,
+  "codigo_sucio_nota": "no registrado al generarse",
+  "nota_version": "generado con código anterior al código final (commit f1664e8)"
+}

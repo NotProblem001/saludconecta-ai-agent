@@ -12,8 +12,10 @@ import os
 import re
 import unicodedata
 import hashlib
+import json
 import logging
 import warnings
+from functools import lru_cache
 from typing import List, Dict, Any, Optional
 from pathlib import Path
 import numpy as np
@@ -36,9 +38,13 @@ from src.config import (
     CATALOGO_PATH,
     CHROMA_PERSIST_DIR,
     RAG_SIMILARITY_THRESHOLD,
+    LOCAL_EMBEDDING_MODEL,
+    UMBRAL_SEMANTICO,
+    UMBRAL_LEXICO,
     get_embeddings,
     get_llm_credentials,
 )
+from src.observabilidad import anotar, span
 
 
 def _strip_accents(text: str) -> str:
@@ -105,6 +111,37 @@ class DeterministicFallbackEmbeddings:
 
     def embed_query(self, text: str) -> List[float]:
         return self._embed_text(text, is_doc=False)
+
+
+def huellas_corpus() -> Dict[str, str]:
+    """SHA-256 de cada documento del corpus RAG."""
+    return {ruta.name: hashlib.sha256(ruta.read_bytes()).hexdigest()
+            for ruta in (MANUAL_PATH, CATALOGO_PATH) if ruta.exists()}
+
+
+@lru_cache(maxsize=4)
+def _modelo_local(model_name: str):
+    """Un modelo por proceso: cada sesión de Streamlit o agente nuevo lo reutiliza en vez de cargarlo otra vez."""
+    from sentence_transformers import SentenceTransformer
+    return SentenceTransformer(model_name)
+
+
+class LocalSemanticEmbeddings:
+    """
+    Embeddings semánticos reales ejecutados localmente con sentence-transformers.
+    Sin red ni API key tras la primera descarga del modelo; vectores normalizados para coseno.
+    """
+    def __init__(self, model_name: str):
+        self.model_name = model_name
+        self.model = _modelo_local(model_name)
+        # La familia E5 se entrenó con prefijos y pierde precisión sin ellos
+        self.prefijos = ("query: ", "passage: ") if "e5" in model_name.lower() else ("", "")
+
+    def embed_documents(self, texts: List[str]) -> List[List[float]]:
+        return self.model.encode([self.prefijos[1] + t for t in texts], normalize_embeddings=True).tolist()
+
+    def embed_query(self, text: str) -> List[float]:
+        return self.model.encode([self.prefijos[0] + text], normalize_embeddings=True)[0].tolist()
 
 
 class ResilientEmbeddings:
@@ -207,14 +244,35 @@ class RAGEngine:
         self,
         persist_directory: Optional[str] = None,
         force_reindex: bool = False,
-        use_mock_embeddings: bool = False
+        use_mock_embeddings: bool = False,
+        embeddings: Optional[Any] = None,
+        chunk_size: int = 400,
+        encabezar_subfragmentos: bool = True,
     ):
         self.persist_directory = persist_directory or str(CHROMA_PERSIST_DIR)
         self.use_mock_embeddings = use_mock_embeddings
+        self.chunk_size = chunk_size
+        self.encabezar_subfragmentos = encabezar_subfragmentos
+        # Mensaje para la UI cuando el modo semántico por defecto no está disponible
+        self.aviso_embeddings: Optional[str] = None
+        self.alerta_integridad: List[str] = []
 
         # Selección de cliente de embeddings con resiliencia
         api_key, _ = get_llm_credentials()
-        if (
+        if embeddings is not None:
+            self.embeddings = embeddings
+        elif LOCAL_EMBEDDING_MODEL and not use_mock_embeddings:
+            try:
+                self.embeddings = LocalSemanticEmbeddings(LOCAL_EMBEDDING_MODEL)
+            except Exception as e:
+                self.aviso_embeddings = (
+                    f"RAG en modo léxico de respaldo: no se pudo cargar el modelo semántico "
+                    f"'{LOCAL_EMBEDDING_MODEL}' ({type(e).__name__}: {e}). "
+                    "Instale requirements.txt o revise la conexión para la primera descarga."
+                )
+                logger.warning(self.aviso_embeddings)
+                self.embeddings = DeterministicFallbackEmbeddings()
+        elif (
             use_mock_embeddings
             or not api_key
             or api_key == "mock-token"
@@ -229,6 +287,15 @@ class RAGEngine:
             except Exception:
                 self.embeddings = DeterministicFallbackEmbeddings()
 
+        # Cada familia de embeddings tiene otra dimensión: no pueden compartir colección
+        semantico = isinstance(self.embeddings, LocalSemanticEmbeddings)
+        self.collection_name = self.COLLECTION_NAME + (
+            f"_local_{re.sub(r'[^a-z0-9]+', '_', self.embeddings.model_name.lower())}_{chunk_size}" if semantico else ""
+        )
+        if RAG_SIMILARITY_THRESHOLD is not None:
+            self.threshold = RAG_SIMILARITY_THRESHOLD
+        else:
+            self.threshold = UMBRAL_SEMANTICO if semantico else UMBRAL_LEXICO
         self.vector_store: Optional[Chroma] = None
         self._initialize_vector_store(force_reindex=force_reindex)
 
@@ -265,13 +332,19 @@ class RAGEngine:
                 chunk.metadata["categoria"] = "especialidades_y_prerrequisitos"
                 all_docs.append(chunk)
 
-        # Si los fragmentos son muy extensos, aplicar sub-división controlada
+        # Fragmentos cortos: los modelos multilingües truncan en 128 tokens (~450 caracteres)
         text_splitter = RecursiveCharacterTextSplitter(
-            chunk_size=1200,
-            chunk_overlap=150,
+            chunk_size=self.chunk_size,
+            chunk_overlap=min(150, self.chunk_size // 4),
             separators=["\n\n", "\n- ", "\n", ". ", " "]
         )
         final_docs = text_splitter.split_documents(all_docs)
+        if self.encabezar_subfragmentos:
+            # Un subfragmento sin el título de su sección pierde de qué examen habla
+            for doc in final_docs:
+                seccion = doc.metadata.get("Seccion")
+                if seccion and not doc.page_content.lstrip().startswith("#"):
+                    doc.page_content = f"## {seccion}\n{doc.page_content}"
         return final_docs
 
     def _initialize_vector_store(self, force_reindex: bool = False):
@@ -283,7 +356,7 @@ class RAGEngine:
         if force_reindex:
             try:
                 temp_store = Chroma(
-                    collection_name=self.COLLECTION_NAME,
+                    collection_name=self.collection_name,
                     embedding_function=self.embeddings,
                     persist_directory=self.persist_directory,
                 )
@@ -293,7 +366,7 @@ class RAGEngine:
 
         try:
             self.vector_store = Chroma(
-                collection_name=self.COLLECTION_NAME,
+                collection_name=self.collection_name,
                 embedding_function=self.embeddings,
                 persist_directory=self.persist_directory,
                 collection_metadata={"hnsw:space": "cosine"}
@@ -308,10 +381,37 @@ class RAGEngine:
                 self.vector_store = Chroma.from_documents(
                     documents=docs,
                     embedding=self.embeddings,
-                    collection_name=self.COLLECTION_NAME,
+                    collection_name=self.collection_name,
                     persist_directory=self.persist_directory,
                     collection_metadata={"hnsw:space": "cosine"}
                 )
+                self._manifiesto().write_text(json.dumps(huellas_corpus(), indent=2), encoding="utf-8")
+        else:
+            self.verificar_integridad()
+
+    def _manifiesto(self) -> Path:
+        return Path(self.persist_directory) / f"integridad_{self.collection_name}.json"
+
+    def verificar_integridad(self) -> List[str]:
+        """
+        Compara el SHA-256 de cada documento con el registrado al indexar. Un documento cambiado o ausente
+        deja una alerta en la traza: el índice puede estar respondiendo con contenido que ya no es el oficial.
+        """
+        actuales = huellas_corpus()
+        manifiesto = self._manifiesto()
+        if not manifiesto.exists():
+            manifiesto.write_text(json.dumps(actuales, indent=2), encoding="utf-8")
+            self.alerta_integridad = []
+            return []
+        registradas = json.loads(manifiesto.read_text(encoding="utf-8"))
+        cambiados = sorted(n for n in set(actuales) | set(registradas) if actuales.get(n) != registradas.get(n))
+        self.alerta_integridad = cambiados
+        if cambiados:
+            with span("rag.integridad", "GUARDRAIL", documentos_modificados=cambiados) as s:
+                s.estado = "degradado"
+            logger.warning("Integridad del corpus RAG: documentos distintos a los indexados: %s. "
+                           "Reindexe con scripts/init_data.py --reset tras revisarlos.", cambiados)
+        return cambiados
 
     def retrieve_with_threshold(
         self,
@@ -320,12 +420,32 @@ class RAGEngine:
         threshold: Optional[float] = None,
         filtro: Optional[Dict[str, str]] = None
     ) -> Dict[str, Any]:
+        umbral = threshold if threshold is not None else self.threshold
+        modelo = getattr(self.embeddings, "model_name", type(self.embeddings).__name__)
+        with span("rag.retrieve", "RETRIEVER", k=top_k, umbral=umbral, embeddings=modelo) as s:
+            resultado = self._recuperar(query, top_k, umbral, filtro)
+            s.atributos.update(
+                n_documentos=len(resultado["documents"]),
+                grounding_found=resultado["grounding_found"],
+                secciones=[d.metadata.get("Seccion", "") for d in resultado["documents"]],
+            )
+            if not resultado["grounding_found"]:
+                s.estado = "abstencion"
+            return resultado
+
+    def _recuperar(
+        self,
+        query: str,
+        top_k: int,
+        threshold: float,
+        filtro: Optional[Dict[str, str]] = None
+    ) -> Dict[str, Any]:
         """
         Recupera los top_k fragmentos más relevantes y aplica el filtro de umbral de similitud (>= 0.75).
         Retorna los documentos válidos y un indicador de si hubo anclaje fáctico exitoso.
         Maneja con resiliencia cualquier fallo de conectividad de embeddings sin propagar excepciones.
         """
-        min_threshold = threshold if threshold is not None else RAG_SIMILARITY_THRESHOLD
+        min_threshold = threshold if threshold is not None else self.threshold
 
         if not self.vector_store:
             return {
@@ -358,6 +478,10 @@ class RAGEngine:
             # En Chroma con espacio coseno, distance = 1 - cos_sim
             sim = max(0.0, min(1.0, 1.0 - float(dist)))
             results_with_scores.append((doc, sim))
+        if results_with_scores:
+            # Puntaje y sección del mejor fragmento, aunque quede bajo el umbral: mide el margen de la abstención
+            anotar(puntaje_top=round(results_with_scores[0][1], 4),
+                   seccion_top=results_with_scores[0][0].metadata.get("Seccion", ""))
 
         filtered_docs = []
         filtered_scores = []

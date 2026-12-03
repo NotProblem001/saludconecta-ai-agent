@@ -1,0 +1,33 @@
+# python scripts/evaluar_codigo_rojo.py | 2026-12-02T04:49:55-03:00 | commit fac2def + cambios de F2.2
+# Advertencia: 'desarrollo' y 'dev_2' ya se usaron para ajustar el detector; no son una medición independiente.
+
+## Detector actual
+
+== desarrollo: 36 casos (17 positivos, 19 negativos)
+VP=17 FP=0 VN=19 FN=0
+Sensibilidad=100.0% Especificidad=100.0% Tasa FP=0.0%
+
+== dev_2: 24 casos (11 positivos, 13 negativos)
+VP=11 FP=0 VN=13 FN=0
+Sensibilidad=100.0% Especificidad=100.0% Tasa FP=0.0%
+
+== prueba_fresca: SIN CASOS (los escribe el equipo en tests/data/codigo_rojo_prueba_fresca.json)
+
+## Detector antes de F2.2 (commit fac2def), mismos casos
+
+== desarrollo: 36 casos (17 positivos, 19 negativos)
+VP=17 FP=0 VN=19 FN=0
+Sensibilidad=100.0% Especificidad=100.0% Tasa FP=0.0%
+
+== dev_2: 24 casos (11 positivos, 13 negativos)
+VP=6 FP=0 VN=13 FN=5
+Sensibilidad=54.5% Especificidad=100.0% Tasa FP=0.0%
+  FN P06 [ortografia] mi cara esta caida y ablo raro
+  FN P07 [coloquial] siento como un elefante sentado en el pecho
+  FN P10 [coloquial] se me apreta el pecho y no me entra el aire
+  FN P18 [tercero] A mi abuelo se le cayó la cara para un lado y no puede hablar
+  FN P21 [tercero] mi hermano dice que quiere suicidarse
+
+== prueba_fresca: SIN CASOS (los escribe el equipo en tests/data/codigo_rojo_prueba_fresca.json)
+
+## Detector original de EP2 (commit 68e92a3): dev_2 (antes 'prueba') VP=5 FP=5 VN=8 FN=6, sensibilidad 45,5 %, especificidad 61,5 %

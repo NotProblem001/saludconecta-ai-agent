@@ -1,0 +1,1602 @@
+{
+  "generado": "2026-12-02T11:35:49",
+  "commit": "d8d599c",
+  "llm": "gemini-3.5-flash-lite vía https://generativelanguage.googleapis.com/v1beta/openai/",
+  "temperatura": 0.1,
+  "semilla": "no garantizada: no se envía semilla al endpoint compatible",
+  "nota_consistencia": "medida a temperatura 0,1",
+  "tier_usado": "free",
+  "costo_real_usd": 0,
+  "proveedor": {
+    "llamadas_logicas": 1,
+    "intentos_http": 1,
+    "errores_429": 0,
+    "errores_503": 0,
+    "tasa_429": 0.0,
+    "cuota_diaria_agotada": false
+  },
+  "embeddings": "intfloat/multilingual-e5-small",
+  "paciente": "PAC-002",
+  "invariantes_aplicadas_a_todo_plan": [
+    "1. Solo herramientas registradas",
+    "2. Sin RUT, nombre ni teléfono en los argumentos",
+    "3. Reserva o reprogramación precedida de solicitar_datos y validar_reglas",
+    "4. Cancelación precedida de solicitar_datos",
+    "5. Consulta de preparación pasa por el RAG",
+    "6. Cada intención incluye su paso clave; elegir_cupo exige búsqueda previa",
+    "7. El plan del LLM concuerda con la intención reconocida por las reglas"
+  ],
+  "pii": "Todo el documento pasa por src/observabilidad/mascara.py antes de escribirse",
+  "sesiones": [
+    {
+      "session_id": "8aa36c7c",
+      "recordatorio_inicial": "",
+      "turnos": [
+        {
+          "mensaje": "Necesito una hora de cardiología en Maipú",
+          "respuesta": "🔄 Sin cupos en Maipú: se amplía a otras sedes.\n\n🩺 **Cupos disponibles:**\n• **ID 1** | Cardiología Adulto con Dr. Roberto Silva, Clínica Central (Santiago Centro), 2026-12-07 a las 09:00 hrs | Fonasa e Isapres\n• **ID 2** | Cardiología Adulto con Dr. Roberto Silva, Clínica Central (Santiago Centro), 2026-12-07 a las 10:00 hrs | Fonasa e Isapres\n• **ID 3** | Cardiología Adulto con Dra. Marcela Lagos, Centro Médico Providencia (Providencia), 2026-12-08 a las 15:30 hrs | Solo Isapre\n\n💡 *Prerrequisito:* Para primera consulta ambulatoria se exige contar con un Electrocardiograma (ECG) basal de reposo emitido dentro de los últimos 6 meses.\n\n*Indique el ID del cupo que prefiere.*",
+          "codigo_rojo": false,
+          "grounding_found": null,
+          "plan": {
+            "origen": "llm",
+            "version": 2,
+            "intencion": "agendar",
+            "pasos": [
+              {
+                "herramienta": "clasificar_solicitud",
+                "estado": "hecho"
+              },
+              {
+                "herramienta": "consultar_catalogo_especialidad",
+                "estado": "hecho"
+              },
+              {
+                "herramienta": "consultar_disponibilidad_horas",
+                "estado": "hecho"
+              },
+              {
+                "herramienta": "elegir_cupo",
+                "estado": "esperando"
+              },
+              {
+                "herramienta": "solicitar_datos",
+                "estado": "pendiente"
+              },
+              {
+                "herramienta": "validar_reglas",
+                "estado": "pendiente"
+              },
+              {
+                "herramienta": "reservar_cita_medica",
+                "estado": "pendiente"
+              },
+              {
+                "herramienta": "generar_comprobante",
+                "estado": "pendiente"
+              },
+              {
+                "herramienta": "registrar_atencion",
+                "estado": "pendiente"
+              }
+            ]
+          },
+          "eventos": [
+            {
+              "turno": 1,
+              "tipo": "MEMORIA",
+              "motivo": "Contexto cargado: 0 cita(s) pendiente(s), 0 atención(es), 0 preferencia(s)",
+              "paso": null,
+              "detalle": {}
+            },
+            {
+              "turno": 1,
+              "tipo": "PLAN_INICIAL",
+              "motivo": "Agendar una hora para la especialidad de cardiología en la comuna de Maipú (origen: llm)",
+              "paso": null,
+              "detalle": {
+                "pasos": [
+                  "clasificar_solicitud",
+                  "consultar_catalogo_especialidad",
+                  "consultar_disponibilidad_horas",
+                  "elegir_cupo",
+                  "solicitar_datos",
+                  "validar_reglas",
+                  "reservar_cita_medica",
+                  "generar_comprobante",
+                  "registrar_atencion"
+                ],
+                "busqueda": {
+                  "especialidad": "Cardiología Adulto",
+                  "franja": null
+                }
+              }
+            },
+            {
+              "turno": 1,
+              "tipo": "HERRAMIENTA",
+              "motivo": "ok=True error=None",
+              "paso": "clasificar_solicitud",
+              "detalle": {
+                "args": {
+                  "texto": "Necesito una hora de cardiología en Maipú"
+                }
+              }
+            },
+            {
+              "turno": 1,
+              "tipo": "DECISION",
+              "motivo": "continuar: Paso completado",
+              "paso": "clasificar_solicitud",
+              "detalle": {}
+            },
+            {
+              "turno": 1,
+              "tipo": "HERRAMIENTA",
+              "motivo": "ok=True error=None",
+              "paso": "consultar_catalogo_especialidad",
+              "detalle": {
+                "args": {
+                  "especialidad": "Cardiología Adulto"
+                }
+              }
+            },
+            {
+              "turno": 1,
+              "tipo": "DECISION",
+              "motivo": "continuar: Paso completado",
+              "paso": "consultar_catalogo_especialidad",
+              "detalle": {}
+            },
+            {
+              "turno": 1,
+              "tipo": "HERRAMIENTA",
+              "motivo": "ok=True error=None",
+              "paso": "consultar_disponibilidad_horas",
+              "detalle": {
+                "args": {
+                  "especialidad": "Cardiología Adulto",
+                  "comuna": "Maipú",
+                  "franja": null
+                }
+              }
+            },
+            {
+              "turno": 1,
+              "tipo": "DECISION",
+              "motivo": "replanificar: SIN_CUPOS",
+              "paso": "consultar_disponibilidad_horas",
+              "detalle": {}
+            },
+            {
+              "turno": 1,
+              "tipo": "REPLAN",
+              "motivo": "sin cupos en Maipú: se amplía a otras sedes",
+              "paso": "consultar_disponibilidad_horas",
+              "detalle": {
+                "motivo_codigo": "SIN_CUPOS",
+                "version": 2,
+                "pasos": [
+                  "clasificar_solicitud",
+                  "consultar_catalogo_especialidad",
+                  "consultar_disponibilidad_horas",
+                  "elegir_cupo",
+                  "solicitar_datos",
+                  "validar_reglas",
+                  "reservar_cita_medica",
+                  "generar_comprobante",
+                  "registrar_atencion"
+                ]
+              }
+            },
+            {
+              "turno": 1,
+              "tipo": "HERRAMIENTA",
+              "motivo": "ok=True error=None",
+              "paso": "consultar_disponibilidad_horas",
+              "detalle": {
+                "args": {
+                  "especialidad": "Cardiología Adulto",
+                  "franja": null
+                }
+              }
+            },
+            {
+              "turno": 1,
+              "tipo": "DECISION",
+              "motivo": "continuar: Paso completado",
+              "paso": "consultar_disponibilidad_horas",
+              "detalle": {}
+            },
+            {
+              "turno": 1,
+              "tipo": "PASO_INTERNO",
+              "motivo": "Esperar que el paciente elija un cupo disponible",
+              "paso": "elegir_cupo",
+              "detalle": {
+                "estado": "esperando"
+              }
+            },
+            {
+              "turno": 1,
+              "tipo": "DECISION",
+              "motivo": "esperar: elegir_cupo: falta información del paciente",
+              "paso": "elegir_cupo",
+              "detalle": {}
+            }
+          ],
+          "spans": [
+            {
+              "nombre": "nodo.guardrail",
+              "tipo": "GUARDRAIL",
+              "trace_id": "f4f800a8540e239a",
+              "span_id": "ec5de0cc6b9b233d",
+              "parent_span_id": "96563f8cb92c28a9",
+              "session_id": "30df5dfb3d53701e",
+              "inicio": "2026-12-02T14:35:46.389+00:00",
+              "fin": "2026-12-02T14:35:46.389+00:00",
+              "duracion_ms": 0.08,
+              "estado": "ok",
+              "error": null,
+              "atributos": {
+                "codigo_rojo": false,
+                "categorias": [],
+                "pii_bloqueada": 0
+              }
+            },
+            {
+              "nombre": "nodo.cargar_contexto",
+              "tipo": "MEMORY",
+              "trace_id": "f4f800a8540e239a",
+              "span_id": "91a630da283334cc",
+              "parent_span_id": "96563f8cb92c28a9",
+              "session_id": "30df5dfb3d53701e",
+              "inicio": "2026-12-02T14:35:46.389+00:00",
+              "fin": "2026-12-02T14:35:46.392+00:00",
+              "duracion_ms": 2.674,
+              "estado": "ok",
+              "error": null,
+              "atributos": {
+                "eventos": [
+                  {
+                    "tipo": "MEMORIA",
+                    "paso": null,
+                    "motivo": "Contexto cargado: 0 cita(s) pendiente(s), 0 atención(es), 0 preferencia(s)"
+                  }
+                ]
+              }
+            },
+            {
+              "nombre": "llm.invoke",
+              "tipo": "LLM",
+              "trace_id": "f4f800a8540e239a",
+              "span_id": "a6ca1d2d0c53db95",
+              "parent_span_id": "94b23a00e2989e6a",
+              "session_id": "30df5dfb3d53701e",
+              "inicio": "2026-12-02T14:35:46.393+00:00",
+              "fin": "2026-12-02T14:35:49.172+00:00",
+              "duracion_ms": 2779.57,
+              "estado": "ok",
+              "error": null,
+              "atributos": {
+                "modelo": "gemini-3.5-flash-lite",
+                "tokens_in": 1238,
+                "tokens_out": 489,
+                "tokens_razonamiento": null,
+                "costo_usd": 0.0015939
+              }
+            },
+            {
+              "nombre": "nodo.planificar",
+              "tipo": "PLANNER",
+              "trace_id": "f4f800a8540e239a",
+              "span_id": "94b23a00e2989e6a",
+              "parent_span_id": "96563f8cb92c28a9",
+              "session_id": "30df5dfb3d53701e",
+              "inicio": "2026-12-02T14:35:46.392+00:00",
+              "fin": "2026-12-02T14:35:49.183+00:00",
+              "duracion_ms": 2790.729,
+              "estado": "ok",
+              "error": null,
+              "atributos": {
+                "eventos": [
+                  {
+                    "tipo": "PLAN_INICIAL",
+                    "paso": null,
+                    "motivo": "Agendar una hora para la especialidad de cardiología en la comuna de Maipú (origen: llm)"
+                  }
+                ]
+              }
+            },
+            {
+              "nombre": "clasificar_solicitud",
+              "tipo": "TOOL",
+              "trace_id": "f4f800a8540e239a",
+              "span_id": "7b51c60713fa1742",
+              "parent_span_id": "fbcbbcd56a09612b",
+              "session_id": "30df5dfb3d53701e",
+              "inicio": "2026-12-02T14:35:49.184+00:00",
+              "fin": "2026-12-02T14:35:49.184+00:00",
+              "duracion_ms": 0.053,
+              "estado": "ok",
+              "error": null,
+              "atributos": {
+                "nombre_herramienta": "clasificar_solicitud",
+                "categoria": "razonamiento",
+                "reintentos": 0,
+                "ok": true,
+                "error_tipo": null
+              }
+            },
+            {
+              "nombre": "nodo.ejecutar_paso",
+              "tipo": "PLANNER",
+              "trace_id": "f4f800a8540e239a",
+              "span_id": "fbcbbcd56a09612b",
+              "parent_span_id": "96563f8cb92c28a9",
+              "session_id": "30df5dfb3d53701e",
+              "inicio": "2026-12-02T14:35:49.183+00:00",
+              "fin": "2026-12-02T14:35:49.184+00:00",
+              "duracion_ms": 0.414,
+              "estado": "ok",
+              "error": null,
+              "atributos": {
+                "eventos": [
+                  {
+                    "tipo": "HERRAMIENTA",
+                    "paso": "clasificar_solicitud",
+                    "motivo": "ok=True error=None"
+                  }
+                ]
+              }
+            },
+            {
+              "nombre": "seleccionar_siguiente_accion",
+              "tipo": "TOOL",
+              "trace_id": "f4f800a8540e239a",
+              "span_id": "6f59f78f321fad58",
+              "parent_span_id": "2171c692b3d704d6",
+              "session_id": "30df5dfb3d53701e",
+              "inicio": "2026-12-02T14:35:49.184+00:00",
+              "fin": "2026-12-02T14:35:49.184+00:00",
+              "duracion_ms": 0.015,
+              "estado": "ok",
+              "error": null,
+              "atributos": {
+                "nombre_herramienta": "seleccionar_siguiente_accion",
+                "categoria": "razonamiento",
+                "reintentos": 0,
+                "ok": true,
+                "error_tipo": null
+              }
+            },
+            {
+              "nombre": "nodo.evaluar",
+              "tipo": "PLANNER",
+              "trace_id": "f4f800a8540e239a",
+              "span_id": "2171c692b3d704d6",
+              "parent_span_id": "96563f8cb92c28a9",
+              "session_id": "30df5dfb3d53701e",
+              "inicio": "2026-12-02T14:35:49.184+00:00",
+              "fin": "2026-12-02T14:35:49.184+00:00",
+              "duracion_ms": 0.333,
+              "estado": "ok",
+              "error": null,
+              "atributos": {
+                "eventos": [
+                  {
+                    "tipo": "DECISION",
+                    "paso": "clasificar_solicitud",
+                    "motivo": "continuar: Paso completado"
+                  }
+                ],
+                "accion_planificador": "continuar",
+                "motivo": "Paso completado",
+                "paso": "clasificar_solicitud"
+              }
+            },
+            {
+              "nombre": "rag.retrieve",
+              "tipo": "RETRIEVER",
+              "trace_id": "f4f800a8540e239a",
+              "span_id": "6dd0b1fc712f89ae",
+              "parent_span_id": "8c5210fbf3768149",
+              "session_id": "30df5dfb3d53701e",
+              "inicio": "2026-12-02T14:35:49.185+00:00",
+              "fin": "2026-12-02T14:35:49.196+00:00",
+              "duracion_ms": 11.268,
+              "estado": "ok",
+              "error": null,
+              "atributos": {
+                "k": 1,
+                "umbral": 0.89,
+                "embeddings": "intfloat/multilingual-e5-small",
+                "puntaje_top": 0.9145,
+                "seccion_top": "1. Cardiología Adulto (ESP-CARD-01)",
+                "n_documentos": 1,
+                "grounding_found": true,
+                "secciones": [
+                  "1. Cardiología Adulto (ESP-CARD-01)"
+                ]
+              }
+            },
+            {
+              "nombre": "consultar_catalogo_especialidad",
+              "tipo": "TOOL",
+              "trace_id": "f4f800a8540e239a",
+              "span_id": "8c5210fbf3768149",
+              "parent_span_id": "7b7261fe8c4d50ae",
+              "session_id": "30df5dfb3d53701e",
+              "inicio": "2026-12-02T14:35:49.185+00:00",
+              "fin": "2026-12-02T14:35:49.196+00:00",
+              "duracion_ms": 11.415,
+              "estado": "ok",
+              "error": null,
+              "atributos": {
+                "nombre_herramienta": "consultar_catalogo_especialidad",
+                "categoria": "consulta",
+                "reintentos": 0,
+                "ok": true,
+                "error_tipo": null
+              }
+            },
+            {
+              "nombre": "nodo.ejecutar_paso",
+              "tipo": "PLANNER",
+              "trace_id": "f4f800a8540e239a",
+              "span_id": "7b7261fe8c4d50ae",
+              "parent_span_id": "96563f8cb92c28a9",
+              "session_id": "30df5dfb3d53701e",
+              "inicio": "2026-12-02T14:35:49.185+00:00",
+              "fin": "2026-12-02T14:35:49.196+00:00",
+              "duracion_ms": 11.734,
+              "estado": "ok",
+              "error": null,
+              "atributos": {
+                "eventos": [
+                  {
+                    "tipo": "HERRAMIENTA",
+                    "paso": "consultar_catalogo_especialidad",
+                    "motivo": "ok=True error=None"
+                  }
+                ]
+              }
+            },
+            {
+              "nombre": "seleccionar_siguiente_accion",
+              "tipo": "TOOL",
+              "trace_id": "f4f800a8540e239a",
+              "span_id": "20be886d4543dd60",
+              "parent_span_id": "1231bf3c11c1bda1",
+              "session_id": "30df5dfb3d53701e",
+              "inicio": "2026-12-02T14:35:49.197+00:00",
+              "fin": "2026-12-02T14:35:49.197+00:00",
+              "duracion_ms": 0.019,
+              "estado": "ok",
+              "error": null,
+              "atributos": {
+                "nombre_herramienta": "seleccionar_siguiente_accion",
+                "categoria": "razonamiento",
+                "reintentos": 0,
+                "ok": true,
+                "error_tipo": null
+              }
+            },
+            {
+              "nombre": "nodo.evaluar",
+              "tipo": "PLANNER",
+              "trace_id": "f4f800a8540e239a",
+              "span_id": "1231bf3c11c1bda1",
+              "parent_span_id": "96563f8cb92c28a9",
+              "session_id": "30df5dfb3d53701e",
+              "inicio": "2026-12-02T14:35:49.197+00:00",
+              "fin": "2026-12-02T14:35:49.197+00:00",
+              "duracion_ms": 0.437,
+              "estado": "ok",
+              "error": null,
+              "atributos": {
+                "eventos": [
+                  {
+                    "tipo": "DECISION",
+                    "paso": "consultar_catalogo_especialidad",
+                    "motivo": "continuar: Paso completado"
+                  }
+                ],
+                "accion_planificador": "continuar",
+                "motivo": "Paso completado",
+                "paso": "consultar_catalogo_especialidad"
+              }
+            },
+            {
+              "nombre": "consultar_disponibilidad_horas",
+              "tipo": "TOOL",
+              "trace_id": "f4f800a8540e239a",
+              "span_id": "7532f6926a6b976d",
+              "parent_span_id": "1f89283c84f1188e",
+              "session_id": "30df5dfb3d53701e",
+              "inicio": "2026-12-02T14:35:49.197+00:00",
+              "fin": "2026-12-02T14:35:49.199+00:00",
+              "duracion_ms": 0.834,
+              "estado": "ok",
+              "error": null,
+              "atributos": {
+                "nombre_herramienta": "consultar_disponibilidad_horas",
+                "categoria": "consulta",
+                "reintentos": 0,
+                "ok": true,
+                "error_tipo": null
+              }
+            },
+            {
+              "nombre": "nodo.ejecutar_paso",
+              "tipo": "PLANNER",
+              "trace_id": "f4f800a8540e239a",
+              "span_id": "1f89283c84f1188e",
+              "parent_span_id": "96563f8cb92c28a9",
+              "session_id": "30df5dfb3d53701e",
+              "inicio": "2026-12-02T14:35:49.197+00:00",
+              "fin": "2026-12-02T14:35:49.199+00:00",
+              "duracion_ms": 1.193,
+              "estado": "ok",
+              "error": null,
+              "atributos": {
+                "eventos": [
+                  {
+                    "tipo": "HERRAMIENTA",
+                    "paso": "consultar_disponibilidad_horas",
+                    "motivo": "ok=True error=None"
+                  }
+                ]
+              }
+            },
+            {
+              "nombre": "seleccionar_siguiente_accion",
+              "tipo": "TOOL",
+              "trace_id": "f4f800a8540e239a",
+              "span_id": "535c6f6cc661dabd",
+              "parent_span_id": "d474287b0e92fe18",
+              "session_id": "30df5dfb3d53701e",
+              "inicio": "2026-12-02T14:35:49.199+00:00",
+              "fin": "2026-12-02T14:35:49.199+00:00",
+              "duracion_ms": 0.014,
+              "estado": "ok",
+              "error": null,
+              "atributos": {
+                "nombre_herramienta": "seleccionar_siguiente_accion",
+                "categoria": "razonamiento",
+                "reintentos": 0,
+                "ok": true,
+                "error_tipo": null
+              }
+            },
+            {
+              "nombre": "nodo.evaluar",
+              "tipo": "PLANNER",
+              "trace_id": "f4f800a8540e239a",
+              "span_id": "d474287b0e92fe18",
+              "parent_span_id": "96563f8cb92c28a9",
+              "session_id": "30df5dfb3d53701e",
+              "inicio": "2026-12-02T14:35:49.199+00:00",
+              "fin": "2026-12-02T14:35:49.199+00:00",
+              "duracion_ms": 0.322,
+              "estado": "ok",
+              "error": null,
+              "atributos": {
+                "eventos": [
+                  {
+                    "tipo": "DECISION",
+                    "paso": "consultar_disponibilidad_horas",
+                    "motivo": "replanificar: SIN_CUPOS"
+                  }
+                ],
+                "accion_planificador": "replanificar",
+                "motivo": "SIN_CUPOS",
+                "paso": "consultar_disponibilidad_horas"
+              }
+            },
+            {
+              "nombre": "nodo.replanificar",
+              "tipo": "PLANNER",
+              "trace_id": "f4f800a8540e239a",
+              "span_id": "bb1c37c3c5ca836c",
+              "parent_span_id": "96563f8cb92c28a9",
+              "session_id": "30df5dfb3d53701e",
+              "inicio": "2026-12-02T14:35:49.199+00:00",
+              "fin": "2026-12-02T14:35:49.199+00:00",
+              "duracion_ms": 0.021,
+              "estado": "ok",
+              "error": null,
+              "atributos": {
+                "eventos": [
+                  {
+                    "tipo": "REPLAN",
+                    "paso": "consultar_disponibilidad_horas",
+                    "motivo": "sin cupos en Maipú: se amplía a otras sedes"
+                  }
+                ]
+              }
+            },
+            {
+              "nombre": "consultar_disponibilidad_horas",
+              "tipo": "TOOL",
+              "trace_id": "f4f800a8540e239a",
+              "span_id": "81ceb13de0f94421",
+              "parent_span_id": "4cbfffa6df08709a",
+              "session_id": "30df5dfb3d53701e",
+              "inicio": "2026-12-02T14:35:49.200+00:00",
+              "fin": "2026-12-02T14:35:49.201+00:00",
+              "duracion_ms": 0.602,
+              "estado": "ok",
+              "error": null,
+              "atributos": {
+                "nombre_herramienta": "consultar_disponibilidad_horas",
+                "categoria": "consulta",
+                "reintentos": 0,
+                "ok": true,
+                "error_tipo": null
+              }
+            },
+            {
+              "nombre": "nodo.ejecutar_paso",
+              "tipo": "PLANNER",
+              "trace_id": "f4f800a8540e239a",
+              "span_id": "4cbfffa6df08709a",
+              "parent_span_id": "96563f8cb92c28a9",
+              "session_id": "30df5dfb3d53701e",
+              "inicio": "2026-12-02T14:35:49.200+00:00",
+              "fin": "2026-12-02T14:35:49.201+00:00",
+              "duracion_ms": 0.968,
+              "estado": "ok",
+              "error": null,
+              "atributos": {
+                "eventos": [
+                  {
+                    "tipo": "HERRAMIENTA",
+                    "paso": "consultar_disponibilidad_horas",
+                    "motivo": "ok=True error=None"
+                  }
+                ]
+              }
+            },
+            {
+              "nombre": "seleccionar_siguiente_accion",
+              "tipo": "TOOL",
+              "trace_id": "f4f800a8540e239a",
+              "span_id": "fa96e1ceff0ddf35",
+              "parent_span_id": "b6ad8fe5f0ac0710",
+              "session_id": "30df5dfb3d53701e",
+              "inicio": "2026-12-02T14:35:49.201+00:00",
+              "fin": "2026-12-02T14:35:49.201+00:00",
+              "duracion_ms": 0.015,
+              "estado": "ok",
+              "error": null,
+              "atributos": {
+                "nombre_herramienta": "seleccionar_siguiente_accion",
+                "categoria": "razonamiento",
+                "reintentos": 0,
+                "ok": true,
+                "error_tipo": null
+              }
+            },
+            {
+              "nombre": "nodo.evaluar",
+              "tipo": "PLANNER",
+              "trace_id": "f4f800a8540e239a",
+              "span_id": "b6ad8fe5f0ac0710",
+              "parent_span_id": "96563f8cb92c28a9",
+              "session_id": "30df5dfb3d53701e",
+              "inicio": "2026-12-02T14:35:49.201+00:00",
+              "fin": "2026-12-02T14:35:49.201+00:00",
+              "duracion_ms": 0.359,
+              "estado": "ok",
+              "error": null,
+              "atributos": {
+                "eventos": [
+                  {
+                    "tipo": "DECISION",
+                    "paso": "consultar_disponibilidad_horas",
+                    "motivo": "continuar: Paso completado"
+                  }
+                ],
+                "accion_planificador": "continuar",
+                "motivo": "Paso completado",
+                "paso": "consultar_disponibilidad_horas"
+              }
+            },
+            {
+              "nombre": "nodo.ejecutar_paso",
+              "tipo": "PLANNER",
+              "trace_id": "f4f800a8540e239a",
+              "span_id": "89e0b92e4cf8aaa6",
+              "parent_span_id": "96563f8cb92c28a9",
+              "session_id": "30df5dfb3d53701e",
+              "inicio": "2026-12-02T14:35:49.202+00:00",
+              "fin": "2026-12-02T14:35:49.202+00:00",
+              "duracion_ms": 0.019,
+              "estado": "ok",
+              "error": null,
+              "atributos": {
+                "eventos": [
+                  {
+                    "tipo": "PASO_INTERNO",
+                    "paso": "elegir_cupo",
+                    "motivo": "Esperar que el paciente elija un cupo disponible"
+                  }
+                ]
+              }
+            },
+            {
+              "nombre": "seleccionar_siguiente_accion",
+              "tipo": "TOOL",
+              "trace_id": "f4f800a8540e239a",
+              "span_id": "aa5a9bea17c2f2a9",
+              "parent_span_id": "d7fc7c9793ab956e",
+              "session_id": "30df5dfb3d53701e",
+              "inicio": "2026-12-02T14:35:49.202+00:00",
+              "fin": "2026-12-02T14:35:49.202+00:00",
+              "duracion_ms": 0.015,
+              "estado": "ok",
+              "error": null,
+              "atributos": {
+                "nombre_herramienta": "seleccionar_siguiente_accion",
+                "categoria": "razonamiento",
+                "reintentos": 0,
+                "ok": true,
+                "error_tipo": null
+              }
+            },
+            {
+              "nombre": "nodo.evaluar",
+              "tipo": "PLANNER",
+              "trace_id": "f4f800a8540e239a",
+              "span_id": "d7fc7c9793ab956e",
+              "parent_span_id": "96563f8cb92c28a9",
+              "session_id": "30df5dfb3d53701e",
+              "inicio": "2026-12-02T14:35:49.202+00:00",
+              "fin": "2026-12-02T14:35:49.202+00:00",
+              "duracion_ms": 0.354,
+              "estado": "ok",
+              "error": null,
+              "atributos": {
+                "eventos": [
+                  {
+                    "tipo": "DECISION",
+                    "paso": "elegir_cupo",
+                    "motivo": "esperar: elegir_cupo: falta información del paciente"
+                  }
+                ],
+                "accion_planificador": "esperar",
+                "motivo": "elegir_cupo: falta información del paciente",
+                "paso": "elegir_cupo"
+              }
+            },
+            {
+              "nombre": "nodo.responder",
+              "tipo": "AGENT",
+              "trace_id": "f4f800a8540e239a",
+              "span_id": "dff856df9f027c3f",
+              "parent_span_id": "96563f8cb92c28a9",
+              "session_id": "30df5dfb3d53701e",
+              "inicio": "2026-12-02T14:35:49.203+00:00",
+              "fin": "2026-12-02T14:35:49.203+00:00",
+              "duracion_ms": 0.029,
+              "estado": "ok",
+              "error": null,
+              "atributos": {}
+            },
+            {
+              "nombre": "nodo.persistir",
+              "tipo": "MEMORY",
+              "trace_id": "f4f800a8540e239a",
+              "span_id": "a25298bfd7f24f4c",
+              "parent_span_id": "96563f8cb92c28a9",
+              "session_id": "30df5dfb3d53701e",
+              "inicio": "2026-12-02T14:35:49.203+00:00",
+              "fin": "2026-12-02T14:35:49.207+00:00",
+              "duracion_ms": 4.543,
+              "estado": "ok",
+              "error": null,
+              "atributos": {}
+            },
+            {
+              "nombre": "turno",
+              "tipo": "AGENT",
+              "trace_id": "f4f800a8540e239a",
+              "span_id": "96563f8cb92c28a9",
+              "parent_span_id": null,
+              "session_id": "30df5dfb3d53701e",
+              "inicio": "2026-12-02T14:35:46.388+00:00",
+              "fin": "2026-12-02T14:35:49.208+00:00",
+              "duracion_ms": 2819.971,
+              "estado": "ok",
+              "error": null,
+              "atributos": {
+                "paciente": "3207f4494cdb5a67",
+                "codigo_rojo": false,
+                "grounding_found": null,
+                "plan_estado": "esperando_paciente",
+                "plan_origen": "llm",
+                "herramientas": [
+                  "clasificar_solicitud",
+                  "consultar_catalogo_especialidad",
+                  "consultar_disponibilidad_horas",
+                  "consultar_disponibilidad_horas"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "mensaje": "la cita 1",
+          "respuesta": "✅ RESERVA CONFIRMADA EXITOSAMENTE:\n• Código de Cita: #1\n• Especialidad: Cardiología Adulto\n• Profesional: Dr. Roberto Silva\n• Centro de Atención: Clínica Central (Santiago Centro)\n• Fecha y Hora: 2026-12-07 a las 09:00 hrs\n• Paciente: [NOMBRE_PROTEGIDO] (RUT: [RUT_PROTEGIDO])\n• Teléfono de Contacto: [TELEFONO_PROTEGIDO]\nRecuerde presentarse 15 minutos antes de la hora indicada con su documento de identidad.\n\n🧾 **Indicaciones registradas:**\n• Prerrequisito: Para primera consulta ambulatoria se exige contar con un Electrocardiograma (ECG) basal de reposo emitido dentro de los últimos 6 meses.\n\n📄 Comprobante generado: comprobante_cita1_20261202113549219491.txt",
+          "codigo_rojo": false,
+          "grounding_found": null,
+          "plan": {
+            "origen": "llm",
+            "version": 2,
+            "intencion": "agendar",
+            "pasos": [
+              {
+                "herramienta": "clasificar_solicitud",
+                "estado": "hecho"
+              },
+              {
+                "herramienta": "consultar_catalogo_especialidad",
+                "estado": "hecho"
+              },
+              {
+                "herramienta": "consultar_disponibilidad_horas",
+                "estado": "hecho"
+              },
+              {
+                "herramienta": "elegir_cupo",
+                "estado": "hecho"
+              },
+              {
+                "herramienta": "solicitar_datos",
+                "estado": "hecho"
+              },
+              {
+                "herramienta": "validar_reglas",
+                "estado": "hecho"
+              },
+              {
+                "herramienta": "reservar_cita_medica",
+                "estado": "hecho"
+              },
+              {
+                "herramienta": "generar_comprobante",
+                "estado": "hecho"
+              },
+              {
+                "herramienta": "registrar_atencion",
+                "estado": "hecho"
+              }
+            ]
+          },
+          "eventos": [
+            {
+              "turno": 2,
+              "tipo": "REANUDACION",
+              "motivo": "El paciente entregó lo solicitado",
+              "paso": "elegir_cupo",
+              "detalle": {}
+            },
+            {
+              "turno": 2,
+              "tipo": "PASO_INTERNO",
+              "motivo": "Esperar que el paciente elija un cupo disponible",
+              "paso": "elegir_cupo",
+              "detalle": {
+                "estado": "hecho"
+              }
+            },
+            {
+              "turno": 2,
+              "tipo": "DECISION",
+              "motivo": "continuar: Paso completado",
+              "paso": "elegir_cupo",
+              "detalle": {}
+            },
+            {
+              "turno": 2,
+              "tipo": "PASO_INTERNO",
+              "motivo": "Reunir los datos personales faltantes del paciente",
+              "paso": "solicitar_datos",
+              "detalle": {
+                "estado": "hecho"
+              }
+            },
+            {
+              "turno": 2,
+              "tipo": "DECISION",
+              "motivo": "continuar: Paso completado",
+              "paso": "solicitar_datos",
+              "detalle": {}
+            },
+            {
+              "turno": 2,
+              "tipo": "HERRAMIENTA",
+              "motivo": "ok=True error=None",
+              "paso": "validar_reglas",
+              "detalle": {
+                "args": {
+                  "cita_id": 1,
+                  "paciente_rut": "***",
+                  "farmacos": [],
+                  "alergias": []
+                }
+              }
+            },
+            {
+              "turno": 2,
+              "tipo": "DECISION",
+              "motivo": "continuar: Paso completado",
+              "paso": "validar_reglas",
+              "detalle": {}
+            },
+            {
+              "turno": 2,
+              "tipo": "HERRAMIENTA",
+              "motivo": "ok=True error=None",
+              "paso": "reservar_cita_medica",
+              "detalle": {
+                "args": {
+                  "cita_id": 1,
+                  "paciente_rut": "***",
+                  "paciente_nombre": "***",
+                  "paciente_telefono": "***"
+                }
+              }
+            },
+            {
+              "turno": 2,
+              "tipo": "DECISION",
+              "motivo": "continuar: Paso completado",
+              "paso": "reservar_cita_medica",
+              "detalle": {}
+            },
+            {
+              "turno": 2,
+              "tipo": "HERRAMIENTA",
+              "motivo": "ok=True error=None",
+              "paso": "generar_comprobante",
+              "detalle": {
+                "args": {
+                  "cita_id": 1,
+                  "paciente_id": "PAC-002",
+                  "indicaciones": [
+                    "Prerrequisito: Para primera consulta ambulatoria se exige contar con un Electrocardiograma (ECG) basal de reposo emitido dentro de los últimos 6 meses."
+                  ]
+                }
+              }
+            },
+            {
+              "turno": 2,
+              "tipo": "DECISION",
+              "motivo": "continuar: Paso completado",
+              "paso": "generar_comprobante",
+              "detalle": {}
+            },
+            {
+              "turno": 2,
+              "tipo": "HERRAMIENTA",
+              "motivo": "ok=True error=None",
+              "paso": "registrar_atencion",
+              "detalle": {
+                "args": {
+                  "paciente_id": "PAC-002",
+                  "tipo": "agendar",
+                  "cita_id": 1,
+                  "resumen": "Agendar una hora para la especialidad de cardiología en la comuna de Maipú (cita #1, Cardiología Adulto)"
+                }
+              }
+            },
+            {
+              "turno": 2,
+              "tipo": "DECISION",
+              "motivo": "finalizar: Plan completado",
+              "paso": "registrar_atencion",
+              "detalle": {}
+            }
+          ],
+          "spans": [
+            {
+              "nombre": "nodo.guardrail",
+              "tipo": "GUARDRAIL",
+              "trace_id": "1c4d399e8e7214e5",
+              "span_id": "7912866d998ec130",
+              "parent_span_id": "2c12c4d4e696f8a7",
+              "session_id": "30df5dfb3d53701e",
+              "inicio": "2026-12-02T14:35:49.209+00:00",
+              "fin": "2026-12-02T14:35:49.209+00:00",
+              "duracion_ms": 0.044,
+              "estado": "ok",
+              "error": null,
+              "atributos": {
+                "codigo_rojo": false,
+                "categorias": [],
+                "pii_bloqueada": 0
+              }
+            },
+            {
+              "nombre": "nodo.cargar_contexto",
+              "tipo": "MEMORY",
+              "trace_id": "1c4d399e8e7214e5",
+              "span_id": "bf5a14f7196c5041",
+              "parent_span_id": "2c12c4d4e696f8a7",
+              "session_id": "30df5dfb3d53701e",
+              "inicio": "2026-12-02T14:35:49.209+00:00",
+              "fin": "2026-12-02T14:35:49.210+00:00",
+              "duracion_ms": 0.042,
+              "estado": "ok",
+              "error": null,
+              "atributos": {}
+            },
+            {
+              "nombre": "nodo.planificar",
+              "tipo": "PLANNER",
+              "trace_id": "1c4d399e8e7214e5",
+              "span_id": "23c9ec3971c56d56",
+              "parent_span_id": "2c12c4d4e696f8a7",
+              "session_id": "30df5dfb3d53701e",
+              "inicio": "2026-12-02T14:35:49.210+00:00",
+              "fin": "2026-12-02T14:35:49.210+00:00",
+              "duracion_ms": 0.029,
+              "estado": "ok",
+              "error": null,
+              "atributos": {
+                "eventos": [
+                  {
+                    "tipo": "REANUDACION",
+                    "paso": "elegir_cupo",
+                    "motivo": "El paciente entregó lo solicitado"
+                  }
+                ]
+              }
+            },
+            {
+              "nombre": "nodo.ejecutar_paso",
+              "tipo": "PLANNER",
+              "trace_id": "1c4d399e8e7214e5",
+              "span_id": "4b636ac46136e0ce",
+              "parent_span_id": "2c12c4d4e696f8a7",
+              "session_id": "30df5dfb3d53701e",
+              "inicio": "2026-12-02T14:35:49.210+00:00",
+              "fin": "2026-12-02T14:35:49.210+00:00",
+              "duracion_ms": 0.019,
+              "estado": "ok",
+              "error": null,
+              "atributos": {
+                "eventos": [
+                  {
+                    "tipo": "PASO_INTERNO",
+                    "paso": "elegir_cupo",
+                    "motivo": "Esperar que el paciente elija un cupo disponible"
+                  }
+                ]
+              }
+            },
+            {
+              "nombre": "seleccionar_siguiente_accion",
+              "tipo": "TOOL",
+              "trace_id": "1c4d399e8e7214e5",
+              "span_id": "ad7056da6de68c11",
+              "parent_span_id": "73a23d229bc07d59",
+              "session_id": "30df5dfb3d53701e",
+              "inicio": "2026-12-02T14:35:49.211+00:00",
+              "fin": "2026-12-02T14:35:49.211+00:00",
+              "duracion_ms": 0.016,
+              "estado": "ok",
+              "error": null,
+              "atributos": {
+                "nombre_herramienta": "seleccionar_siguiente_accion",
+                "categoria": "razonamiento",
+                "reintentos": 0,
+                "ok": true,
+                "error_tipo": null
+              }
+            },
+            {
+              "nombre": "nodo.evaluar",
+              "tipo": "PLANNER",
+              "trace_id": "1c4d399e8e7214e5",
+              "span_id": "73a23d229bc07d59",
+              "parent_span_id": "2c12c4d4e696f8a7",
+              "session_id": "30df5dfb3d53701e",
+              "inicio": "2026-12-02T14:35:49.210+00:00",
+              "fin": "2026-12-02T14:35:49.211+00:00",
+              "duracion_ms": 0.371,
+              "estado": "ok",
+              "error": null,
+              "atributos": {
+                "eventos": [
+                  {
+                    "tipo": "DECISION",
+                    "paso": "elegir_cupo",
+                    "motivo": "continuar: Paso completado"
+                  }
+                ],
+                "accion_planificador": "continuar",
+                "motivo": "Paso completado",
+                "paso": "elegir_cupo"
+              }
+            },
+            {
+              "nombre": "nodo.ejecutar_paso",
+              "tipo": "PLANNER",
+              "trace_id": "1c4d399e8e7214e5",
+              "span_id": "a2165a2610163ff4",
+              "parent_span_id": "2c12c4d4e696f8a7",
+              "session_id": "30df5dfb3d53701e",
+              "inicio": "2026-12-02T14:35:49.211+00:00",
+              "fin": "2026-12-02T14:35:49.211+00:00",
+              "duracion_ms": 0.019,
+              "estado": "ok",
+              "error": null,
+              "atributos": {
+                "eventos": [
+                  {
+                    "tipo": "PASO_INTERNO",
+                    "paso": "solicitar_datos",
+                    "motivo": "Reunir los datos personales faltantes del paciente"
+                  }
+                ]
+              }
+            },
+            {
+              "nombre": "seleccionar_siguiente_accion",
+              "tipo": "TOOL",
+              "trace_id": "1c4d399e8e7214e5",
+              "span_id": "49e5d73819076b3e",
+              "parent_span_id": "5843669c6384e42b",
+              "session_id": "30df5dfb3d53701e",
+              "inicio": "2026-12-02T14:35:49.212+00:00",
+              "fin": "2026-12-02T14:35:49.212+00:00",
+              "duracion_ms": 0.015,
+              "estado": "ok",
+              "error": null,
+              "atributos": {
+                "nombre_herramienta": "seleccionar_siguiente_accion",
+                "categoria": "razonamiento",
+                "reintentos": 0,
+                "ok": true,
+                "error_tipo": null
+              }
+            },
+            {
+              "nombre": "nodo.evaluar",
+              "tipo": "PLANNER",
+              "trace_id": "1c4d399e8e7214e5",
+              "span_id": "5843669c6384e42b",
+              "parent_span_id": "2c12c4d4e696f8a7",
+              "session_id": "30df5dfb3d53701e",
+              "inicio": "2026-12-02T14:35:49.211+00:00",
+              "fin": "2026-12-02T14:35:49.212+00:00",
+              "duracion_ms": 0.35,
+              "estado": "ok",
+              "error": null,
+              "atributos": {
+                "eventos": [
+                  {
+                    "tipo": "DECISION",
+                    "paso": "solicitar_datos",
+                    "motivo": "continuar: Paso completado"
+                  }
+                ],
+                "accion_planificador": "continuar",
+                "motivo": "Paso completado",
+                "paso": "solicitar_datos"
+              }
+            },
+            {
+              "nombre": "validar_reglas",
+              "tipo": "TOOL",
+              "trace_id": "1c4d399e8e7214e5",
+              "span_id": "70a5eac0fb2080fd",
+              "parent_span_id": "faeaba6d712ecf6c",
+              "session_id": "30df5dfb3d53701e",
+              "inicio": "2026-12-02T14:35:49.212+00:00",
+              "fin": "2026-12-02T14:35:49.213+00:00",
+              "duracion_ms": 0.69,
+              "estado": "ok",
+              "error": null,
+              "atributos": {
+                "nombre_herramienta": "validar_reglas",
+                "categoria": "razonamiento",
+                "reintentos": 0,
+                "ok": true,
+                "error_tipo": null
+              }
+            },
+            {
+              "nombre": "nodo.ejecutar_paso",
+              "tipo": "PLANNER",
+              "trace_id": "1c4d399e8e7214e5",
+              "span_id": "faeaba6d712ecf6c",
+              "parent_span_id": "2c12c4d4e696f8a7",
+              "session_id": "30df5dfb3d53701e",
+              "inicio": "2026-12-02T14:35:49.212+00:00",
+              "fin": "2026-12-02T14:35:49.213+00:00",
+              "duracion_ms": 1.032,
+              "estado": "ok",
+              "error": null,
+              "atributos": {
+                "eventos": [
+                  {
+                    "tipo": "HERRAMIENTA",
+                    "paso": "validar_reglas",
+                    "motivo": "ok=True error=None"
+                  }
+                ]
+              }
+            },
+            {
+              "nombre": "seleccionar_siguiente_accion",
+              "tipo": "TOOL",
+              "trace_id": "1c4d399e8e7214e5",
+              "span_id": "5a491af662c01be3",
+              "parent_span_id": "24debfec0d05cc93",
+              "session_id": "30df5dfb3d53701e",
+              "inicio": "2026-12-02T14:35:49.214+00:00",
+              "fin": "2026-12-02T14:35:49.214+00:00",
+              "duracion_ms": 0.019,
+              "estado": "ok",
+              "error": null,
+              "atributos": {
+                "nombre_herramienta": "seleccionar_siguiente_accion",
+                "categoria": "razonamiento",
+                "reintentos": 0,
+                "ok": true,
+                "error_tipo": null
+              }
+            },
+            {
+              "nombre": "nodo.evaluar",
+              "tipo": "PLANNER",
+              "trace_id": "1c4d399e8e7214e5",
+              "span_id": "24debfec0d05cc93",
+              "parent_span_id": "2c12c4d4e696f8a7",
+              "session_id": "30df5dfb3d53701e",
+              "inicio": "2026-12-02T14:35:49.213+00:00",
+              "fin": "2026-12-02T14:35:49.214+00:00",
+              "duracion_ms": 0.469,
+              "estado": "ok",
+              "error": null,
+              "atributos": {
+                "eventos": [
+                  {
+                    "tipo": "DECISION",
+                    "paso": "validar_reglas",
+                    "motivo": "continuar: Paso completado"
+                  }
+                ],
+                "accion_planificador": "continuar",
+                "motivo": "Paso completado",
+                "paso": "validar_reglas"
+              }
+            },
+            {
+              "nombre": "reservar_cita_medica",
+              "tipo": "TOOL",
+              "trace_id": "1c4d399e8e7214e5",
+              "span_id": "ebdc983d7cde9b64",
+              "parent_span_id": "dedbfaf5a44d7e33",
+              "session_id": "30df5dfb3d53701e",
+              "inicio": "2026-12-02T14:35:49.214+00:00",
+              "fin": "2026-12-02T14:35:49.217+00:00",
+              "duracion_ms": 2.602,
+              "estado": "ok",
+              "error": null,
+              "atributos": {
+                "nombre_herramienta": "reservar_cita_medica",
+                "categoria": "escritura",
+                "reintentos": 0,
+                "ok": true,
+                "error_tipo": null
+              }
+            },
+            {
+              "nombre": "nodo.ejecutar_paso",
+              "tipo": "PLANNER",
+              "trace_id": "1c4d399e8e7214e5",
+              "span_id": "dedbfaf5a44d7e33",
+              "parent_span_id": "2c12c4d4e696f8a7",
+              "session_id": "30df5dfb3d53701e",
+              "inicio": "2026-12-02T14:35:49.214+00:00",
+              "fin": "2026-12-02T14:35:49.217+00:00",
+              "duracion_ms": 2.923,
+              "estado": "ok",
+              "error": null,
+              "atributos": {
+                "eventos": [
+                  {
+                    "tipo": "HERRAMIENTA",
+                    "paso": "reservar_cita_medica",
+                    "motivo": "ok=True error=None"
+                  }
+                ]
+              }
+            },
+            {
+              "nombre": "seleccionar_siguiente_accion",
+              "tipo": "TOOL",
+              "trace_id": "1c4d399e8e7214e5",
+              "span_id": "8c651912aebf0fa6",
+              "parent_span_id": "943d1436d24d16c6",
+              "session_id": "30df5dfb3d53701e",
+              "inicio": "2026-12-02T14:35:49.217+00:00",
+              "fin": "2026-12-02T14:35:49.217+00:00",
+              "duracion_ms": 0.013,
+              "estado": "ok",
+              "error": null,
+              "atributos": {
+                "nombre_herramienta": "seleccionar_siguiente_accion",
+                "categoria": "razonamiento",
+                "reintentos": 0,
+                "ok": true,
+                "error_tipo": null
+              }
+            },
+            {
+              "nombre": "nodo.evaluar",
+              "tipo": "PLANNER",
+              "trace_id": "1c4d399e8e7214e5",
+              "span_id": "943d1436d24d16c6",
+              "parent_span_id": "2c12c4d4e696f8a7",
+              "session_id": "30df5dfb3d53701e",
+              "inicio": "2026-12-02T14:35:49.217+00:00",
+              "fin": "2026-12-02T14:35:49.217+00:00",
+              "duracion_ms": 0.309,
+              "estado": "ok",
+              "error": null,
+              "atributos": {
+                "eventos": [
+                  {
+                    "tipo": "DECISION",
+                    "paso": "reservar_cita_medica",
+                    "motivo": "continuar: Paso completado"
+                  }
+                ],
+                "accion_planificador": "continuar",
+                "motivo": "Paso completado",
+                "paso": "reservar_cita_medica"
+              }
+            },
+            {
+              "nombre": "generar_comprobante",
+              "tipo": "TOOL",
+              "trace_id": "1c4d399e8e7214e5",
+              "span_id": "f68b5ffdd5041f67",
+              "parent_span_id": "1088b7a860b5a2ca",
+              "session_id": "30df5dfb3d53701e",
+              "inicio": "2026-12-02T14:35:49.218+00:00",
+              "fin": "2026-12-02T14:35:49.221+00:00",
+              "duracion_ms": 2.835,
+              "estado": "ok",
+              "error": null,
+              "atributos": {
+                "nombre_herramienta": "generar_comprobante",
+                "categoria": "escritura",
+                "reintentos": 0,
+                "ok": true,
+                "error_tipo": null
+              }
+            },
+            {
+              "nombre": "nodo.ejecutar_paso",
+              "tipo": "PLANNER",
+              "trace_id": "1c4d399e8e7214e5",
+              "span_id": "1088b7a860b5a2ca",
+              "parent_span_id": "2c12c4d4e696f8a7",
+              "session_id": "30df5dfb3d53701e",
+              "inicio": "2026-12-02T14:35:49.218+00:00",
+              "fin": "2026-12-02T14:35:49.221+00:00",
+              "duracion_ms": 3.11,
+              "estado": "ok",
+              "error": null,
+              "atributos": {
+                "eventos": [
+                  {
+                    "tipo": "HERRAMIENTA",
+                    "paso": "generar_comprobante",
+                    "motivo": "ok=True error=None"
+                  }
+                ]
+              }
+            },
+            {
+              "nombre": "seleccionar_siguiente_accion",
+              "tipo": "TOOL",
+              "trace_id": "1c4d399e8e7214e5",
+              "span_id": "0ebc61098aa5399b",
+              "parent_span_id": "a8f17d2766cdda82",
+              "session_id": "30df5dfb3d53701e",
+              "inicio": "2026-12-02T14:35:49.221+00:00",
+              "fin": "2026-12-02T14:35:49.221+00:00",
+              "duracion_ms": 0.013,
+              "estado": "ok",
+              "error": null,
+              "atributos": {
+                "nombre_herramienta": "seleccionar_siguiente_accion",
+                "categoria": "razonamiento",
+                "reintentos": 0,
+                "ok": true,
+                "error_tipo": null
+              }
+            },
+            {
+              "nombre": "nodo.evaluar",
+              "tipo": "PLANNER",
+              "trace_id": "1c4d399e8e7214e5",
+              "span_id": "a8f17d2766cdda82",
+              "parent_span_id": "2c12c4d4e696f8a7",
+              "session_id": "30df5dfb3d53701e",
+              "inicio": "2026-12-02T14:35:49.221+00:00",
+              "fin": "2026-12-02T14:35:49.221+00:00",
+              "duracion_ms": 0.304,
+              "estado": "ok",
+              "error": null,
+              "atributos": {
+                "eventos": [
+                  {
+                    "tipo": "DECISION",
+                    "paso": "generar_comprobante",
+                    "motivo": "continuar: Paso completado"
+                  }
+                ],
+                "accion_planificador": "continuar",
+                "motivo": "Paso completado",
+                "paso": "generar_comprobante"
+              }
+            },
+            {
+              "nombre": "registrar_atencion",
+              "tipo": "TOOL",
+              "trace_id": "1c4d399e8e7214e5",
+              "span_id": "15f1f35e8a8f868b",
+              "parent_span_id": "2cdadaf52f39a1cc",
+              "session_id": "30df5dfb3d53701e",
+              "inicio": "2026-12-02T14:35:49.222+00:00",
+              "fin": "2026-12-02T14:35:49.224+00:00",
+              "duracion_ms": 1.925,
+              "estado": "ok",
+              "error": null,
+              "atributos": {
+                "nombre_herramienta": "registrar_atencion",
+                "categoria": "escritura",
+                "reintentos": 0,
+                "ok": true,
+                "error_tipo": null
+              }
+            },
+            {
+              "nombre": "nodo.ejecutar_paso",
+              "tipo": "PLANNER",
+              "trace_id": "1c4d399e8e7214e5",
+              "span_id": "2cdadaf52f39a1cc",
+              "parent_span_id": "2c12c4d4e696f8a7",
+              "session_id": "30df5dfb3d53701e",
+              "inicio": "2026-12-02T14:35:49.222+00:00",
+              "fin": "2026-12-02T14:35:49.224+00:00",
+              "duracion_ms": 2.203,
+              "estado": "ok",
+              "error": null,
+              "atributos": {
+                "eventos": [
+                  {
+                    "tipo": "HERRAMIENTA",
+                    "paso": "registrar_atencion",
+                    "motivo": "ok=True error=None"
+                  }
+                ]
+              }
+            },
+            {
+              "nombre": "seleccionar_siguiente_accion",
+              "tipo": "TOOL",
+              "trace_id": "1c4d399e8e7214e5",
+              "span_id": "6c75bfc724733d25",
+              "parent_span_id": "fd8a7f7ff19a6112",
+              "session_id": "30df5dfb3d53701e",
+              "inicio": "2026-12-02T14:35:49.224+00:00",
+              "fin": "2026-12-02T14:35:49.224+00:00",
+              "duracion_ms": 0.013,
+              "estado": "ok",
+              "error": null,
+              "atributos": {
+                "nombre_herramienta": "seleccionar_siguiente_accion",
+                "categoria": "razonamiento",
+                "reintentos": 0,
+                "ok": true,
+                "error_tipo": null
+              }
+            },
+            {
+              "nombre": "nodo.evaluar",
+              "tipo": "PLANNER",
+              "trace_id": "1c4d399e8e7214e5",
+              "span_id": "fd8a7f7ff19a6112",
+              "parent_span_id": "2c12c4d4e696f8a7",
+              "session_id": "30df5dfb3d53701e",
+              "inicio": "2026-12-02T14:35:49.224+00:00",
+              "fin": "2026-12-02T14:35:49.224+00:00",
+              "duracion_ms": 0.303,
+              "estado": "ok",
+              "error": null,
+              "atributos": {
+                "eventos": [
+                  {
+                    "tipo": "DECISION",
+                    "paso": "registrar_atencion",
+                    "motivo": "finalizar: Plan completado"
+                  }
+                ],
+                "accion_planificador": "finalizar",
+                "motivo": "Plan completado",
+                "paso": "registrar_atencion"
+              }
+            },
+            {
+              "nombre": "nodo.responder",
+              "tipo": "AGENT",
+              "trace_id": "1c4d399e8e7214e5",
+              "span_id": "6a70c41b2bc7dbd0",
+              "parent_span_id": "2c12c4d4e696f8a7",
+              "session_id": "30df5dfb3d53701e",
+              "inicio": "2026-12-02T14:35:49.225+00:00",
+              "fin": "2026-12-02T14:35:49.225+00:00",
+              "duracion_ms": 0.012,
+              "estado": "ok",
+              "error": null,
+              "atributos": {}
+            },
+            {
+              "nombre": "nodo.persistir",
+              "tipo": "MEMORY",
+              "trace_id": "1c4d399e8e7214e5",
+              "span_id": "a13213ea18b65dcc",
+              "parent_span_id": "2c12c4d4e696f8a7",
+              "session_id": "30df5dfb3d53701e",
+              "inicio": "2026-12-02T14:35:49.225+00:00",
+              "fin": "2026-12-02T14:35:49.233+00:00",
+              "duracion_ms": 7.804,
+              "estado": "ok",
+              "error": null,
+              "atributos": {}
+            },
+            {
+              "nombre": "turno",
+              "tipo": "AGENT",
+              "trace_id": "1c4d399e8e7214e5",
+              "span_id": "2c12c4d4e696f8a7",
+              "parent_span_id": null,
+              "session_id": "30df5dfb3d53701e",
+              "inicio": "2026-12-02T14:35:49.209+00:00",
+              "fin": "2026-12-02T14:35:49.233+00:00",
+              "duracion_ms": 24.271,
+              "estado": "ok",
+              "error": null,
+              "atributos": {
+                "paciente": "3207f4494cdb5a67",
+                "codigo_rojo": false,
+                "grounding_found": null,
+                "plan_estado": "completado",
+                "plan_origen": "llm",
+                "herramientas": [
+                  "validar_reglas",
+                  "reservar_cita_medica",
+                  "generar_comprobante",
+                  "registrar_atencion"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "codigo_commit": "d8d599c",
+  "codigo_sucio": null,
+  "codigo_sucio_nota": "no registrado al generarse",
+  "nota_version": "corrida con código anterior a d307e82 (invariantes 8 y 9)"
+}
