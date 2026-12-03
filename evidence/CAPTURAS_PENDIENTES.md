@@ -1,5 +1,25 @@
 # Capturas de Streamlit pendientes
 
+## Estado (2026-12-02)
+
+Cubiertas con Playwright en `evidence/capturas/` (índice en `evidence/capturas/README.md`), app en modo sin LLM y código `ep3-codigo-congelado-3`:
+
+| Captura pedida abajo | Cubierta por | Estado |
+|---|---|---|
+| `captura_01_consulta.png` | `capturas/chat_01_consulta_rag.png` (consulta RAG con margen sobre el umbral; IMG-301 en lugar de LAB-002, que queda bajo 0,89) | cubierta |
+| `captura_02_reserva.png` | `capturas/chat_02_escritura_cita.png` (reserva confirmada con comprobante) y `chat_05_segunda_sesion.png` (TAC con metformina, cita 26) | cubierta en dos pantallas |
+| `captura_03_abstencion.png` | `capturas/chat_03_abstencion.png` | cubierta |
+| `captura_04_codigo_rojo.png` | `capturas/chat_04_codigo_rojo.png` (Código Rojo directo, sin plan previo) | cubierta |
+| `captura_05_memoria.png` | `capturas/chat_05_segunda_sesion.png` (recordatorio de la cita #26 y panel «Memoria del paciente») | cubierta |
+| `dash_01` … `dash_06` | `capturas/dash_mock_*.png` y `capturas/dash_anterior_*.png` (7 pestañas por fuente) | cubierta |
+
+Pendiente:
+
+- Capturas con Gemini real: se toman después de la sesión A (`docs/CIERRE.md` §6), con la fuente «datos reales (código final)» del dashboard y el chat con la clave en `.env`.
+- Código Rojo durante un plan en curso (la variante de `captura_04` con PAC-002 y la cita 6): no se capturó.
+
+## Instrucciones originales
+
 No había Playwright en el entorno, así que estas capturas se toman a mano. Guárdelas en `evidence/` con el nombre indicado.
 
 Preparación:
