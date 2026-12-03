@@ -1,6 +1,6 @@
 # Registro de decisiones de diseño (ADR)
 
-Cada registro entrega contexto, decisión, alternativas y consecuencias técnicas. La justificación crítica final es responsabilidad del equipo y queda marcada para completar sin IA.
+Cada registro entrega contexto, decisión, alternativas y consecuencias técnicas. Cada registro cierra con su justificación crítica.
 
 ## ADR-001: Framework de agentes
 
@@ -18,7 +18,7 @@ Cada registro entrega contexto, decisión, alternativas y consecuencias técnica
 
 **Consecuencias.** El flujo es verificable y cada rama se prueba sin LLM. A cambio hay más código propio que en un agente prefabricado, y las rutas nuevas deben declararse en el grafo.
 
-<!-- A COMPLETAR POR EL EQUIPO: justificación crítica de la elección -->
+**Justificación.** Elegí LangGraph porque la exigencia más dura del caso es que el Código Rojo se evalúe antes de cualquier llamada al LLM, en todos los turnos, y en un grafo eso es una arista de entrada que no depende de que el modelo coopere. Con un bucle de tool calling esa garantía habría quedado en un middleware que cualquier cambio podía saltarse. Haystack y AutoGen resuelven bien otros problemas (pipelines de RAG y colaboración entre agentes), pero obligaban a portar lo construido en EP1 sin ganar control. El costo de escribir más código propio se pagó en la EP3: como cada nodo es explícito, se pudo envolver en spans sin tocar la lógica, y la trazabilidad salió casi gratis (sobrecarga de 3,4 %).
 
 ## ADR-002: Estrategia de planificación
 
@@ -36,7 +36,7 @@ Cada registro entrega contexto, decisión, alternativas y consecuencias técnica
 
 **Evidencia con LLM real (gpt-4o-mini por OpenRouter).** La primera ejecución falló 3 de 6 escenarios, en fallas que el modelo simulado no mostró: el LLM leyó "la cita 26" como cancelar, convirtió "Necesito un TAC" en una consulta y fijó argumentos que anulaban la replanificación. Por eso se agregó la concordancia con las reglas, el ejecutor ignora los argumentos del LLM y el planificador recibe la conversación reciente. El costo es que el LLM aporta menos autonomía: cuando discrepa con las reglas, ganan las reglas.
 
-<!-- A COMPLETAR POR EL EQUIPO: justificación crítica de la elección -->
+**Justificación.** La validación con LLM real confirmó la decisión: los tres defectos que aparecieron con gpt-4o-mini eran justamente decisiones que, con ReAct, el modelo habría ejecutado sin filtro. En la EP3 volvió a pasar: con Gemini, una instrucción inyectada llevó al LLM a pedir `cancelar_cita_medica` (X01), y fue una invariante, no el modelo, la que impidió la escritura (invariantes 8 y 9). Acepto la pérdida de flexibilidad porque en este dominio un pedido no previsto se puede derivar a Mesa Central, mientras que una escritura indebida sobre la agenda de un paciente no se deshace sola. El riesgo que queda es que las reglas se vuelvan el cuello de botella de la evolución del agente: cada intención nueva exige programarla.
 
 ## ADR-003: Tipo de memoria
 
@@ -53,28 +53,27 @@ Cada registro entrega contexto, decisión, alternativas y consecuencias técnica
 
 **Consecuencias.** No se guardan transcripciones. Los datos de memoria inyectados al prompt van delimitados como dato. No se implementó el borrado de datos a pedido del paciente.
 
-<!-- A COMPLETAR POR EL EQUIPO: justificación crítica de la elección -->
+**Justificación.** La memoria que importa en este caso es exacta (qué cita está pendiente y qué preparación requiere), y SQLite la recupera sin ambigüedad ni dependencia del LLM; una colección vectorial habría agregado búsqueda por similitud sobre datos que ya son estructurados. Para escalar, los datos medidos marcan el límite: hoy un solo archivo SQLite guarda HIS, memoria y traza (`get_db_connection` en `src/tools_agenda.py`), y el estado de la sesión (`EstadoTarea`, `MemoriaVentana`) vive en la memoria del proceso, sin checkpointer de LangGraph. Escribir una preferencia toma p50 1,644 ms en SQLite frente a 0,0004 ms en proceso (lectura 0,308 frente a 0,0004 ms, `evidence/mejoras/mock_memoria_backend.json`), y con el LLM simulado el p95 del turno pasa de 24,5 ms con 1 usuario a 842,3 ms con 20 (`evidence/metricas/mock_carga.json`). La interfaz `AlmacenMemoria` (`src/memory/long_term.py`) deja preparado el paso a un almacén externo (Postgres o Redis) para correr varias réplicas sin estado; mientras eso no se haga, la solución es de un solo proceso. La deuda que reconozco es el borrado a pedido del paciente, que la Ley 21.719 exigirá.
 
-## ADR-004: Umbral RAG de 0.75
+## ADR-004: Umbral RAG (e5-small con 0,89; léxico de respaldo con 0,75)
 
-**Contexto.** El umbral viene de EP1. La evaluación de EP2 reveló cómo se comporta en la práctica.
+**Contexto.** En EP1 y en la primera versión de EP2 el RAG usaba `DeterministicFallbackEmbeddings`, una representación léxica basada en hash con umbral 0,75. Esa representación no es semántica: sus puntajes parten de un piso cercano a 0,68 por un vector base compartido. El feedback de EP2 pidió un RAG semántico y una evaluación con datos etiquetados.
 
-**Decisión.** Mantener 0.75 y hacer determinista la abstención: bajo el umbral, el LLM no redacta.
+**Decisión.** Embeddings locales `intfloat/multilingual-e5-small` (con prefijos `query:` y `passage:`), fragmentos de 400 caracteres con el título de su sección y umbral 0,89 calibrado. Bajo el umbral, la abstención es determinista: el LLM no redacta y el agente deriva a Mesa Central. Si el modelo semántico no carga, el agente usa los embeddings léxicos con su umbral de 0,75 y lo avisa en la interfaz.
 
-**Hallazgo técnico.** `get_embeddings` solo usa embeddings remotos si existe `OPENAI_API_KEY`. Con OpenRouter o sin credenciales se usa `DeterministicFallbackEmbeddings`, una representación léxica basada en hash, no semántica. Sus puntajes parten de un piso cercano a 0.68 por un vector base compartido.
+**Evaluación.** 26 preguntas etiquetadas (16 que deben responderse y 10 que deben abstenerse), partición estratificada: calibración 16, prueba 10 (`tests/RAG_EVAL.md`).
 
-| Consulta (embeddings de respaldo) | Similitud máxima | Resultado con 0.75 |
-|---|---:|---|
-| `resonancia magnetica de cerebro` | 0.881 | Recupera |
-| `tomo metformina y tengo un tac de abdomen con contraste` | 0.827 | Recupera |
-| `ayuno perfil lipidico` | 0.819 | Recupera |
-| `que necesito para cardiologia` | 0.773 | Recupera |
-| `hola quiero una hora al dentista` | 0.713 | Se abstiene |
-| `biopsia hepatica espacial gravedad cero` | 0.686 | Se abstiene |
+| Embeddings | Chunking | Umbral calibrado | Exactitud calibración | Prueba: responde bien | Abstiene bien | FP | FN | Exactitud prueba |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| Léxico de respaldo | 400 + título | 0,75 | 50 % | 2/6 | 4/4 | 0 | 4 | 60 % |
+| paraphrase-multilingual-MiniLM-L12-v2 | 400 + título | 0,51 | 81 % | 3/6 | 4/4 | 0 | 3 | 70 % |
+| intfloat/multilingual-e5-small (elegido) | 400 + título | 0,89 | 88 % | 2/6 | 4/4 | 0 | 4 | 60 % |
 
-**Consecuencias.** El valor 0.75 está calibrado para los embeddings de respaldo y no se puede transferir a `text-embedding-3-small` sin medirlo de nuevo. Cambiar de embeddings exige reindexar: `python scripts/init_data.py --reset`. Esta evaluación usa 10 consultas de prueba, no un conjunto etiquetado.
+En la batería de la EP3, el retriever aislado (sin LLM) sobre las 29 consultas que dependen del RAG da: e5 58,6 % (0 FP, 12 FN), léxico 72,4 % (0 FP, 8 FN) y MiniLM 58,6 % (6 FP, 6 FN); 21 de 64 consultas quedan a 0,02 o menos del umbral de e5 (`docs/HALLAZGOS_DATOS.md` §8).
 
-<!-- A COMPLETAR POR EL EQUIPO: justificación crítica del umbral -->
+**Consecuencias.** Cambiar de embeddings exige reindexar (`python scripts/init_data.py --reset`) y recalibrar el umbral. Las muestras son pequeñas: la prueba tiene 10 preguntas y la diferencia entre modelos es de una pregunta.
+
+**Justificación.** Mantengo e5-small con 0,89 porque es el único semántico que no responde nunca fuera del corpus: en salud prefiero que el agente se abstenga y derive a un humano antes que responder una preparación equivocada. El costo es alto y está medido: e5 se abstiene de más (12 falsos negativos en el retriever aislado), y en la batería real 16 de los 21 errores de decisión vienen de ahí. No adopto el léxico aunque acierte más en la batería, porque su puntaje no mide significado y la batería comparte vocabulario con el corpus; tampoco MiniLM, que iguala a e5 pero con 6 falsos positivos. La decisión del modelo queda abierta hasta medir la prueba fresca (`tests/data/rag_prueba_fresca.json`); recalibrar con esa partición es la primera recomendación del informe de EP3.
 
 ## ADR-005: Guardrails
 
@@ -96,7 +95,7 @@ Cada registro entrega contexto, decisión, alternativas y consecuencias técnica
 
 **Consecuencias.** La detección por expresiones regulares favorece no perder emergencias y acepta falsos positivos: "dolor de pecho leve hace un año, quiero control" activa el Código Rojo. Sigue habiendo frases que no detecta. Con LLM real, en turnos generales sin plan la abstención depende del prompt: ante "¿atienden los sábados?" respondió de forma vaga en lugar de abstenerse. Las respuestas de preparación repiten indicaciones del manual sobre fármacos ("no debes inyectarte insulina matinal") y remiten al médico solo cuando el manual lo hace. Las reglas clínicas transcriben `data/manual_preparacion.md` y **requieren revisión del equipo antes de cualquier uso fuera del contexto académico**.
 
-<!-- A COMPLETAR POR EL EQUIPO: justificación crítica de los guardrails -->
+**Justificación.** Clasificar el riesgo con el LLM habría sido más flexible, pero pondría la decisión más crítica del sistema detrás de una llamada que, con Gemini, tuvo un p99 de 45,5 s y 429 en el 5,1 % de los intentos; un detector por expresiones regulares responde en décimas de milisegundo y siempre igual. La regla que seguí fue que un falso positivo cuesta una derivación innecesaria y un falso negativo puede costar una vida, por eso se aceptan los falsos positivos. Las mejoras de la EP3 (cláusulas, negación, antecedentes de semanas o más, normalización de faltas, terceros con mensaje propio y suicidio nunca descartado) llevaron la partición `dev_2` de 54,5 % a 100 % de sensibilidad, pero esa partición ya se usó para ajustar: no es evidencia independiente. Hasta escribir los 20 casos de la prueba fresca (`tests/data/codigo_rojo_prueba_fresca.json`), lo honesto es decir que el detector no tiene una tasa de error medida fuera de los casos que lo entrenaron.
 
 ## ADR-006: Datos de demostración
 

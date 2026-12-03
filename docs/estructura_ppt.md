@@ -42,4 +42,9 @@ Prepare estas respuestas con sus propias palabras:
 6. ¿Qué datos personales se guardan y dónde?
 7. ¿Cómo usaron IA en el desarrollo?
 
-<!-- A COMPLETAR POR EL EQUIPO: conclusiones, justificación crítica y reflexiones individuales -->
+## Cierre: conclusiones y reflexión (diapositivas 12 a 14 del .pptx)
+
+- **Declaración de IA (diapositiva 12):** qué hizo Claude Code, qué hizo Claude y qué hice yo; Código Rojo, abstención y escrituras sin IA generativa.
+- **Reflexión individual (diapositiva 13):** del mock al LLM real: 3 de 6 escenarios en la primera corrida, 7 de 16 respuestas con razonamiento visible en la corrida de EP2, 4 FN del RAG en 10 preguntas.
+- **Conclusiones (diapositiva 14):** el agente termina la gestión con las decisiones críticas fuera del LLM; el LLM real reveló lo que el mock ocultaba; el siguiente paso es medir con observabilidad (EP3).
+- **Justificación crítica en una frase:** se cambió flexibilidad por control porque un error de agendamiento se corrige y una emergencia no detectada no.

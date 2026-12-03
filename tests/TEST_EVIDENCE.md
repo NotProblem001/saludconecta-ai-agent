@@ -570,4 +570,6 @@ Ver la corrección en la sección 3.
 
 ## 8. Conclusiones de EP2
 
-<!-- A COMPLETAR POR EL EQUIPO -->
+1. **Las pruebas sin red sostienen las garantías.** 327 pruebas aprobadas y 1 omitida (92 % de cobertura de `src/`) verifican sin LLM el Código Rojo, la abstención, las invariantes del plan y la integridad de las escrituras.
+2. **El mock no basta.** La primera corrida con LLM real aprobó 3 de 6 escenarios; cada defecto encontrado quedó con su prueba de regresión, y tras corregirlos el resultado fue 6 de 6.
+3. **Las cifras independientes siguen pendientes.** La prueba fresca de Código Rojo (la única prueba omitida) y la del RAG requieren casos que no se usaron para ajustar.

@@ -275,8 +275,10 @@ saludconecta-ai-agent/
 
 ## Declaración de uso de IA
 
-<!-- A COMPLETAR POR EL EQUIPO: describir cómo usaron Claude Code, qué partes revisaron y qué decisiones tomaron ustedes -->
+Claude Code (Anthropic) se usó como asistente de programación: escribió la mayor parte del código del agente, las pruebas, la instrumentación de observabilidad, las métricas, el dashboard, los scripts de evaluación y la evidencia de `evidence/`; el detalle por fase está en `docs/TE_TOCA_A_TI.md` §e. Claude (Anthropic) redactó los borradores de los informes, la presentación y los textos de conclusiones, reflexión y justificación, que el autor revisó y ajustó. El autor definió el caso y los requisitos, eligió entre las alternativas de cada ADR, revisó cada cambio y cada cifra contra su archivo de evidencia y validó el agente con LLM real. Ninguna decisión de Código Rojo, abstención o escritura usa IA generativa, y todos los pacientes son sintéticos.
 
 ## Conclusiones y reflexiones
 
-<!-- A COMPLETAR POR EL EQUIPO: conclusiones, justificación crítica y reflexiones individuales, sin uso de IA -->
+- **EP2.** El agente termina la gestión (consulta, valida, reserva, reprograma y recuerda) y cumple 6 de 6 escenarios con y sin LLM real. Se eligió Plan-and-Execute con invariantes para que el LLM proponga y el código decida: se pierde flexibilidad, pero un error de agendamiento se corrige y una emergencia no detectada no.
+- **EP3.** La observabilidad mostró que el LLM explica la latencia (99,4 % del tiempo propio) pero no la mayoría de los errores: 16 de 21 vienen del retriever, con un umbral de e5 con poco margen. Recalibrar el RAG con una prueba fresca es la primera mejora (`entrega_ep3/Informe_Tecnico_EP3_SaludConecta.docx`, §5).
+- **Reflexión (Matias Araos).** Un test verde sobre un mock prueba el código, no el sistema; y una cifra sin su versión y su archivo de origen no sirve en un informe.
