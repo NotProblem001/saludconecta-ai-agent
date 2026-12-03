@@ -179,11 +179,11 @@ with tabs[2]:
     # Un span que se repite en el turno (p. ej. nodo.ejecutar_paso) necesita su propia fila en el eje
     filas_c["fila"] = filas_c["orden"].astype(int).map("{:02d}".format) + " · " + filas_c["span"].str.strip()
     st.altair_chart(alt.Chart(filas_c).mark_bar(cornerRadius=4, height=14).encode(
-        y=alt.Y("fila:N", sort=alt.SortField("orden"), title=None, axis=alt.Axis(labelLimit=320)),
+        y=alt.Y("fila:N", sort=alt.SortField("orden"), title=None, axis=alt.Axis(labelLimit=320, labelOverlap=False)),
         x=alt.X("inicio_ms:Q", title="ms desde el inicio del turno"), x2="fin_ms:Q",
         color=alt.Color("tipo:N", scale=escala_tipos, legend=alt.Legend(orient="top", title="tipo de span")),
         tooltip=["span", "tipo", "estado", alt.Tooltip("duracion_ms:Q", format=".2f")],
-    ).properties(height=max(200, 22 * len(filas_c))), width="stretch")
+    ).properties(height=max(200, 28 * len(filas_c))), width="stretch")
     st.dataframe(filas_c.drop(columns=["orden", "fila"]), hide_index=True)
 
 # ------------------------------------------------------------------ consistencia
