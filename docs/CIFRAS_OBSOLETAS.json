@@ -1,0 +1,18 @@
+{
+  "descripcion": "Valores superados según docs/DECISIONES_FASE.md, docs/TE_TOCA_A_TI.md y el historial. Lo usa scripts/auditar_documentos.py. patron: regex sobre el texto; contexto (opcional): regex que debe aparecer en el mismo párrafo o diapositiva para contar la coincidencia; cifra_vigente: clave de docs/CIFRAS_VIGENTES.md.",
+  "cifras": [
+    {"id": "pruebas_192_198", "patron": "\\b19[28]\\s+(pruebas|tests)", "motivo": "Total de pruebas de EP2 (192/198); hoy 324 aprobadas y 1 omitida", "cifra_vigente": "pruebas"},
+    {"id": "cobertura_90", "patron": "\\b90\\s?%", "contexto": "cobertura|coverage|pytest|pruebas", "motivo": "Cobertura de EP2 (90 %); hoy 92 %", "cifra_vigente": "cobertura"},
+    {"id": "umbral_075_e5", "patron": "\\b0[.,]75\\b", "contexto": "umbral|e5|semántic|RAG", "motivo": "Umbral 0,75 era el de EP2 (embeddings léxicos); el de e5-small es 0,89 (el léxico sigue en 0,75)", "cifra_vigente": "umbral_e5"},
+    {"id": "puntajes_adr004", "patron": "\\b0[.,](881|686)\\b", "motivo": "Puntajes de la tabla de 6 consultas de ADR-004 (EP2, embeddings léxicos); superados por la evaluación con e5 y el retriever aislado", "cifra_vigente": "aislado_e5"},
+    {"id": "mock_49_64", "patron": "\\b49\\s?/\\s?64\\b", "motivo": "Exactitud mock anterior a R5 (49/64); hoy 48/64 con el código final", "cifra_vigente": "mock_decision"},
+    {"id": "mock_766", "patron": "\\b76[.,]6\\s?%", "motivo": "Exactitud mock anterior a R5 (76,6 %); hoy 75,0 %", "cifra_vigente": "mock_decision"},
+    {"id": "rag_543", "patron": "\\b54[.,]3\\s?%", "motivo": "«Acierto RAG» real (54,3 %) que mezclaba retriever y LLM; reemplazado por retriever correcto y decisión del agente (R2)", "cifra_vigente": "rag_decision_real"},
+    {"id": "rag_743", "patron": "\\b74[.,]3\\s?%", "motivo": "«Acierto RAG» mock (74,3 %) que mezclaba retriever y texto fijo del mock (R2)", "cifra_vigente": "rag_decision_mock"},
+    {"id": "lexico_844", "patron": "\\b84[.,]4\\s?%", "contexto": "léxic|lexic|mock|batería|exactitud", "motivo": "Exactitud mock léxica anterior a R5 (84,4 %); hoy 82,8 %. Nota: 84,4 % también es la tasa de aciertos de la caché mock", "cifra_vigente": "mock_lexico_decision"},
+    {"id": "cot_9_9", "patron": "\\b9\\s?/\\s?9\\b", "motivo": "«9/9 redacciones con etiquetas» medido con el detector anterior; con el actual, 1 de 102 respuestas EP3 mostraba etiquetas internas (A05)", "cifra_vigente": "razonamiento_visible"},
+    {"id": "cot_18_18", "patron": "\\b18\\s?/\\s?18\\b", "motivo": "«18/18» (adversos o redacciones con etiquetas) medido antes de R4/R5; cifras con código final pendientes de la sesión A", "cifra_vigente": "razonamiento_visible"},
+    {"id": "cot_0_16", "patron": "\\b0\\s?/\\s?16\\b", "motivo": "«0/16» de EP2 salió de aplicar el parser a respuestas ya guardadas, no de una corrida nueva", "cifra_vigente": "razonamiento_visible"},
+    {"id": "cot_7_16", "patron": "\\b7\\s?/\\s?16\\b", "motivo": "«7/16» de EP2: respuestas con razonamiento antes del parser (corrida anterior al arreglo del CoT)", "cifra_vigente": "razonamiento_visible"}
+  ]
+}
