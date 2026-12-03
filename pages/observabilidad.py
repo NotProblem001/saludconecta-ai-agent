@@ -68,7 +68,9 @@ if demo:
     corridas = [c for c in datos["corridas"] if "filas" in c]
     no_medidas = [c for c in datos["corridas"] if "filas" not in c]
     if not corridas:
-        st.info(f"No hay corridas de la fuente «{demo}» en evidence/metricas. Ver `docs/CIERRE.md` §6 para generarlas.")
+        nombre_fuente = {"mock": "datos de demostración (mock)", "real": "datos reales (código anterior)",
+                         "real_final": "datos reales (código final)"}[demo]
+        st.info(f"No hay corridas de la fuente «{nombre_fuente}» en evidence/metricas. Ver `docs/CIERRE.md` §6 para generarlas.")
         st.stop()
     etiquetas = [c["etiqueta"] for c in corridas]
     elegida = st.selectbox("Corrida de la batería", etiquetas, index=etiquetas.index("mock_r10") if "mock_r10" in etiquetas else 0)
@@ -93,7 +95,7 @@ raices = ag.raices(spans)
 fechas = [datetime.fromisoformat(r["inicio"]).date() for r in raices]
 with st.container(horizontal=True):
     rango = st.date_input("Rango de fechas", (min(fechas), max(fechas)))
-    categorias = st.multiselect("Categoría de variabilidad", sorted({s.get("categoria", "") for s in raices}))
+    categorias = st.multiselect("Categoría de variabilidad", sorted({s.get("categoria", "") for s in raices}), placeholder="Todas")
     pacientes = sorted({r["atributos"].get("paciente") for r in raices if r["atributos"].get("paciente")})
     paciente = st.selectbox("Paciente (pseudónimo)", [None] + pacientes, format_func=lambda p: "Todos" if p is None else p)
 desde = datetime.combine(rango[0], hora.min) if rango else None
@@ -163,11 +165,10 @@ with tabs[1]:
         st.altair_chart(alt.Chart(turnos).mark_line(color=colores[0], strokeWidth=2, point=alt.OverlayMarkDef(size=30)).encode(
             x=alt.X("inicio:T", title=None), y=alt.Y("duracion_ms:Q", title="ms"),
             tooltip=["trace_id", alt.Tooltip("duracion_ms:Q", format=".1f"), "inicio:T"]), width="stretch")
-    st.markdown("**Mock vs LLM real**")
+    st.markdown("**Percentiles por tipo de span (corrida seleccionada)**")
     st.dataframe(pd.DataFrame(ag.latencia_por_tipo(spans)).assign(llm=corrida["llm"] if corrida else "uso de la app"),
                  hide_index=True)
-    st.caption("Las corridas con LLM real se muestran por separado eligiéndolas en el selector; hoy no hay ninguna "
-               "medida (NO MEDIDO: sin OPENAI_API_KEY en .env).")
+    st.caption("Mock y LLM real son fuentes separadas: se comparan cargando cada una con su botón, nunca en la misma tabla.")
 
 # ------------------------------------------------------------------ cascada
 with tabs[2]:
@@ -175,13 +176,15 @@ with tabs[2]:
     lentas = [f["trace_id"] for f in ag.trazas_extremas(spans, 1)["lentas"]]
     trace_id = st.selectbox("trace_id", ids, index=ids.index(lentas[0]) if lentas else 0)
     filas_c = pd.DataFrame(ag.cascada(spans, trace_id))
+    # Un span que se repite en el turno (p. ej. nodo.ejecutar_paso) necesita su propia fila en el eje
+    filas_c["fila"] = filas_c["orden"].astype(int).map("{:02d}".format) + " · " + filas_c["span"].str.strip()
     st.altair_chart(alt.Chart(filas_c).mark_bar(cornerRadius=4, height=14).encode(
-        y=alt.Y("span:N", sort=alt.SortField("orden"), title=None, axis=alt.Axis(labelLimit=320)),
+        y=alt.Y("fila:N", sort=alt.SortField("orden"), title=None, axis=alt.Axis(labelLimit=320)),
         x=alt.X("inicio_ms:Q", title="ms desde el inicio del turno"), x2="fin_ms:Q",
         color=alt.Color("tipo:N", scale=escala_tipos, legend=alt.Legend(orient="top", title="tipo de span")),
         tooltip=["span", "tipo", "estado", alt.Tooltip("duracion_ms:Q", format=".2f")],
     ).properties(height=max(200, 22 * len(filas_c))), width="stretch")
-    st.dataframe(filas_c.drop(columns=["orden"]), hide_index=True)
+    st.dataframe(filas_c.drop(columns=["orden", "fila"]), hide_index=True)
 
 # ------------------------------------------------------------------ consistencia
 with tabs[3]:
@@ -207,13 +210,17 @@ with tabs[4]:
     with c1, st.container(border=True):
         st.markdown("**Tasa de error por herramienta**")
         st.altair_chart(alt.Chart(por_h).mark_bar(color=colores[0], cornerRadiusEnd=4).encode(
-            y=alt.Y("herramienta:N", sort="-x", title=None), x=alt.X("tasa_error:Q", axis=alt.Axis(format="%"), title="tasa de error"),
+            y=alt.Y("herramienta:N", sort="-x", title=None, axis=alt.Axis(labelLimit=260)), x=alt.X("tasa_error:Q", axis=alt.Axis(format="%"), title="tasa de error"),
             tooltip=["herramienta", "llamadas", "errores", "reintentos", alt.Tooltip("tasa_error:Q", format=".1%")]),
             width="stretch")
     with c2, st.container(border=True):
         st.markdown("**Errores por tipo**")
         tipos = pd.DataFrame([{"tipo": k, "cantidad": v} for k, v in ag.errores_por_tipo(spans).items()])
-        st.dataframe(tipos, hide_index=True) if not tipos.empty else st.write("Sin errores.")
+        # Con una expresión condicional suelta, la «magia» de Streamlit escribía en la página la ayuda del objeto devuelto
+        if tipos.empty:
+            st.write("Sin errores.")
+        else:
+            st.dataframe(tipos, hide_index=True)
         st.metric("Reintentos de herramientas", int(por_h["reintentos"].sum()) if not por_h.empty else 0)
     extremas = ag.trazas_extremas(spans)
     st.markdown("**Trazas más lentas**")
