@@ -18,7 +18,7 @@
 
 Convierte el asistente de la EP1 en un agente que resuelve un flujo organizacional de punta a punta: entiende la solicitud, planifica, consulta el HIS simulado, valida reglas clínicas, escribe la reserva y recuerda al paciente en la siguiente sesión. Si las condiciones cambian, replanifica.
 
-La red simulada **SaludConecta** tiene 5 sedes en la Región Metropolitana. El agente apunta a tres problemas: saturación de canales de atención, exámenes suspendidos por mala preparación y riesgo vital inadvertido en canales digitales.
+La red simulada **SaludConecta** tiene 5 sedes en la Región Metropolitana. Los datos de pacientes (`data/pacientes_simulados.csv`) son sintéticos. El agente apunta a tres problemas: saturación de canales de atención, exámenes suspendidos por mala preparación y riesgo vital inadvertido en canales digitales.
 
 > Proyecto académico con datos ficticios. No constituye orientación médica real.
 

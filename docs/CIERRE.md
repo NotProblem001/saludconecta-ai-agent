@@ -229,6 +229,14 @@ Regla de congelación: el código medido es el de la etiqueta `ep3-codigo-congel
 
 ## 8. PII simulada en el historial: procedimiento reversible (NO ejecutado)
 
+**Advertencia de trazabilidad (datos al 2026-12-02).** Reescribir el historial desde `74f7326` cambia el hash de 67 commits (`git log --oneline 74f7326^..HEAD`). Con eso:
+
+- dejan de coincidir los `codigo_commit` de la evidencia: 25 JSON en `evidence/` registran 10 commits distintos, y 9 de ellos son posteriores a `74f7326`;
+- las etiquetas `ep3-codigo-congelado`, `ep3-codigo-congelado-2`, `ep3-codigo-congelado-3` y `respaldo-pre-limpieza` apuntan a commits que se reescriben;
+- quedan obsoletas 137 citas de hashes entre comillas invertidas en `docs/CIERRE.md`, `docs/CIFRAS_VIGENTES.md`, `docs/DECISIONES_FASE.md`, `docs/HALLAZGOS_DATOS.md`, `docs/TE_TOCA_A_TI.md`, `tests/TEST_EVIDENCE.md`, `evidence/README.md` y `evidence/capturas/README.md`.
+
+Los datos del blob son de pacientes sintéticos: los 3 registros de `data/pacientes_simulados.csv`, no de personas reales. El procedimiento siguiente queda como alternativa documentada, no como recomendación; ejecutarlo o no es decisión del equipo.
+
 Hechos verificados el 2026-12-02 con `git log -p --all` (barrido de RUT, nombre y teléfono de `data/pacientes_simulados.csv`, correos y patrones de API key; script en el scratchpad de la sesión, misma lógica que `scripts/barrido_pii.py`):
 
 | Commit | Archivo | Tipo | Coincidencias |
