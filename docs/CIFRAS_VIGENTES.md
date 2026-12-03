@@ -4,8 +4,8 @@ Generado por `python scripts/generar_cifras_vigentes.py` desde `evidence/`. Vers
 
 | Clave | Cifra | Valor | Archivo fuente | `codigo_commit` | Tipo | Versión |
 |---|---|---|---|---|---|---|
-| `pruebas` | Pruebas aprobadas / omitidas | 324 / 1 | `evidence/pytest_cov.txt` | `787e330` | pruebas | — |
-| `cobertura` | Cobertura de src/ | 92 % | `evidence/pytest_cov.txt` | `787e330` | pruebas | — |
+| `pruebas` | Pruebas aprobadas / omitidas | 327 / 1 | `evidence/pytest_cov.txt` | `a8777da` | pruebas | — |
+| `cobertura` | Cobertura de src/ | 92 % | `evidence/pytest_cov.txt` | `a8777da` | pruebas | — |
 | `umbral_e5` | Umbral RAG e5-small | 0,89 | `src/config.py` | — | configuración | final |
 | `umbral_lexico` | Umbral RAG léxico | 0,75 | `src/config.py` | — | configuración | final |
 | `real_decision` | Exactitud de decisión (LLM real) | 43/64 (67,2 %) | `evidence/metricas/real_bateria.json` | `0b30785` | real | código anterior |

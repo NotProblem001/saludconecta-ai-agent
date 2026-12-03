@@ -35,6 +35,7 @@ Todo pasó por el enmascarador central (`src/observabilidad/mascara.py`); `pytho
 | `metricas/real_carga.json` | NO MEDIDO: cuota diaria del Free Tier agotada el 2026-12-02 | Comandos para 1 y 5 usuarios (y 20 si queda cuota) en `docs/CIERRE.md` §6 |
 | `mejoras/mock_cache_semantica.json`, `mejoras/mock_memoria_backend.json` | Antes/después de las mejoras de escalabilidad (mock) | `python scripts/medir_mejoras.py` |
 | `mejoras/real_cache_semantica.json` | Caché antes/después con LLM real (2 turnos NO MEDIDO por cuota diaria) | `python scripts/medir_mejoras.py --llm real --presupuesto 250` |
-| `CAPTURAS_PENDIENTES.md` | Capturas de la app y del dashboard que se toman a mano | — |
+| `capturas/` | 20 capturas con Playwright: dashboard (datos reales de código anterior y mock, 7 pestañas cada uno; fuente final vacía) y chat en modo sin LLM (5 pantallas); índice con fuente y `codigo_commit` en `capturas/README.md` | Playwright fuera del repo (ver `docs/CIERRE.md`) |
+| `CAPTURAS_PENDIENTES.md` | Estado de las capturas: cubiertas en `capturas/`; pendientes las con Gemini real | — |
 
 Para usar un LLM real, ponga la clave en `.env` (`OPENAI_API_KEY`, `OPENAI_BASE_URL`, `MODEL_NAME`); los scripts nunca la reciben por argumento.

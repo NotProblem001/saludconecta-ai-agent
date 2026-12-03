@@ -1,6 +1,6 @@
 # Funcionamiento del repositorio
 
-Descripción técnica del código en la etiqueta `ep3-codigo-congelado-2`. Cada afirmación remite a un archivo verificable.
+Descripción técnica del código en la etiqueta `ep3-codigo-congelado-3`. Cada afirmación remite a un archivo verificable.
 
 ## 1. Mapa de módulos
 
@@ -55,6 +55,8 @@ Descripción técnica del código en la etiqueta `ep3-codigo-congelado-2`. Cada 
 | `generar_hallazgos.py`, `generar_demo_consultas.py` | `docs/HALLAZGOS_DATOS.md`, `docs/DEMO_CONSULTAS.md` | no |
 | `marcar_version_evidencia.py` | Completa `codigo_commit`, `codigo_sucio` y `nota_version` en los JSON no regenerados | no |
 | `verificar_readme.py` | Verificación de rutas y `--help` del README | no |
+| `generar_cifras_vigentes.py` | `docs/CIFRAS_VIGENTES.md` | no |
+| `auditar_documentos.py` | Informe de solo lectura de .docx/.pptx/.md (`docs/AUDITORIA_DOCUMENTOS_EP2.md`) | no |
 | `barrido_pii.py`, `purgar_logs.py` | Barrido de PII y claves; retención de trazas | no |
 
 ## 2. Spans

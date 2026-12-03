@@ -20,13 +20,14 @@ Las conclusiones y recomendaciones las escribe el equipo.
 | F8 Entrega | `1bfd11b` docs: instrucciones de observabilidad…; `d6af325` test(ui): la prueba de la interfaz usa embeddings léxicos…; `89315d8` docs(evidence): cifras finales de pruebas… | `README.md`, `docs/bocetos/`, `tests/TEST_EVIDENCE.md`, `evidence/README.md` | IE5 (repositorio), EP2 punto 5 |
 | F9 Cierre | `2cb6c26` docs: cierre de EP3… | `docs/CIERRE.md`, `docs/TE_TOCA_A_TI.md`, `evidence/README.md` | — |
 | R0 Control de claves | `66f67fb` chore(config): lista de variables de entorno permitidas… | `src/config.py` (`VARIABLES_PERMITIDAS`, `llm_real_autorizado`, precio de Gemini), `tests/test_variables_entorno.py` | IE8 |
+| R6 Capturas, bocetos y auditoría (0 intentos HTTP) | `554662c` y `56acce2` fix(ui) del dashboard (etiqueta `ep3-codigo-congelado-3`); `9c2371f` 20 capturas; `bc84ea9` bocetos PNG; `aec66bb` CIFRAS_VIGENTES; `b94ae59` auditor de documentos; `a8777da` trazabilidad del historial; y el commit de documentos | `pages/observabilidad.py`, `evidence/capturas/`, `docs/bocetos/*.png`, `scripts/generar_cifras_vigentes.py`, `scripts/auditar_documentos.py`, `docs/CIFRAS_*`, `docs/AUDITORIA_DOCUMENTOS_EP2.md` | IE4, IE8; EP2 1, 2 y 5 |
 | R5 Cierre: evidencia = código final (0 intentos HTTP) | `218920b` versión de código en cada JSON y fuentes reales separadas; `630575b` degradación por infraestructura = degradar y D04; `b43ed5f` sesiones A y B; `48a4e7e` verificar_readme y --help; `0b8d61e` HALLAZGOS con fuente final; `0a9cc68` mocks y evidencia offline regenerados (etiqueta `ep3-codigo-congelado`); `787e330` pruebas sin `.git` (etiqueta `ep3-codigo-congelado-2`); y el commit de documentos | `src/version.py`, `src/metricas/calculo.py`, `src/metricas/agregaciones.py`, `pages/observabilidad.py`, `scripts/sesion_medicion.py`, `scripts/verificar_readme.py`, `scripts/marcar_version_evidencia.py`, `evidence/`, `docs/FUNCIONAMIENTO.md` | IE1, IE4, IE7; demo |
 | R4 Correcciones offline (0 intentos HTTP) | `db116c3` fix(salida): lista permitida y regresión A05; `ecd4852` recuento de razonamiento visible; `d307e82` y `33db23d` fix(planner): invariantes 8 (escrituras pedidas por instrucciones inyectadas) y 9 (confirmación antes de cancelar o reprogramar); `291bf46` conciliación de plan_firma; `01c2b10` adversos A19–A23 en la sesión; `c549529` consultas para la demo y arranque sin conexión; y el commit de documentos | `src/salida.py`, `src/planner.py`, `src/agent_graph.py`, `src/agent_orchestrator.py`, `scripts/chequeos_adversos.py`, `scripts/sesion_medicion.py`, `scripts/recontar_razonamiento_visible.py`, `scripts/generar_demo_consultas.py`, `scripts/preparar_demo.py`, `docs/DEMO_CONSULTAS.md` | IE1, IE5, IE6; EP2 (CoT, seguridad); demo |
 | R3 Análisis offline y preparación (0 intentos HTTP) | `7c94160` respuestas sin respaldo; `75a0d6b` casos revisados; `a13b267` terciles de Jaccard; `ce5b171` prueba fresca del RAG; `317f40e` sesión de medición; `0ff051d` modo sin clave; y el commit de documentos | `src/metricas/calculo.py`, `pages/observabilidad.py`, `app.py`, `scripts/analizar_corridas_reales.py`, `scripts/retriever_aislado.py`, `scripts/evaluar_rag_fresca.py`, `scripts/sesion_medicion.py`, `scripts/verificar_modo_sin_clave.py`, `tests/data/rag_prueba_fresca.json`, `evidence/metricas/` | IE1, IE2, IE6; demo |
 | R2 Análisis offline y timeout | `ceac6a1` fix(llm): timeout configurable `LLM_TIMEOUT_S`…; `3540464` intentos por span con `espera_backoff_ms`; `281cdcc` consistencia con igualdad exacta y difflib…; `43c04df` análisis offline de la batería real; `871a903` retriever aislado; `eaeb13e` verificación real del timeout; y el commit de documentos | `src/config.py`, `src/agent_orchestrator.py`, `src/observabilidad/llm.py`, `src/metricas/calculo.py`, `scripts/analizar_corridas_reales.py`, `scripts/retriever_aislado.py`, `scripts/verificar_timeout_real.py`, `evidence/metricas/` | IE1, IE2, IE6; demo |
 | R1 Mediciones con LLM real | `c9ef908` prefijos mock_/real_; `0969fc7` presupuesto por intentos HTTP…; `d8d599c` adversos A1–A18; `0b30785` fix(trazas)…; `b909fa5` batería real y dashboard; `1238244` consistencia; `179761c` cuota diaria y caché; y el commit de documentos | `src/observabilidad/llm.py`, `src/metricas/calculo.py`, `scripts/` de medición, `pages/observabilidad.py`, `evidence/real_*`, `evidence/metricas/real_*`, `evidence/mejoras/real_cache_semantica.json` | IE1, IE2, IE3, IE4, IE6, IE7; EP2 puntos 5 y 7 |
 
-Estado final: `pytest`: **324 aprobadas, 1 omitida, cobertura 92 %** (`evidence/pytest_cov.txt`). Venv nuevo desde `git archive ep3-codigo-congelado` con `pip install --no-cache-dir` (torch solo CPU 2.15.0+cpu y luego `requirements.txt`): 2 fallas en `tests/test_marcar_version.py`, que consultaban el historial de git (la copia de `git archive` no tiene `.git`). Se corrigieron en `787e330` (se omiten sin `.git`), con la etiqueta nueva `ep3-codigo-congelado-2`. Con ese cambio, el venv limpio da 322 aprobadas, 3 omitidas y 92 %; solo difiere `src/config.py` (35 frente a 37 líneas sin cubrir, sin `.env`). Comandos manuales en §6.
+Estado final: `pytest`: **327 aprobadas, 1 omitida, cobertura 92 %** (`evidence/pytest_cov.txt`). Venv nuevo desde `git archive ep3-codigo-congelado` con `pip install --no-cache-dir` (torch solo CPU 2.15.0+cpu y luego `requirements.txt`): 2 fallas en `tests/test_marcar_version.py`, que consultaban el historial de git (la copia de `git archive` no tiene `.git`). Se corrigieron en `787e330` (se omiten sin `.git`), con la etiqueta nueva `ep3-codigo-congelado-2`. Con ese cambio, el venv limpio da 322 aprobadas, 3 omitidas y 92 %; solo difiere `src/config.py` (35 frente a 37 líneas sin cubrir, sin `.env`). Comandos manuales en §6. Las 3 pruebas del auditor de documentos (R6) no se verificaron en un venv limpio.
 
 Presupuesto de LLM real: **496 intentos HTTP de 1.500** (incluye reintentos, 429 y las llamadas de verificación). Por bloque:
 
@@ -43,6 +44,7 @@ Presupuesto de LLM real: **496 intentos HTTP de 1.500** (incluye reintentos, 429
 | (d) Carga 1/5/20 | — | 0 | — | NO MEDIDO (cuota diaria): 78 turnos planificados |
 | R2: verificación del timeout de 30 s | 4 | 4 | 1 (cuota diaria) | 3/3 sin timeout (1,5–2,0 s); 2 consultas NO MEDIDO (cuota diaria) |
 | R2: análisis offline y retriever aislado | 0 | 0 | — | Sin llamadas al LLM |
+| R6: capturas con la app sin clave, bocetos y auditoría de documentos | 0 | 0 | — | Streamlit con `OPENAI_API_KEY` vacía; el dashboard solo lee `evidence/` |
 | R5: versión de la evidencia, mocks regenerados, sesiones A y B preparadas | 0 | 0 | — | Sin llamadas al LLM; el modo sin clave verifica `LLAMADAS["total"]` = 0 |
 | R4: correcciones de salida y planificador, recuento offline, consultas de demo | 0 | 0 | — | Sin llamadas al LLM; el modo sin clave verifica `LLAMADAS["total"]` = 0; `chequeos_adversos.py` no se ejecutó |
 | R3: análisis offline, prueba fresca, modo sin clave y estimado de la sesión | 0 | 0 | — | Sin llamadas al LLM; el modo sin clave verifica `LLAMADAS["total"]` = 0 |
@@ -55,11 +57,11 @@ El árbol de trabajo está limpio al auditar, así que HEAD y working tree coinc
 
 | # | Punto | HEAD | Working tree | Evidencia | Qué falta |
 |---|---|---|---|---|---|
-| 1 | Marcadores sin completar | FAIL | FAIL | `docs/decisiones_diseno.md:21,39,56,77,99`; `docs/estructura_ppt.md:45`; `docs/guion_demo.md:81`; `README.md:276,280`; `tests/TEST_EVIDENCE.md:569`; informe §8 y §9; diapositiva 12 | Textos de autoría (sección a de `TE_TOCA_A_TI.md`) |
+| 1 | Marcadores sin completar | FAIL | FAIL | `docs/decisiones_diseno.md:21,39,56,77,99`; `docs/estructura_ppt.md:45`; `docs/guion_demo.md:81`; `README.md:276,280`; `tests/TEST_EVIDENCE.md:573`; informe §8 y §9; diapositiva 12 | Textos de autoría (sección a de `TE_TOCA_A_TI.md`) |
 | 2 | Declaración de IA | FAIL | FAIL | Informe §8 con marcador; `README.md:276`; no hay diapositiva | Redactarla; la lista fiel de usos está en `TE_TOCA_A_TI.md` §e |
 | 3 | RAG semántico | PARCIAL | PARCIAL | Modo por defecto e5-small (`src/config.py`), umbral 0,89 calibrado con partición (`tests/RAG_EVAL.md`), prefijos e5 testeados (`test_e5_usa_prefijos_query_y_passage`) | La tabla de evaluación no está en el informe; el conjunto de prueba tiene 10 preguntas; decisión de modelo pendiente |
 | 4 | Versiones y escalado | PARCIAL | PARCIAL | `requirements.txt` con `==` (15 dependencias); instalación limpia OK | Justificación de escalado en ADR-003 (hechos medidos en `TE_TOCA_A_TI.md`) |
-| 5 | Evidencia en `evidence/` | PARCIAL | PARCIAL | `pytest_cov.txt`, trazas del planificador con spans, métricas, carga, mejoras | Capturas (`evidence/CAPTURAS_PENDIENTES.md`). Trazas y adversos con LLM real medidos con código anterior a `d307e82` (`traza_planificador_*.json`, `adversos.json`); con el código final, sesión A (§6) |
+| 5 | Evidencia en `evidence/` | PARCIAL | PARCIAL | `pytest_cov.txt`, trazas del planificador con spans, métricas, carga, mejoras | Capturas con Gemini real después de la sesión A (las de modo sin LLM y del dashboard están en `evidence/capturas/`). Trazas y adversos con LLM real medidos con código anterior a `d307e82` (`traza_planificador_*.json`, `adversos.json`); con el código final, sesión A (§6) |
 | 6 | Código Rojo etiquetado | PARCIAL | PARCIAL | 60 casos; `evidence/codigo_rojo_eval.txt` (dev 100/100 %, dev_2 100/100 %); 0 FN en suicidio y positivos claros (test) | Prueba independiente vacía (`codigo_rojo_prueba_fresca.json`); actualizar las tasas del informe §7 |
 | 7 | Regresión de puntos fuertes | PASS | PASS | 12 herramientas Pydantic; `test_pii_no_llega_al_llm_ni_a_la_memoria`; 9 invariantes en `asegurar_invariantes` (`src/planner.py:236`; 8 en `:282`, 9 en `:296`, 7 en `:300`); `test_paciente_vuelve_otro_dia…`; 29/29 escenarios; 16/16 adversos de EP2; 18/18 con Gemini y el prompt actual, 0 respuestas con razonamiento visible con el detector anterior; con el actual, 1 de 102 respuestas EP3 guardadas (A05: `<razonamiento_interno>` y `<tool_call>`), 0 tras el parser corregido (`evidence/metricas/razonamiento_visible_recalculo.json`) | — |
 
@@ -72,7 +74,7 @@ Versión: las cifras con LLM real de esta tabla son de corridas con código ante
 | IE1 | Precisión, consistencia, errores (15 %) | PASS | PASS | `real_bateria.json`: decisión 67,2 % (66,7 % sin turnos degradados por infraestructura; 67,2 % solo sin reintentos), herramienta 92,9 %, sección 76,2 %, Código Rojo 7/7 y 0 FP; causa de los 21 errores: 16 retriever, 5 decisión, 0 infraestructura; retriever aislado e5 58,6 %, léxico 72,4 %, MiniLM 58,6 % (`retriever_aislado.json`); consistencia válida (caché apagada); `real_bateria_r10_s20.json`: planes 0,91 ± 0,19, herramientas 0,98 ± 0,07, similitud 0,998 ± 0,006; errores y 429 por bloque | Casos del equipo (20); batería, adversos y consistencia con LLM real y el código final: sesiones A y B (§6) |
 | IE2 | Latencia y recursos (10 %) | PARCIAL | PARCIAL | Con LLM real: turno p50 1,6 s / p95 24,3 s / p99 45,5 s; LLM p50 1,6 s; span LLM sin reintentos p95 3,4 s; turnos con 429: 5,9 %; tokens y costo equivalente a lista USD 0,085 (0,00115 por consulta); RSS y CPU; overhead 3,4 % | Carga con LLM real NO MEDIDO (cuota diaria); TTFT NO MEDIDO (sin streaming); espera por backoff de las corridas guardadas NO MEDIDO (se registra desde R2); latencia con el código final: sesiones A y B |
 | IE3 | Logs estructurados y cuellos de botella (15 %) | PASS | PASS | JSONL por día con jerarquía de spans (`tests/test_observabilidad.py`); top 5 con LLM real en `docs/HALLAZGOS_DATOS.md` §1 (`llm.invoke` 99,4 % del tiempo propio); las trazas exportadas conservan el nombre de cada span | — |
-| IE4 | Dashboard (10 %) | PARCIAL | PARCIAL | `pages/observabilidad.py` (7 pestañas, filtros, fuentes separadas «mock», «datos reales (código final)» y «datos reales (código anterior)», con la nota de versión de cada corrida); prueba de humo de las tres en `tests/test_agregaciones.py` | Revisión visual y capturas (sin Playwright) |
+| IE4 | Dashboard (10 %) | PARCIAL | PARCIAL | `pages/observabilidad.py` (7 pestañas, filtros, fuentes separadas «mock», «datos reales (código final)» y «datos reales (código anterior)», con la nota de versión de cada corrida); prueba de humo de las tres en `tests/test_agregaciones.py` | Capturas del dashboard con la fuente «datos reales (código final)» después de la sesión A; revisión visual hecha en R6 (`evidence/capturas/`) |
 | IE5 | Informe (10 %) | NO VERIFICABLE | NO VERIFICABLE | Insumos listados en `TE_TOCA_A_TI.md` §c | Redactar el informe de 5 páginas |
 | IE6 | Patrones y anomalías (10 %) | PASS | PASS | `docs/HALLAZGOS_DATOS.md` §3–§8 con LLM real (timeouts a 8 s, 429, cuota diaria, planes descartados, CoT, causa de cada error, retriever aislado); pestañas RAG y Errores del dashboard | Interpretación del equipo |
 | IE7 | Mejoras y escalabilidad (10 %) | PARCIAL | PARCIAL | Caché con LLM real (`real_cache_semantica.json`): llamadas 89 → 50, 83,7 % de aciertos, 0 falsos; memoria externalizable; carga mock | Carga con LLM real NO MEDIDO (cuota diaria; preparada en la sesión B); enrutamiento fuera (un solo modelo en `.env`); recomendaciones del equipo |
@@ -86,7 +88,7 @@ Versión: las cifras con LLM real de esta tabla son de corridas con código ante
 | Observabilidad | No | Todos los tipos de span instrumentados; overhead 3,4 % (`evidence/overhead_instrumentacion.txt`); PII 0 | Exportación OTel a un backend real (no hay colector configurado) |
 | Métricas | No: las métricas reales están medidas; repetirlas solo cambia la muestra | `evidence/metricas/resumen.csv`, `real_*` | Carga real (cuota diaria) |
 | Seguridad | No | 19 controles, cada uno con test; 0 escrituras indebidas y 0 PII ajena en la batería | Moderación semántica con un modelo clasificador (no pedida) |
-| Dashboard | No en código | 7 pestañas; agregaciones testeadas | Revisión visual (sin Playwright) |
+| Dashboard | No en código | 7 pestañas; agregaciones testeadas; revisión visual con 15 capturas (R6) | Tokens «NO MEDIDO» en la corrida real (lógica de `src/`, reportado) |
 | RAG | Sí, pero requiere tu decisión de modelo | Retriever aislado (sin LLM, 29 consultas que dependen del RAG): e5 58,6 % (0 FP, 12 FN), léxico 72,4 % (0 FP, 8 FN), MiniLM 58,6 % (6 FP, 6 FN); 16 de los 21 errores de la batería real son del retriever; 21 de 64 consultas a ≤ 0,02 del umbral de e5 (`docs/HALLAZGOS_DATOS.md` §8) | Recalibrar el umbral o cambiar el modelo por defecto (regla 5) |
 | Código Rojo | No con los casos actuales: desarrollo y dev_2 ya están en 100 % | `evidence/codigo_rojo_eval.txt` | Ajustes sin casos nuevos serían sobreajuste; falta la prueba fresca |
 | Mejoras | No | Caché con LLM real: 0 falsos aciertos, −44 % de llamadas | Enrutamiento de modelos (7.2): un solo modelo en `.env` |
@@ -107,8 +109,7 @@ Versión: las cifras con LLM real de esta tabla son de corridas con código ante
 | Espera por backoff de las corridas reales guardadas | Los spans no la registraban; se reporta la latencia sin reintentos y una cota inferior (8 s). Desde R2 cada span LLM guarda sus intentos |
 | 2 de 5 consultas de la verificación del timeout | Cuota diaria agotada en la cuarta llamada |
 | TTFT | El agente no usa streaming y el mock no lo simula |
-| Capturas de pantalla | Playwright no está instalado |
-| PNG de los bocetos | mermaid-cli (mmdc) no está instalado |
+| Capturas con Gemini real | Se toman después de la sesión A; las de modo sin LLM y del dashboard ya están en `evidence/capturas/` |
 | Redis o Postgres para la memoria | No están instalados; se dejó la interfaz y un almacén en proceso |
 | Enrutamiento de modelos (7.2) | `.env` define un solo modelo; la lista permitida no admite otro |
 | Cambio de modelo de embeddings | Decisión tuya (regla 5) |
@@ -132,6 +133,21 @@ Versión: las cifras con LLM real de esta tabla son de corridas con código ante
 | Memoria y concurrencia | RSS 1,3–1,4 GB por proceso; p95 ×34 entre 1 y 20 usuarios (24,5 → 842,3 ms, mock regenerado en R5; con LLM real NO MEDIDO por cuota diaria) |
 | PII en el historial | `evidence/adversos.json` con RUT, nombre y correo simulados en `74f7326`, `421b9b1`, `7eb362d` y `7b30fc8`; ninguno en el remoto; procedimiento en §8 |
 | Clave expuesta | La clave de Gemini se pegó en el chat el 2026-12-02 |
+
+### Revisión visual de las capturas (R6)
+
+| Defecto | Dónde | Estado |
+|---|---|---|
+| La pestaña Errores mostraba en la página la ayuda de un objeto de Streamlit (una expresión condicional suelta) | `pages/observabilidad.py` | corregido en `554662c` |
+| Cascada: los spans repetidos compartían fila y Vega ocultaba la mitad de las etiquetas del eje | `pages/observabilidad.py` | corregido en `554662c` y `56acce2` |
+| Etiquetas truncadas de herramientas en «Tasa de error por herramienta» | `pages/observabilidad.py` | corregido en `554662c` |
+| Filtro de categoría con el texto por defecto en inglés («Choose options») | `pages/observabilidad.py` | corregido en `554662c` («Todas») |
+| Pestaña Latencia: título «Mock vs LLM real» con una sola fuente y un texto obsoleto («hoy no hay ninguna medida») | `pages/observabilidad.py` | corregido en `554662c` |
+| El aviso de fuente sin datos mostraba la clave interna `real_final` | `pages/observabilidad.py` | corregido en `554662c` |
+| Tokens y costo «NO MEDIDO» en el Resumen de la corrida real, aunque `real_bateria.json` registra 138.765 / 17.446 tokens: `agregaciones.resumen` exige tokens en todos los spans LLM y la corrida tiene llamadas fallidas sin tokens | `src/metricas/agregaciones.py` | reportado, sin corregir (lógica de `src/`) |
+| El recordatorio de la cita pendiente aparece dos veces al elegir paciente: en la bienvenida (`iniciar_sesion`) y en la primera respuesta (`src/agent_graph.py`, turno 1) | `src/agent_graph.py`, `src/agent_orchestrator.py` | reportado, sin corregir (lógica de `src/`) |
+| Eje de tiempo de «Duración de cada turno» con etiquetas de fracción de segundo («.800») en la corrida mock; las dos primeras etiquetas de la cascada mock casi se superponen | `pages/observabilidad.py` | observación, sin corregir |
+| Datos personales visibles en el selector de paciente y en la confirmación de reserva | `app.py` | pacientes sintéticos de `data/pacientes_simulados.csv`; sin cambio |
 
 ## 6. Cómo reproducir todo
 
@@ -204,11 +220,13 @@ Reglas de la sesión:
 - No sobrescribe: aborta si ya existe alguna salida `_final`.
 - El dashboard muestra estas corridas en la fuente «datos reales (código final)» y HALLAZGOS las usa en lugar de las anteriores, que quedan solo como referencia etiquetada.
 
-Regla de congelación: el código medido es el de la etiqueta `ep3-codigo-congelado-2`. Si una sesión revela un defecto de código:
+Regla de congelación: el código medido es el de la etiqueta `ep3-codigo-congelado-3`. Si una sesión revela un defecto de código:
 
 1. se corrige con un commit propio;
 2. se crea una etiqueta nueva (`ep3-codigo-congelado-3`, y así sucesivamente);
 3. los resultados reales afectados se marcan «invalidados por cambio de código» (campo `nota_version` del JSON) y se repiten con el código nuevo.
+
+Los cambios solo de interfaz (`pages/`, `app.py`) no invalidan las mediciones: no tocan `src/` ni los scripts de medición. La etiqueta `ep3-codigo-congelado-3` (`56acce2`) se diferencia de `ep3-codigo-congelado-2` solo en `pages/observabilidad.py` (`git diff --stat ep3-codigo-congelado-2 ep3-codigo-congelado-3 -- src scripts app.py pages`); las sesiones A y B se corren sobre `-3`.
 
 ## 7. Checklist de lo que te toca (por urgencia: la presentación de EP3 va antes que la entrega escrita)
 
@@ -217,7 +235,8 @@ Regla de congelación: el código medido es el de la etiqueta `ep3-codigo-congel
 3. [ ] Decidir el modelo de embeddings (tabla en `TE_TOCA_A_TI.md` §c) y, si cambia, regenerar la evidencia.
 4. [ ] Correr las sesiones A y B con LLM real y el código final, en días distintos (§6), y hacer commit de la evidencia de cada una.
 4b. [ ] Escribir la prueba fresca del RAG (`tests/data/rag_prueba_fresca.json`, dos pasos) y correr `python scripts/evaluar_rag_fresca.py`.
-5. [ ] Tomar las 11 capturas (`evidence/CAPTURAS_PENDIENTES.md`), en especial las 6 del dashboard para la presentación.
+5. [ ] Tomar las capturas con Gemini real después de la sesión A; las de modo sin LLM y del dashboard ya están en `evidence/capturas/` (índice en su README).
+5b. [ ] Corregir en el .docx/.pptx de EP2 los 6 marcadores y las 4 cifras obsoletas de `docs/AUDITORIA_DOCUMENTOS_EP2.md` (valor vigente en `docs/CIFRAS_VIGENTES.md`).
 6. [ ] Escribir los 20 casos frescos de Código Rojo y los 20 de la batería.
 7. [ ] PPT de EP3: gráficos y cifras de `TE_TOCA_A_TI.md` §c.
 8. [ ] Informe de EP3 (5 páginas): conclusiones, reflexión, declaración de IA, recomendaciones y justificación normativa.
